@@ -433,7 +433,10 @@
    "feature": "strategy",
    "mode": "anchors-only",
    "anchors": [
-    "`automated_ui` \\\\\\| `agentic_certification`"
+    "`automated_ui` \\\\\\| `agentic_certification`",
+    "## Discovery & Strategy Chain Commands \\(fork\\)",
+    "## Knowledge Commands \\(fork\\)",
+    "### `/gsd-roadmap`"
    ]
   },
   {
@@ -2180,6 +2183,36 @@
     "FORK \\(align-1\\.24\\.0\\): upstream.s baselines are 361 \\(Windows\\) and 306 \\(macOS\\)",
     "const WINDOWS_TIER_SIZE_BASELINE = 369;",
     "const MACOS_TIER_SIZE_BASELINE = 310;"
+   ]
+  },
+  {
+   "path": "docs/CLI-TOOLS.md",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "## Fork Capability Verbs",
+    "gsd-tools project strategy-done <step>",
+    "gsd-tools context verify --milestone"
+   ]
+  },
+  {
+   "path": "docs/CONFIGURATION.md",
+   "feature": "context",
+   "mode": "anchors-only",
+   "anchors": [
+    "### Context, grounding and certification settings \\(fork\\)",
+    "`context_lifecycle\\.hook_warn_pct`",
+    "`workflow\\.grounding_gate`"
+   ]
+  },
+  {
+   "path": "docs/reference/templates.md",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "## Strategy-chain templates \\(fork\\)",
+    "## Knowledge templates \\(fork\\)",
+    "`context-capsule\\.md`"
    ]
   }
  ]
