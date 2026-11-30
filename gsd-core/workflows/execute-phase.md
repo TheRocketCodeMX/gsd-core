@@ -77,6 +77,7 @@ Parse `$ARGUMENTS` before loading any context:
 - Optional `--gaps-only` → `GAPS_ONLY=true`
 - Optional `--cross-ai` → `CROSS_AI_FORCE=true` (force all plans through cross-AI execution)
 - Optional `--no-cross-ai` → `CROSS_AI_DISABLED=true` (disable cross-AI for this run, overrides config and frontmatter)
+- Optional `--force-mvp-gate "<reason>"` → `FORCE_MVP_GATE_REASON` (required value; see `execute-phase/steps/verify-phase-goal.md`)
 
 If `--wave` is absent, preserve the current behavior of executing all incomplete waves in the phase.
 </step>
@@ -269,7 +270,7 @@ Pure doc-only / config-only / test-only tasks return `is_behavior_adding=false` 
 Look for a `.continue-here.md` in the current phase directory:
 
 ```bash
-ls ${phase_dir}/.continue-here.md 2>/dev/null || true
+ls ${phase_dir}/.continue-here*.md 2>/dev/null || true
 ```
 
 If `.continue-here.md` exists, parse its "Critical Anti-Patterns" table for rows with `severity` = `blocking`.
@@ -742,7 +743,7 @@ increases monotonically across waves. `{status}` is `complete` (success),
        - ${PROJECT_ROOT}/${prior_wave_summaries} (SUMMARY.md files from earlier waves in this phase — what was already built)
        ` : ''}
        - ${PROJECT_ROOT}/CLAUDE.md (Project instructions, if exists — follow project-specific guidelines and coding conventions)
-       - ${PROJECT_ROOT}/.claude/skills/ or ${PROJECT_ROOT}/.agents/skills/ (Project skills, if either exists — list skills, read SKILL.md for each, follow relevant rules during implementation)
+       - ${PROJECT_ROOT}/.claude/skills/ or ${PROJECT_ROOT}/.agents/skills/ (Project skills, if either exists — read SKILL.md frontmatter; full file only if description fits or is missing; follow its rules)
        - adr/*.md, DOMAIN-MODEL.md, TEST-STRATEGY.md beside ${PROJECT_ROOT}/{project_rel} (if they exist — the chosen rung and test levels; any autonomous deviation must honor them: build to the rung fully, neither under- nor over-engineering, per @~/.claude/gsd-core/references/engineering-standards.md)
 <!-- FORK:context BEGIN -->
        - If {phase_dir}/{padded}-CONTEXT.md carries `context_provenance` (`gsd_run context provenance`), read ONLY `## Locked Decisions` + `## Phase-Scoped Pitfalls` (+ superseding `## Scout corrections` / `## Orchestrator curation`) — they bind autonomous deviation like the ADR. (Skip if the ≥500K full-CONTEXT branch applied.)

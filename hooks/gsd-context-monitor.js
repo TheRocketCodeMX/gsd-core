@@ -37,7 +37,8 @@ const path = require('path');
 const { HOOK_ON_CRASH, allow, crash } = require('./lib/hook-exit.js');
 // Upstream #5759 (ported align-1.21.0): the one bounded config.json reader every hook uses,
 // so a FIFO/device/oversize .planning/config.json cannot block the tool call this rides in on.
-const { readConfigFileBounded } = require('./lib/config-read.js');
+// Upstream #6032 (align-1.24.0): projectConfigPath is the hook-side owner of the layer file location.
+const { readConfigFileBounded, projectConfigPath } = require('./lib/config-read.js');
 
 // ADR-3889 / #3911: declared crash policy. This hook is advisory-only and must
 // NEVER block a session — a crash is a silent PASS (exit 0), exactly the
@@ -111,7 +112,7 @@ function readConfig(cwd, scope) {
         return nestedValue !== undefined ? nestedValue : read([flatKey]);
       };
     } else {
-      const configPath = path.join(cwd, '.planning', 'config.json');
+      const configPath = projectConfigPath(cwd);
       const raw = JSON.parse(readConfigFileBounded(configPath, { required: true }));
       const nested = (raw && typeof raw.context_lifecycle === 'object') ? raw.context_lifecycle : {};
       get = (flatKey, nestedKey) => {

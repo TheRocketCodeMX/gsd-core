@@ -208,9 +208,7 @@
    "feature": "fidelity",
    "mode": "anchors-only",
    "anchors": [
-    "engineering-standards\\.md",
-    "brownfield-adaptation\\.md",
-    "Ship Fast ≠ skip structure"
+    "Ship Fast\\); read its engineering standards first\\."
    ]
   },
   {
@@ -418,7 +416,8 @@
    "feature": "context-monitor",
    "mode": "anchors-only",
    "anchors": [
-    "[Cc]alm knowledge-flush nudge in this fork"
+    "repurposed the hook into a calm knowledge-flush nudge",
+    "calm by contract: it suggests a knowledge checkpoint"
    ]
   },
   {
@@ -1123,8 +1122,8 @@
    "anchors": [
     "roadmap-after-strategy\\.test\\.cjs",
     "milestone-name-duplication\\.test\\.cjs",
-    "context-enrichment\\.test\\.cjs",
-    "context-bridge \\(#6430"
+    "the fork.s context capability \\(src/context\\.cts",
+    "the fork.s project verbs \\(src/project\\.cts"
    ]
   },
   {
@@ -1291,14 +1290,6 @@
    "mode": "anchors-only",
    "anchors": [
     "const EXECUTOR_CAP = 57344"
-   ]
-  },
-  {
-   "path": "tests/agent-tracked-source-rule.test.cjs",
-   "feature": "fidelity",
-   "mode": "anchors-only",
-   "anchors": [
-    "cap mirrors the XL tier this fork records for gsd-planner"
    ]
   },
   {
@@ -1573,14 +1564,6 @@
    ]
   },
   {
-   "path": "tests/planner-decomposition.test.cjs",
-   "feature": "fidelity",
-   "mode": "anchors-only",
-   "anchors": [
-    "cap aligned to the XL tier this fork records for gsd-planner"
-   ]
-  },
-  {
    "path": "tests/precondition-element.test.cjs",
    "feature": "fidelity",
    "mode": "anchors-only",
@@ -1595,14 +1578,6 @@
    "mode": "anchors-only",
    "anchors": [
     "the fork.s\\n  // source-fidelity inputs"
-   ]
-  },
-  {
-   "path": "tests/reachability-check.test.cjs",
-   "feature": "fidelity",
-   "mode": "anchors-only",
-   "anchors": [
-    "limit mirrors the XL tier this fork records for gsd-planner"
    ]
   },
   {
@@ -1984,7 +1959,7 @@
    ]
   },
   {
-   "path": "tests/sync-skills-cross-runtime-refuse.test.cjs",
+   "path": "scripts/static-checks/text-contracts/sync-skills-cross-runtime-refuse.cjs",
    "feature": "identity",
    "mode": "anchors-only",
    "anchors": [
@@ -2117,6 +2092,76 @@
    "mode": "anchors-only",
    "anchors": [
     "its usage-driven knowledge-flush suggestions never fire"
+   ]
+  },
+  {
+   "path": "docs/INVENTORY.md",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "Calm knowledge-flush nudge in this fork"
+   ]
+  },
+  {
+   "path": "docs/how-to/tune-the-context-monitor.md",
+   "feature": "context-monitor",
+   "mode": "whole-file",
+   "anchors": [
+    "calm context monitor",
+    "context_lifecycle\\.hook_warn_pct"
+   ]
+  },
+  {
+   "path": "scripts/static-checks/text-contracts/new-project-mvp-prompt.cjs",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK: roadmap-after-strategy",
+    "ROADMAP_WF = .gsd-core/workflows/roadmap\\.md."
+   ]
+  },
+  {
+   "path": "gsd-core/references/planner-guidance.md",
+   "feature": "fidelity",
+   "mode": "markers",
+   "markers": 1,
+   "anchors": [
+    "engineering-standards\\.md",
+    "brownfield-adaptation\\.md",
+    "Ship Fast ≠ skip structure"
+   ]
+  },
+  {
+   "path": "docs/how-to/install-minimal-and-add-skills.md",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "\\(Node\\.js 22\\+ and npx\\)"
+   ]
+  },
+  {
+   "path": "docs/tutorials/onboarding-an-existing-codebase.md",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "\\*\\*Node\\.js 22 or later\\*\\*"
+   ]
+  },
+  {
+   "path": "docs/tutorials/your-first-project.md",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "badge/Node-22%2B",
+    "\\*\\*Node\\.js 22\\+\\*\\*"
+   ]
+  },
+  {
+   "path": "docs/how-to/install-on-your-runtime.md",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "Node\\.js 22\\+ and npm 10\\+"
    ]
   }
  ]
