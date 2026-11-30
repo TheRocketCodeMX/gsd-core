@@ -551,6 +551,28 @@ function collectInputs() {
   };
 }
 
+// FORK:cli-surface BEGIN
+// The fork's capability verbs (CLI-SURFACE-MANIFEST.json `forkUndeclared`, from `FORK_UNDECLARED_VERBS`) and the config
+// keys its first-party capabilities declare are outside the manifest's `verbs` and VALID_CONFIG_KEYS, so they join the matrix here and
+// --strict fails when CLI-TOOLS.md or CONFIGURATION.md loses their documentation.
+const FORK_CAPABILITIES = ['context', 'grounding', 'learn', 'strategy'];
+
+function withForkSurfaces(inputs) {
+  const forkVerbs = JSON.parse(read('docs/CLI-SURFACE-MANIFEST.json')).forkUndeclared || [];
+  const forkKeys = FORK_CAPABILITIES.flatMap((id) => Object.keys(JSON.parse(read(`capabilities/${id}/capability.json`)).config || {}));
+  return {
+    ...inputs,
+    verbs: [...inputs.verbs, ...forkVerbs.map((verb) => ({ verb, aliases: [], flags: [] }))],
+    configKeys: [...inputs.configKeys, ...forkKeys],
+  };
+}
+
+function withForkSources(surfaces) {
+  const extra = { verbs: ' plus its `forkUndeclared` list (the fork\'s capability verbs)', config: ' plus the keys declared by the fork\'s `context`, `grounding`, `learn` and `strategy` capabilities (`capabilities/<id>/capability.json`)' };
+  return surfaces.map((s) => (extra[s.id] ? { ...s, source: s.source + extra[s.id] } : s));
+}
+// FORK:cli-surface END
+
 function normalize(s) {
   return s.replace(/\r\n/g, '\n').replace(/\n+$/, '\n');
 }
@@ -568,7 +590,7 @@ function gaps(surfaces) {
 
 function main() {
   const flag = process.argv[2];
-  const surfaces = buildModel(collectInputs());
+  const surfaces = withForkSources(buildModel(withForkSurfaces(collectInputs())));
   const content = renderMatrix(surfaces);
   const rel = path.relative(ROOT, OUT_PATH);
 
@@ -603,3 +625,6 @@ function main() {
 if (require.main === module) runMain(main);
 
 module.exports = { parseSections, githubAnchor, flagsOf, hasFlag, mentions, invokes, sectionsDocumenting, tableRows, parseHelpFlags, byName, buildModel, renderMatrix, gaps, DOC_TYPES };
+// FORK:cli-surface BEGIN
+Object.assign(module.exports, { collectInputs, withForkSurfaces });
+// FORK:cli-surface END

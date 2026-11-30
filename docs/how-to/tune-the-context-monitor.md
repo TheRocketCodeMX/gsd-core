@@ -16,7 +16,7 @@ Three keys in the `context_lifecycle` slice control the nudge. The two threshold
 | `context_lifecycle.hook_warn_pct` | `90` | At or above this, one calm flush suggestion |
 | `context_lifecycle.hook_urge_pct` | `95` | At or above this, a single firmer repeat |
 
-`context_lifecycle.enabled` is the master switch of the whole context capability: `false` silences the hook too. A non-numeric threshold falls back to its default.
+`context_lifecycle.enabled` is the master switch of the whole context capability: `false` silences the hook too. So does upstream's off switch `hooks.context_warnings: false`, read from the same scope. A non-numeric threshold falls back to its default.
 
 Upstream's `hooks.context_warning_threshold` and `hooks.context_critical_threshold` do not move these points: they are percentages *remaining* for upstream's warner, which this fork's hook replaces.
 
@@ -31,7 +31,7 @@ gsd-tools config-set context_lifecycle.hook_warn_pct 85
 gsd-tools config-set context_lifecycle.hook_urge_pct 92
 ```
 
-The hook reads the same scope `config-get` reports. With `GSD_PROJECT` set it reads that project's config. With `GSD_WORKSTREAM` set, or a workstream pointer active, it reads the workstream's config and falls back to the root config for a key the workstream does not set. A flat project reads `.planning/config.json`.
+The hook reads the same scope `config-get` reports. With `GSD_PROJECT` set it reads that project's config. With `GSD_WORKSTREAM` set, or a workstream pointer active, it reads the workstream's config and falls back to the root config for a key the workstream does not set. A flat project reads `.planning/config.json`. A session-scoped workstream pointer is found only through a session key in the hook process's own environment (`CLAUDE_CODE_SESSION_ID`, `GSD_SESSION_KEY` or another key the workstream resolver reads), never through the hook input's `session_id`; when the runtime does not export one to hooks, the hook reads the shared pointer or the root config while `config-get` in the session's shell may report the workstream's value.
 
 Do not edit the constants in `gsd-context-monitor.js` instead. The file is in the managed-hooks registry, so the next install re-stages it and the edit is gone without a warning. A config key survives by construction.
 

@@ -2007,7 +2007,8 @@
    "mode": "markers",
    "markers": 1,
    "anchors": [
-    "Strategy chain in progress \\(roadmap pending\\)"
+    "Strategy chain in progress \\(roadmap pending\\)",
+    "matrix1240-A K6: a typed --ws selects the workstream here too"
    ]
   },
   {
@@ -2202,7 +2203,8 @@
    "anchors": [
     "### Context, grounding and certification settings \\(fork\\)",
     "`context_lifecycle\\.hook_warn_pct`",
-    "`workflow\\.grounding_gate`"
+    "`workflow\\.grounding_gate`",
+    "`false` also silences this fork's calm monitor"
    ]
   },
   {
@@ -2213,6 +2215,36 @@
     "## Strategy-chain templates \\(fork\\)",
     "## Knowledge templates \\(fork\\)",
     "`context-capsule\\.md`"
+   ]
+  },
+  {
+   "path": "tests/plan-phase-stall-detection.test.cjs",
+   "feature": "upstream-fixture",
+   "mode": "markers",
+   "markers": 1,
+   "anchors": [
+    "Drop when upstream fixes #5182's fixture",
+    "The receipt is the complete return"
+   ]
+  },
+  {
+   "path": "scripts/gen-coverage-matrix.cjs",
+   "feature": "cli-surface",
+   "mode": "markers",
+   "markers": 2,
+   "anchors": [
+    "function withForkSurfaces\\(inputs\\)",
+    "FORK_CAPABILITIES = \\['context', 'grounding', 'learn', 'strategy'\\]",
+    "withForkSources\\(buildModel\\(withForkSurfaces\\(collectInputs\\(\\)\\)\\)\\)"
+   ]
+  },
+  {
+   "path": "gsd-core/references/planning-config.md",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "`false` also silences this fork's calm monitor",
+    "This fork's calm monitor does not read this key"
    ]
   }
  ]

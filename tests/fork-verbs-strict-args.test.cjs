@@ -162,3 +162,44 @@ describe('fork gsd-tools invocations survive strict argument parsing', () => {
     }
   });
 });
+
+// align-1.24.0 (matrix1240-A L1): upstream's documentation coverage matrix (#6771) reads verbs from
+// CLI-SURFACE-MANIFEST.json and keys from VALID_CONFIG_KEYS, which hold neither the fork's capability verbs nor
+// its capability keys. The generator's FORK block feeds both, so `gen-coverage-matrix --strict` fails when their
+// documentation is deleted.
+describe('the documentation coverage matrix gates the fork verbs and capability keys (align-1.24.0)', () => {
+  const gen = require('../scripts/gen-coverage-matrix.cjs');
+  const { splitLines } = require('../gsd-core/bin/lib/text-lines.cjs');
+  const FORK_KEYS = ['context', 'grounding', 'learn', 'strategy'].flatMap((id) =>
+    Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'capabilities', id, 'capability.json'), 'utf8')).config || {}));
+  let inputs;
+  before(() => { inputs = gen.withForkSurfaces(gen.collectInputs()); });
+
+  function gapsWith(docs) {
+    return gen.gaps(gen.buildModel({ ...inputs, docs: { ...inputs.docs, ...docs } }));
+  }
+
+  test('the shipped docs leave no gap and the matrix lists every fork verb and key', () => {
+    assert.equal(FORK_KEYS.length, 10);
+    assert.deepEqual(gapsWith({}), []);
+    for (const verb of FORK_UNDECLARED_VERBS) assert.ok(inputs.verbs.some((v) => v.verb === verb), `${verb} is in the matrix`);
+    for (const key of FORK_KEYS) assert.ok(inputs.configKeys.includes(key), `${key} is in the matrix`);
+  });
+
+  test('deleting the fork verb section from CLI-TOOLS.md is a gap for every fork verb', () => {
+    const cli = inputs.docs.cli.replace(/^## Fork Capability Verbs\r?\n[\s\S]*?(?=^---\r?$)/m, '');
+    assert.notEqual(cli, inputs.docs.cli, 'the fork verb section was found and removed');
+    const found = gapsWith({ cli });
+    for (const verb of FORK_UNDECLARED_VERBS) {
+      assert.ok(found.includes(`\`gsd-tools\` verbs: ${verb} is not documented`), `${verb} gap reported; got ${found.join(' | ')}`);
+    }
+  });
+
+  test('deleting the fork key rows from CONFIGURATION.md is a gap for every fork key', () => {
+    const config = splitLines(inputs.docs.config).filter((l) => !FORK_KEYS.some((k) => l.startsWith(`| \`${k}\` |`))).join('\n');
+    const found = gapsWith({ config });
+    for (const key of FORK_KEYS) {
+      assert.ok(found.some((g) => g.startsWith(`Config keys: ${key} `)), `${key} gap reported; got ${found.join(' | ')}`);
+    }
+  });
+});

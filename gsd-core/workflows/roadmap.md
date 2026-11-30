@@ -274,7 +274,7 @@ fi
 if [ "$MODE" = extend ]; then MSG="docs: extend roadmap for milestone ([N] phases added)";
 elif [ "$MODE" = elaborate ]; then MSG="docs: elaborate roadmap against strategy";
 else MSG="docs: create roadmap ([N] phases)"; fi
-gsd_run query commit "$MSG" --files "$ROADMAP_PATH" "$STATE_PATH" "$REQUIREMENTS_PATH"
+gsd_run query commit "$MSG" --files "$ROADMAP_PATH" "$STATE_PATH" "$REQUIREMENTS_PATH" ${GSD_WS:+--ws=${GSD_WS##* }}
 ```
 
 ## Step 5.5: Offer capsule seeding

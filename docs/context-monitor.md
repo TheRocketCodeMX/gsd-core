@@ -30,7 +30,7 @@ Debounce: `DEBOUNCE_CALLS` (5) tool uses between repeated warnings. A `warn → 
 
 ### The thresholds are defaults
 
-90 and 95 are defaults, not fixed points: how close to compaction a flush is still useful depends on the window and on the phase, so both are overridable per scope with `context_lifecycle.hook_warn_pct` and `context_lifecycle.hook_urge_pct` (and the nudge can be switched off with `context_lifecycle.hook_enabled`). To change them, follow [How to tune the context monitor](how-to/tune-the-context-monitor.md). Upstream's `hooks.context_warning_threshold` / `hooks.context_critical_threshold` (#4285) stay registered and accepted by `config-set`, but this hook does **not** read them: they are percentages *remaining* that drive upstream's warner, and mapping them onto the calm `used_pct` thresholds would change what an existing value means.
+90 and 95 are defaults, not fixed points: how close to compaction a flush is still useful depends on the window and on the phase, so both are overridable per scope with `context_lifecycle.hook_warn_pct` and `context_lifecycle.hook_urge_pct` (and the nudge can be switched off with `context_lifecycle.hook_enabled` or upstream's `hooks.context_warnings: false`). To change them, follow [How to tune the context monitor](how-to/tune-the-context-monitor.md). Upstream's `hooks.context_warning_threshold` / `hooks.context_critical_threshold` (#4285) stay registered and accepted by `config-set`, but this hook does **not** read them: they are percentages *remaining* that drive upstream's warner, and mapping them onto the calm `used_pct` thresholds would change what an existing value means.
 
 ## Tone contract (CI-linted)
 

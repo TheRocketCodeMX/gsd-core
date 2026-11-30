@@ -11,8 +11,8 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | Surface | Items | Documented | Fully documented | Missing items | Missing options |
 |---------|------:|-----------:|-----------------:|--------------:|----------------:|
 | [Slash commands](#slash-commands) | 84 | 84 | 84 | 0 | 0 |
-| [`gsd-tools` verbs](#gsd-tools-verbs) | 98 | 98 | 98 | 0 | 0 |
-| [Config keys](#config-keys) | 129 | 129 | 129 | 0 | 0 |
+| [`gsd-tools` verbs](#gsd-tools-verbs) | 106 | 106 | 106 | 0 | 0 |
+| [Config keys](#config-keys) | 139 | 139 | 139 | 0 | 0 |
 | [Agents](#agents) | 36 | 36 | 36 | 0 | 0 |
 | [Hooks](#hooks) | 31 | 31 | 31 | 0 | 0 |
 | [Templates](#templates) | 52 | 52 | 52 | 0 | 0 |
@@ -113,7 +113,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 
 ## `gsd-tools` verbs
 
-**Source:** `docs/CLI-SURFACE-MANIFEST.json` (verb, aliases and declared flags).
+**Source:** `docs/CLI-SURFACE-MANIFEST.json` (verb, aliases and declared flags) plus its `forkUndeclared` list (the fork's capability verbs).
 
 **Rule:** A verb is documented when a section of `CLI-TOOLS.md` or `COMMANDS.md` is headed by its name (dotted verbs also as `a b`, or an alias) or has a usage line that invokes it (`gsd-tools [query] <verb>`, `node gsd-tools.cjs [query] <verb>`, `gsd_run query <verb>`) or a table row keyed by it; a mention in prose does not count. Each declared flag must appear in that verb's own usage line, and the paragraphs, bullets and tables after it up to the next usage line or bold lead-in (or anywhere in a section headed by the verb).
 
@@ -132,6 +132,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `config-path` | [CLI-TOOLS.md#environment-and-codebase-map-helpers](../CLI-TOOLS.md#environment-and-codebase-map-helpers) | Reference | n/a | — |
 | `config-set` | [CLI-TOOLS.md#config-commands](../CLI-TOOLS.md#config-commands) | Reference | 1/1 | — |
 | `config-set-model-profile` | [CLI-TOOLS.md#config-commands](../CLI-TOOLS.md#config-commands) | Reference | n/a | — |
+| `context` | [CLI-TOOLS.md#context](../CLI-TOOLS.md#context) | Reference | n/a | — |
 | `context-predicates` | [CLI-TOOLS.md#query-context-predicates](../CLI-TOOLS.md#query-context-predicates) | Reference | 3/3 | — |
 | `current-timestamp` | [CLI-TOOLS.md#utility-commands](../CLI-TOOLS.md#utility-commands) | Reference | n/a | — |
 | `detect-custom-files` | [CLI-TOOLS.md#update-backup-and-restore](../CLI-TOOLS.md#update-backup-and-restore) | Reference | 1/1 | — |
@@ -146,8 +147,10 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `frontmatter.merge` | [CLI-TOOLS.md#frontmatter-commands](../CLI-TOOLS.md#frontmatter-commands) | Reference | 1/1 | — |
 | `frontmatter.set` | [CLI-TOOLS.md#frontmatter-commands](../CLI-TOOLS.md#frontmatter-commands) | Reference | 2/2 | — |
 | `frontmatter.validate` | [CLI-TOOLS.md#frontmatter-commands](../CLI-TOOLS.md#frontmatter-commands) | Reference | 1/1 | — |
+| `grounding` | [CLI-TOOLS.md#grounding](../CLI-TOOLS.md#grounding) | Reference | n/a | — |
 | `history-digest` | [CLI-TOOLS.md#utility-commands](../CLI-TOOLS.md#utility-commands) | Reference | n/a | — |
 | `inspect-dispatch-isolation` | [CLI-TOOLS.md#executor-routing-and-dispatch-identity](../CLI-TOOLS.md#executor-routing-and-dispatch-identity) | Reference | 6/6 | — |
+| `learn` | [CLI-TOOLS.md#learn](../CLI-TOOLS.md#learn) | Reference | n/a | — |
 | `learnings.copy` | [CLI-TOOLS.md#learnings--the-global-knowledge-store](../CLI-TOOLS.md#learnings--the-global-knowledge-store) | Reference | n/a | — |
 | `learnings.delete` | [CLI-TOOLS.md#learnings--the-global-knowledge-store](../CLI-TOOLS.md#learnings--the-global-knowledge-store) | Reference | n/a | — |
 | `learnings.list` | [CLI-TOOLS.md#learnings--the-global-knowledge-store](../CLI-TOOLS.md#learnings--the-global-knowledge-store) | Reference | n/a | — |
@@ -164,8 +167,13 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `phase-plan-index` | [CLI-TOOLS.md#phase-commands](../CLI-TOOLS.md#phase-commands) | Reference | 1/1 | — |
 | `pr-subrepo` | [CLI-TOOLS.md#pr-subrepo-message---repo-path---branch-name](../CLI-TOOLS.md#pr-subrepo-message---repo-path---branch-name) | Reference | 2/2 | — |
 | `progress.bar` | [CLI-TOOLS.md#utility-commands](../CLI-TOOLS.md#utility-commands) | Reference | n/a | — |
+| `project` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
 | `project-context` | [COMMANDS.md#gsd-tools-query-project-context](../COMMANDS.md#gsd-tools-query-project-context) | Reference | n/a | — |
 | `project-instruction-file` | [CLI-TOOLS.md#project-instruction-file---runtime-id](../CLI-TOOLS.md#project-instruction-file---runtime-id) | Reference | 1/1 | — |
+| `project.mode` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
+| `project.strategy-done` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
+| `project.strategy-plan` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
+| `project.strategy-skipped` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
 | `prompt-budget` | [CLI-TOOLS.md#prompt-budget](../CLI-TOOLS.md#prompt-budget) | Reference | 12/12 | — |
 | `quick-tasks-append` | [CLI-TOOLS.md#utility-commands](../CLI-TOOLS.md#utility-commands) | Reference | 5/5 | — |
 | `quick-tasks-migrate` | [CLI-TOOLS.md#quick-tasks-migrate](../CLI-TOOLS.md#quick-tasks-migrate) | Reference | n/a | — |
@@ -220,7 +228,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 
 ## Config keys
 
-**Source:** `VALID_CONFIG_KEYS` in `src/config-schema.cts`.
+**Source:** `VALID_CONFIG_KEYS` in `src/config-schema.cts` plus the keys declared by the fork's `context`, `grounding`, `learn` and `strategy` capabilities (`capabilities/<id>/capability.json`).
 
 **Rule:** A key is documented when `CONFIGURATION.md` has a table row whose first cell is the key. The row's own table must have a non-empty Type (or Options), Default and Description cell, read by column header; a table without such a column leaves that option missing. A key mentioned only in prose is listed as `prose`.
 
@@ -240,6 +248,14 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `code_quality.fallow.scope` | [CONFIGURATION.md#code-quality-settings](../CONFIGURATION.md#code-quality-settings) (table) | Reference | 3/3 | — |
 | `commit_docs` | [CONFIGURATION.md#core-settings](../CONFIGURATION.md#core-settings) (table) | Reference | 3/3 | — |
 | `context` | [CONFIGURATION.md#core-settings](../CONFIGURATION.md#core-settings) (table) | Reference | 3/3 | — |
+| `context_lifecycle.curation` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
+| `context_lifecycle.discussion_logs` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
+| `context_lifecycle.enabled` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
+| `context_lifecycle.hook_enabled` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
+| `context_lifecycle.hook_urge_pct` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
+| `context_lifecycle.hook_warn_pct` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
+| `context_lifecycle.seed_offer` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
+| `context_lifecycle.verify_max_age_commits` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
 | `context_window` | [CONFIGURATION.md#core-settings](../CONFIGURATION.md#core-settings) (table) | Reference | 3/3 | — |
 | `effort.default` | [CONFIGURATION.md#settings](../CONFIGURATION.md#settings) (table) | Reference | 3/3 | — |
 | `exa_search` | [CONFIGURATION.md#core-settings](../CONFIGURATION.md#core-settings) (table) | Reference | 3/3 | — |
@@ -322,6 +338,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `workflow.auto_advance` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
 | `workflow.auto_prune_state` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
 | `workflow.build_command` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
+| `workflow.certification` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
 | `workflow.code_review_command` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
 | `workflow.code_review_depth_overrides` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
 | `workflow.compact_content` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
@@ -332,6 +349,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `workflow.cross_ai_timeout` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
 | `workflow.cross_runtime_execution` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
 | `workflow.discuss_mode` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
+| `workflow.grounding_gate` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
 | `workflow.human_verify_mode` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
 | `workflow.inline_plan_threshold` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
 | `workflow.max_discuss_passes` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |

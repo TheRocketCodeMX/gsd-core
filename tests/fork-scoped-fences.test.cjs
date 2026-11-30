@@ -223,6 +223,36 @@ describe('fork fences resolve the active scope (align-1.22.0, upstream #5861 mec
     });
   }
 
+  // Matrix 1240-A K6: resume's load_state fence read the root STATE.md when --ws was only typed (the slash
+  // command fills $ARGUMENTS there); it now parses the typed --ws like the fork fences around it.
+  for (const wsArg of ['--ws ws1', '--ws "ws1"']) {
+    test(`/gsd-resume-work load_state with a typed ${wsArg} reads the workstream's STATE.md`, () => {
+      const out = run(dir, fence(WF('resume-project.md'), 'generated_from.planning_root', wsArg));
+      assert.match(out, /^# STATE\.md \.planning\/workstreams\/ws1$/m, out);
+      assert.doesNotMatch(out, /^# STATE\.md \.planning$/m, 'the root STATE.md must not be read');
+    });
+  }
+  test('/gsd-resume-work load_state without --ws still reads the root STATE.md', () => {
+    assert.match(run(dir, fence(WF('resume-project.md'), 'generated_from.planning_root', '')), /^# STATE\.md \.planning$/m);
+  });
+
+  // Matrix 1240-B F5: Step 4's commit did not pass the typed --ws, so a commit_docs:false set only in the
+  // workstream's config was ignored (no GSD_WORKSTREAM, no pointer); the commit now carries --ws.
+  for (const wsArg of ['--ws ws1', '--ws "ws1"']) {
+    test(`/gsd-roadmap Step 4 commit with a typed ${wsArg} honours the workstream's commit_docs`, () => {
+      const scope = path.join('.planning', 'workstreams', 'ws1');
+      for (const f of ['ROADMAP.md', 'STATE.md', 'REQUIREMENTS.md']) fs.writeFileSync(path.join(dir, scope, f), `# ${f} written by the roadmapper (F5)\n`);
+      fs.writeFileSync(path.join(dir, scope, 'config.json'), '{"commit_docs":false}\n');
+      const head = gitOrThrow(['rev-parse', 'HEAD'], { cwd: dir }).trim();
+      try {
+        run(dir, fence(WF('roadmap.md'), 'git ls-tree --name-only HEAD', wsArg));
+        assert.equal(gitOrThrow(['rev-parse', 'HEAD'], { cwd: dir }).trim(), head, 'committed although ws1 sets commit_docs false');
+      } finally {
+        fs.writeFileSync(path.join(dir, scope, 'config.json'), '{"commit_docs":true}\n');
+      }
+    });
+  }
+
   test('/gsd-roadmap Step 2 under GSD_PROJECT=beta reads the named project\'s strategy artifacts, not the root\'s', () => {
     const step2 = fence(WF('roadmap.md'), 'echo "roadmap_mode: $MODE"');
     fs.writeFileSync(path.join(dir, '.planning', 'beta', 'ROADMAP.md'), '# beta roadmap (coarse)\n');

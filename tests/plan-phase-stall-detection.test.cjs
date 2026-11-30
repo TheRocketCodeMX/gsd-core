@@ -1373,8 +1373,12 @@ describe('bug #5182 — the stall watch observes a GSD-owned return receipt, nev
   });
 
   test('the docs, the changeset, CONTEXT.md and the agent contracts describe the receipt as the complete return (#5182)', () => {
-    const changeset = fs.readFileSync(path.join(REPO_ROOT, '.changeset', 'lively-sloths-forage.md'), 'utf8');
-    assert.ok(changeset.includes('complete return'), 'the changeset says the receipt holds the complete return');
+    // FORK:upstream-fixture BEGIN
+    // Managed fork patch (owner-approved, align-1.24.0): upstream's release promote deleted
+    // .changeset/lively-sloths-forage.md, so the receipt contract is read from the shipped
+    // stall-detection step instead. Drop when upstream fixes #5182's fixture.
+    assert.ok(readFileNormalized(STALL_HELPERS_PATH).includes('The receipt is the complete return'), 'the stall-detection step says the receipt holds the complete return');
+    // FORK:upstream-fixture END
     for (const rel of ['docs/FEATURES.md', 'docs/features/planner-stall-watchdog.md', 'CONTEXT.md']) {
       assert.ok(readFileNormalized(path.join(REPO_ROOT, rel)).includes('complete return'), `${rel} says the receipt holds the complete return`);
     }
