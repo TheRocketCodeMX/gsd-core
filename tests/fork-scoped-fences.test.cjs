@@ -14,6 +14,7 @@
 'use strict';
 
 const { describe, test, beforeEach, afterEach } = require('node:test');
+const { isolatedEnv } = require('./helpers/isolated-env.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -39,14 +40,13 @@ function fence(file, needle, args = '') {
 }
 
 function run(dir, script, extraEnv = {}) {
-  const env = {
-    ...process.env,
-    HOME: path.join(dir, '.home'),
-    RUNTIME_DIR: ROOT,
-    PATH: [path.join(ROOT, 'gsd-core', 'bin'), ...String(process.env.PATH || '').split(path.delimiter)
-      .filter((p) => !p.includes(`${path.sep}.claude${path.sep}gsd-core${path.sep}bin`))].join(path.delimiter),
-    ...extraEnv,
-  };
+  // #4635: isolatedEnv strips every ambient GSD_*; the checkout's gsd_run leads PATH, so a real install's
+  // gsd_run later on PATH is never reached; a scope the test sets rides `override`.
+  const env = isolatedEnv({
+    home: path.join(dir, '.home'),
+    path: [path.join(ROOT, 'gsd-core', 'bin'), process.env.PATH].join(path.delimiter),
+    override: { RUNTIME_DIR: ROOT, ...extraEnv },
+  });
   // Each fence runs in a fresh shell at runtime (#381): nothing a previous fence or the caller set may leak in.
   for (const k of ['GSD_PROJECT', 'GSD_WORKSTREAM', 'GSD_WS', 'GSD_SESSION_KEY', 'CLAUDE_ENV_FILE', 'COMMIT_DOCS', 'PROJECT_DIR', 'PROJECT_PATH']) if (!(k in extraEnv)) delete env[k];
   const r = runHook('-c', [script], { interpreter: 'bash', cwd: dir, env });
@@ -220,6 +220,36 @@ describe('fork fences resolve the active scope (align-1.22.0, upstream #5861 mec
       run(dir, fence(WF('roadmap.md'), 'git ls-tree --name-only HEAD', args), env);
       const rel = scope.split(path.sep).join('/');
       assert.deepEqual(lastCommitFiles(dir), [`${rel}/REQUIREMENTS.md`, `${rel}/ROADMAP.md`, `${rel}/STATE.md`]);
+    });
+  }
+
+  // Matrix 1240-A K6: resume's load_state fence read the root STATE.md when --ws was only typed (the slash
+  // command fills $ARGUMENTS there); it now parses the typed --ws like the fork fences around it.
+  for (const wsArg of ['--ws ws1', '--ws "ws1"']) {
+    test(`/gsd-resume-work load_state with a typed ${wsArg} reads the workstream's STATE.md`, () => {
+      const out = run(dir, fence(WF('resume-project.md'), 'generated_from.planning_root', wsArg));
+      assert.match(out, /^# STATE\.md \.planning\/workstreams\/ws1$/m, out);
+      assert.doesNotMatch(out, /^# STATE\.md \.planning$/m, 'the root STATE.md must not be read');
+    });
+  }
+  test('/gsd-resume-work load_state without --ws still reads the root STATE.md', () => {
+    assert.match(run(dir, fence(WF('resume-project.md'), 'generated_from.planning_root', '')), /^# STATE\.md \.planning$/m);
+  });
+
+  // Matrix 1240-B F5: Step 4's commit did not pass the typed --ws, so a commit_docs:false set only in the
+  // workstream's config was ignored (no GSD_WORKSTREAM, no pointer); the commit now carries --ws.
+  for (const wsArg of ['--ws ws1', '--ws "ws1"']) {
+    test(`/gsd-roadmap Step 4 commit with a typed ${wsArg} honours the workstream's commit_docs`, () => {
+      const scope = path.join('.planning', 'workstreams', 'ws1');
+      for (const f of ['ROADMAP.md', 'STATE.md', 'REQUIREMENTS.md']) fs.writeFileSync(path.join(dir, scope, f), `# ${f} written by the roadmapper (F5)\n`);
+      fs.writeFileSync(path.join(dir, scope, 'config.json'), '{"commit_docs":false}\n');
+      const head = gitOrThrow(['rev-parse', 'HEAD'], { cwd: dir }).trim();
+      try {
+        run(dir, fence(WF('roadmap.md'), 'git ls-tree --name-only HEAD', wsArg));
+        assert.equal(gitOrThrow(['rev-parse', 'HEAD'], { cwd: dir }).trim(), head, 'committed although ws1 sets commit_docs false');
+      } finally {
+        fs.writeFileSync(path.join(dir, scope, 'config.json'), '{"commit_docs":true}\n');
+      }
     });
   }
 

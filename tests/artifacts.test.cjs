@@ -13,6 +13,7 @@ const {
   CANONICAL_PATTERNS,
   isCanonicalPlanningFile,
 } = require('../gsd-core/bin/lib/artifacts.cjs');
+const { stubProjectContext } = require('./helpers/project-context-stub.cjs');
 
 describe('CANONICAL_EXACT', () => {
   test('is a Set', () => {
@@ -286,7 +287,7 @@ describe('gsd-health W019 — unrecognized .planning/ root files', () => {
       '.planning/MY-NOTES.md': '# notes\n',
     });
 
-    const result = cmdValidateHealth(dir, { repair: false }, false);
+    const result = cmdValidateHealth(stubProjectContext(dir), { repair: false }, false);
 
     const w019 = result.warnings.find(w => w.code === 'W019');
     assert.ok(w019, 'W019 should be emitted for unrecognized file');
@@ -297,7 +298,7 @@ describe('gsd-health W019 — unrecognized .planning/ root files', () => {
   test('no W019 for canonical files', () => {
     const dir = makeTempProject({ ...BASE_FILES });
 
-    const result = cmdValidateHealth(dir, { repair: false }, false);
+    const result = cmdValidateHealth(stubProjectContext(dir), { repair: false }, false);
 
     const w019 = result.warnings.find(w => w.code === 'W019');
     assert.strictEqual(w019, undefined, 'no W019 for canonical files');
@@ -309,7 +310,7 @@ describe('gsd-health W019 — unrecognized .planning/ root files', () => {
       '.planning/state.json': '{}',
     });
 
-    const result = cmdValidateHealth(dir, { repair: false }, false);
+    const result = cmdValidateHealth(stubProjectContext(dir), { repair: false }, false);
 
     const w019 = result.warnings.find(w => w.code === 'W019');
     assert.strictEqual(w019, undefined, 'state.json must not be flagged as unrecognized');
@@ -321,7 +322,7 @@ describe('gsd-health W019 — unrecognized .planning/ root files', () => {
       '.planning/phases/01-foundation/01-01-PLAN.md': '---\nphase: "1"\n---\n',
     });
 
-    const result = cmdValidateHealth(dir, { repair: false }, false);
+    const result = cmdValidateHealth(stubProjectContext(dir), { repair: false }, false);
 
     const w019 = result.warnings.find(w => w.code === 'W019');
     assert.strictEqual(w019, undefined, 'phase subdir files not flagged by W019');
@@ -333,7 +334,7 @@ describe('gsd-health W019 — unrecognized .planning/ root files', () => {
       '.planning/v1.0-MILESTONE-AUDIT.md': '# Audit\n',
     });
 
-    const result = cmdValidateHealth(dir, { repair: false }, false);
+    const result = cmdValidateHealth(stubProjectContext(dir), { repair: false }, false);
 
     const w019 = result.warnings.find(w => w.code === 'W019');
     assert.strictEqual(w019, undefined, 'version-stamped audit file is canonical');
@@ -346,7 +347,7 @@ describe('gsd-health W019 — unrecognized .planning/ root files', () => {
       '.planning/temp-notes.md': '# temp\n',
     });
 
-    const result = cmdValidateHealth(dir, { repair: false }, false);
+    const result = cmdValidateHealth(stubProjectContext(dir), { repair: false }, false);
 
     const w019s = result.warnings.filter(w => w.code === 'W019');
     assert.strictEqual(w019s.length, 2, 'one W019 per unrecognized file');

@@ -18,6 +18,7 @@
  */
 
 const { describe, test } = require('node:test');
+const { isolatedEnv } = require('./helpers/isolated-env.cjs');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
@@ -290,9 +291,8 @@ describe('fork fences that run raw git ignore an inherited GIT_DIR / GIT_WORK_TR
   });
   function run(dir, fence, extraEnv) {
     const PATH = [path.join(ROOT, 'gsd-core', 'bin'), process.env.PATH].join(path.delimiter);
-    const env = { ...process.env, PATH, RUNTIME_DIR: ROOT, HOME: dir, ...extraEnv };
-    delete env.GSD_WORKSTREAM;
-    delete env.GSD_SESSION_KEY;
+    // #4635: isolatedEnv strips every ambient GSD_*; what the test sets rides `override`.
+    const env = isolatedEnv({ home: dir, path: PATH, override: { RUNTIME_DIR: ROOT, ...extraEnv } });
     return runHook('-c', [fence], { interpreter: 'bash', cwd: dir, env }).stdout;
   }
 
@@ -408,10 +408,8 @@ describe('code-review source-fidelity inputs: the fence runs alone, exits 0 and 
     return { dir, phase };
   }
   function run(dir, phase) {
-    const env = { ...process.env, RUNTIME_DIR: ROOT, HOME: dir,
-      PATH: [path.join(ROOT, 'gsd-core', 'bin'), ...String(process.env.PATH || '').split(path.delimiter)
-        .filter((p) => !p.includes(`${path.sep}.claude${path.sep}gsd-core${path.sep}bin`))].join(path.delimiter) };
-    for (const k of ['GSD_PROJECT', 'GSD_WORKSTREAM', 'GSD_WS', 'GSD_SESSION_KEY']) delete env[k];
+    // #4635: isolatedEnv strips every ambient GSD_*; the checkout's gsd_run leads PATH.
+    const env = isolatedEnv({ home: dir, path: [path.join(ROOT, 'gsd-core', 'bin'), process.env.PATH].join(path.delimiter), override: { RUNTIME_DIR: ROOT } });
     return runHook('-c', [fence().split('"{phase_dir}"').join(JSON.stringify(phase))], { interpreter: 'bash', cwd: dir, env });
   }
 

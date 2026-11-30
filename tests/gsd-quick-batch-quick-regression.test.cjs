@@ -213,7 +213,13 @@ describe('quick-batch: /gsd:quick command + workflow stay byte-identical (row 48
     // arriving, not #3676 phase work, and every scope heuristic below reads it
     // as both "touches quick-batch" and "edits quick.md". Row 48 has nothing to
     // say about a realignment; skip it there (reported, per ADR-2719 §6).
-    const realignmentChangeset = changed.find((p) => /^\.changeset\/align-upstream-[^/]+\.md$/.test(p));
+    // A release → main promotion carries the same upstream content after finalize
+    // consumed the changeset; recognise it by the load-bearing realignment merge
+    // commit (`Merge upstream vX.Y.Z into align/upstream-X.Y.Z`) in the range.
+    const realignmentMerge = git(['log', '--format=%s', `${resolved.ref}..HEAD`])
+      .split('\n').find((subject) => /^Merge upstream v(\d+\.\d+\.\d+) into align\/upstream-\1(?![\w.])/.test(subject));
+    const realignmentChangeset = changed.find((p) => /^\.changeset\/align-upstream-[^/]+\.md$/.test(p))
+      || (realignmentMerge && `merge: ${realignmentMerge}`);
     if (realignmentChangeset) {
       t.skip(
         `upstream-realignment branch (${realignmentChangeset}) — the quick/quick-batch edits ` +

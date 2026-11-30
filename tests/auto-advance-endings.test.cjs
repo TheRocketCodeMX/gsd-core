@@ -31,6 +31,7 @@
  */
 
 const { describe, test } = require('node:test');
+const { isolatedEnv } = require('./helpers/isolated-env.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -184,9 +185,8 @@ describe('legacy-inventory hand-off follows project state (matrix1201-B F2)', ()
     .find((f) => f.includes('LI_HANDOFF='));
   const handoff = (dir, args = '') => {
     const PATH = [path.join(ROOT, 'gsd-core', 'bin'), process.env.PATH].join(path.delimiter);
-    const env = { ...process.env, PATH, RUNTIME_DIR: ROOT, HOME: dir, USERPROFILE: dir };
-    delete env.GSD_WORKSTREAM;
-    delete env.GSD_SESSION_KEY;
+    // #4635: isolatedEnv strips every ambient GSD_* (GSD_WORKSTREAM, GSD_SESSION_KEY) and sets HOME/USERPROFILE.
+    const env = isolatedEnv({ home: dir, path: PATH, override: { RUNTIME_DIR: ROOT } });
     // The runtime puts the typed text where the quoted-heredoc capture holds `$ARGUMENTS`.
     const script = fence.replace('\n$ARGUMENTS\nGSD_ARGS_END', () => `\n${args}\nGSD_ARGS_END`);
     const r = runHook('-c', [script], { interpreter: 'bash', cwd: dir, env });

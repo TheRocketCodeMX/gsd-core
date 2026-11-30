@@ -35,7 +35,7 @@ if [[ "$INIT" == @file:* ]]; then INIT=$(cat "${INIT#@file:}"); fi
 Parse JSON for: `state_exists`, `roadmap_exists`, `project_exists`, `planning_exists`, `requirements_exists`, `init_incomplete`, `has_interrupted_agent`, `interrupted_agent_id`, `commit_docs`.
 
 <!-- FORK:strategy BEGIN -->
-**Strategy chain in progress (roadmap pending) — checked BEFORE the `init_incomplete` route below.** The roadmap is generated once, at the end of the strategy chain, by `/gsd:roadmap`, so a project that is mid-chain has PROJECT.md with a `## Strategy Plan` but no ROADMAP.md yet (and no STATE.md, except inside a workstream). That is expected, not an interrupted bootstrap. This fence decides it in its own shell, and whether `/gsd:pause-work` recorded a pause (it always writes the root `.planning/HANDOFF.json`, #6431):
+**Strategy chain in progress (roadmap pending) — checked BEFORE the `init_incomplete` route below.** The roadmap is generated once, at the end of the strategy chain, by `/gsd:roadmap`, so a project that is mid-chain has PROJECT.md with a `## Strategy Plan` but no ROADMAP.md yet (and no STATE.md, except inside a workstream). That is expected, not an interrupted bootstrap. This fence decides it in its own shell, and whether `/gsd:pause-work` recorded a pause for THIS session (ADR-4962: its own handoff under the root `.planning/`, keyed by role or session id; a legacy `HANDOFF.json` when the session has no id), the same file `claim_handoff` below reads:
 
 ```bash
 IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END' || true
@@ -48,13 +48,16 @@ if [ "$(gsd_run query init.resume ${GSD_WS:+--ws=${GSD_WS##* }} --pick roadmap_e
   && [ "$(gsd_run query project strategy-plan --pick found 2>/dev/null)" = "true" ]; then
   MID_CHAIN=true; NEXT_STRATEGY=$(gsd_run query project strategy-plan --raw 2>/dev/null)   # next step neither done nor skipped, or empty
 fi
-[ -f .planning/HANDOFF.json ] && PAUSED=true
+ROLE=$(printf '%s\n' "$GSD_ARGS" | sed -nE 's/.*--role +(.*)$/\1/p')
+_gsd_sess() { if [ -n "$ROLE" ]; then gsd_run state sessions --role "$ROLE" --pick "$1"; else gsd_run state sessions --pick "$1"; fi; }
+SESSION_ID=$(_gsd_sess session_id); OWN=$(_gsd_sess own_handoff)
+if [ -n "$OWN" ] || { [ -z "$SESSION_ID" ] && [ -f .planning/HANDOFF.json ]; }; then PAUSED=true; fi
 echo "mid_chain=$MID_CHAIN paused=$PAUSED next_strategy=${NEXT_STRATEGY:-roadmap}"
 ```
 
 **If `mid_chain=false`:** continue with the routes below.
 
-**If `mid_chain=true` and `paused=true`** (paused mid-chain): restore the handoff, do not exit here and do not take the `init_incomplete` route. Skip `load_state` and the phase lines of `present_status` (no roadmap places a phase yet), run `check_incomplete_work` and surface the handoff as it says, then offer: 1. Continue the strategy chain → `/gsd-{next_strategy}` (`/gsd:roadmap` when it is `roadmap`); 2. Generate the roadmap now → `/gsd:roadmap`; 3. Discard the handoff and reassess. Once the user chooses, run `consume_handoff` and show the chosen command directly, so `/gsd:next` routes into the chain again.
+**If `mid_chain=true` and `paused=true`** (paused mid-chain): restore the handoff, do not exit here and do not take the `init_incomplete` route. Skip `load_state` and the phase lines of `present_status` (no roadmap places a phase yet), run `claim_handoff` and `check_incomplete_work` and surface the handoff as they say, then offer: 1. Continue the strategy chain → `/gsd-{next_strategy}` (`/gsd:roadmap` when it is `roadmap`); 2. Generate the roadmap now → `/gsd:roadmap`; 3. Discard the handoff and reassess. Once the user chooses, run `consume_handoff` and show the chosen command directly, so `/gsd:next` routes into the chain again.
 
 **If `mid_chain=true` and `paused=false`:**
 
@@ -81,6 +84,12 @@ Then exit — do not route to `/gsd:new-project` (nothing was interrupted) and d
 Read and parse STATE.md, then PROJECT.md:
 
 ```bash
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END' || true
+$ARGUMENTS
+GSD_ARGS_END
+GSD_ARGS=${GSD_ARGS%$'\n'}
+# matrix1240-A K6: a typed --ws selects the workstream here too
+GSD_WS="${GSD_WS:-}"; _TWS=$(echo " $GSD_ARGS" | sed -nE 's/.* --ws +["'\'']?([A-Za-z0-9][A-Za-z0-9._-]*).*/--ws \1/p' | head -1); GSD_WS="${_TWS:-$GSD_WS}"
 PLANNING_ROOT=$(gsd_run query planning.inspect ${GSD_WS:+--ws=${GSD_WS##* }} --pick generated_from.planning_root)
 : "${PLANNING_ROOT:?}"
 cat "${PLANNING_ROOT}/STATE.md"
@@ -130,6 +139,64 @@ This is the standing first act of any resumed or post-compaction session. If MAS
 
 </step>
 
+<step name="claim_handoff">
+If `$ARGUMENTS` contains a newline, or any line equal to `GSD_ARGS_END`, do not run the fences below: the text would end the heredoc early and the lines after it would run as shell. Tell the user the role must be one line.
+
+**Claim this session's handoff first (ADR-4962 Decision 3).** A pause belongs to the session that wrote it. With a role (`--role <text>` as the last argument; free text, handled only as data through `"$ROLE"`), the unclaimed `.planning/HANDOFF.latest.<role_id>.json` is claimed by a rename to `.planning/HANDOFF.claimed.<role_id>.<session_id>.json` BEFORE it is read, and only the session that first creates the exclusive claim marker `.planning/.handoff-claim.<role_id>` renames: of two sessions resuming the same role, one wins and the other finds no unclaimed file. A session without a role reads its own `.planning/HANDOFF.<session_id>.json`; a legacy `.planning/HANDOFF.json` is read unless its `role_id` names another role. Another session's `HANDOFF.claimed.*` file is never read.
+
+```bash
+# fence=claim-handoff
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END' || true
+$ARGUMENTS
+GSD_ARGS_END
+GSD_ARGS=${GSD_ARGS%$'\n'}
+ROLE=$(printf '%s\n' "$GSD_ARGS" | sed -nE 's/.*--role +(.*)$/\1/p')
+_gsd_sess() { if [ -n "$ROLE" ]; then gsd_run state sessions --role "$ROLE" --pick "$1"; else gsd_run state sessions --pick "$1"; fi; }
+SESSION_ID=$(_gsd_sess session_id)
+ROLE_ID=$(_gsd_sess role_id)
+OWN=$(_gsd_sess own_handoff)
+HANDOFF=""
+case "$OWN" in
+  HANDOFF.latest.*.json)
+    # The exclusive create of a claim marker decides the winner (ADR-4962 Decision 3, amended): two renames of one
+    # source can both succeed on Windows, so the rename alone is not exclusive. The marker holds its creation time
+    # (epoch seconds); one older than a day is a crash leftover and is removed. A guarded glob loop, not `find`
+    # (the check_incomplete_work block below says why); an empty or non-numeric marker is a live one being written.
+    shopt -s nullglob 2>/dev/null; setopt NULL_GLOB 2>/dev/null
+    _NOW=$(date +%s 2>/dev/null)
+    case "$_NOW" in ''|*[!0-9]*) ;; *)
+      for _M in .planning/.handoff-claim.*; do
+        [ -e "$_M" ] || continue
+        _T=''; IFS= read -r _T < "$_M" 2>/dev/null || :
+        case "$_T" in ''|*[!0-9]*) continue ;; esac
+        if [ $((_NOW - _T)) -gt 86400 ]; then rm -f -- "$_M"; fi
+      done ;;
+    esac
+    _CLAIM_MARK=".planning/.handoff-claim.${ROLE_ID}"
+    if ( set -o noclobber; date +%s > "$_CLAIM_MARK" ) 2>/dev/null; then
+      if mv "./.planning/$OWN" "./.planning/HANDOFF.claimed.${ROLE_ID}.${SESSION_ID}.json" 2>/dev/null; then
+        HANDOFF=".planning/HANDOFF.claimed.${ROLE_ID}.${SESSION_ID}.json"
+      fi
+      rm -f -- "$_CLAIM_MARK"
+    fi ;;
+  '')
+    if [ -z "$SESSION_ID" ] && [ -f .planning/HANDOFF.json ]; then
+      BODY_ROLE=$(sed -nE 's/.*"role_id" *: *"([a-z0-9-]+)".*/\1/p' .planning/HANDOFF.json | head -1)
+      if [ -z "$BODY_ROLE" ] || [ -z "$ROLE_ID" ] || [ "$BODY_ROLE" = "$ROLE_ID" ]; then HANDOFF=".planning/HANDOFF.json"; fi
+    fi ;;
+  *) HANDOFF=".planning/$OWN" ;;
+esac
+if [ -n "$HANDOFF" ]; then
+  echo "HANDOFF_FILE=$HANDOFF"
+  cat "$HANDOFF"
+elif [ -n "$ROLE_ID" ]; then
+  echo "NO_UNCLAIMED_HANDOFF role_id=$ROLE_ID: another session holds or has consumed the handoff for this role."
+fi
+```
+
+If the output says `NO_UNCLAIMED_HANDOFF`, tell the user so: no handoff is available for that role, and no other session's handoff is read. Continue with the checkpoint and plan checks below.
+</step>
+
 <step name="check_incomplete_work">
 Look for incomplete work that needs attention:
 
@@ -140,9 +207,6 @@ shopt -s nullglob 2>/dev/null; setopt NULL_GLOB 2>/dev/null
 # Scope root: the continue-here files under it are checked in the phase and non-phase layouts
 PLANNING_ROOT=$(gsd_run query planning.inspect ${GSD_WS:+--ws=${GSD_WS##* }} --pick generated_from.planning_root)
 : "${PLANNING_ROOT:?}"
-
-# Check for structured handoff (preferred — machine-readable)
-cat .planning/HANDOFF.json 2>/dev/null || true
 
 # Check for continue-here files (phase + non-phase + legacy fallback), three levels below .planning.
 # Guarded glob loops, not `find` and not a chained `ls` of bare globs (#4805, #3689):
@@ -178,9 +242,10 @@ if [ "$has_interrupted_agent" = "true" ]; then
 fi
 ```
 
-**If HANDOFF.json exists:**
+**If the claim step printed a handoff (`HANDOFF_FILE=...`):**
 
 - This is the primary resumption source — structured data from `/gsd:pause-work`
+- Restore the role from the handoff's `role_id` (a slug) when the user gave no `--role`; its free-text `role` is shown to the user, never passed to a command
 - Parse `status`, `phase`, `plan`, `task`, `total_tasks`, `next_action`
 - Check `blockers` and `human_actions_pending` — surface these immediately
 - Check `completed_tasks` for `in_progress` items — these need attention first
@@ -193,7 +258,7 @@ fi
 **If .continue-here file exists (phase/non-phase/legacy fallback):**
 
 - This is a mid-plan resumption point
-- Read the file for specific resumption context
+- Read the file for specific resumption context. With a role, read `.continue-here.latest.<role_id>.md`; read another role's `.continue-here.latest.*.md` only when the user names it
 - Flag: "Found mid-plan checkpoint"
 
 **If PLAN without SUMMARY exists:**
@@ -262,7 +327,7 @@ Based on project state, determine the most logical next action:
 → Primary: Resume interrupted agent (Task tool with resume parameter)
 → Option: Start fresh (abandon agent work)
 
-**If HANDOFF.json exists:**
+**If the claim step printed a handoff:**
 → Primary: Resume from structured handoff (highest priority — specific task/blocker context)
 → Option: Discard handoff and reassess from files
 
@@ -329,18 +394,68 @@ Wait for user selection.
 </step>
 
 <step name="consume_handoff">
-**Consume the pause handoff (#6431).** `/gsd:pause-work` records a pause as `.planning/HANDOFF.json` plus a `.continue-here.md`, and `/gsd:next` and `progress --next` route here for as long as either exists. Once the user has chosen how to proceed (resume from the handoff or checkpoint, or discard the handoff to reassess) the pause is over: remove both and commit the removal, on every branch that follows from that choice. Their contents were read in `check_incomplete_work`. Leave them only if the user chose nothing.
+**Consume the pause handoff (#6431).** `/gsd:pause-work` records a pause as a handoff file plus a `.continue-here` file, and `/gsd:next` and `progress --next` route here for as long as the session's handoff exists. Once the user has chosen how to proceed (resume from the handoff or checkpoint, or discard the handoff to reassess) the pause is over: remove this session's handoff and its continue-here file and commit the removal, on every branch that follows from that choice. Their contents were read in `check_incomplete_work`. Leave them only if the user chose nothing. Only this session's files go: the claimed or own handoff (through `state session-resume`, which also records "Session resumed" and restores the role from `--role-id`), and the continue-here files with this role's name (or the legacy name without a role). Another session's handoff, claimed file, or continue-here file is never removed.
 
 ```bash
+# fence=consume-handoff
 shopt -s nullglob 2>/dev/null; setopt NULL_GLOB 2>/dev/null
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END' || true
+$ARGUMENTS
+GSD_ARGS_END
+GSD_ARGS=${GSD_ARGS%$'\n'}
+ROLE=$(printf '%s\n' "$GSD_ARGS" | sed -nE 's/.*--role +(.*)$/\1/p')
+_gsd_sess() { if [ -n "$ROLE" ]; then gsd_run state sessions --role "$ROLE" --pick "$1"; else gsd_run state sessions --pick "$1"; fi; }
 PLANNING_ROOT=$(gsd_run query planning.inspect ${GSD_WS:+--ws=${GSD_WS##* }} --pick generated_from.planning_root)
 : "${PLANNING_ROOT:?}"
+SESSION_ID=$(_gsd_sess session_id)
+ROLE_ID=$(_gsd_sess role_id)
+OWN=$(_gsd_sess own_handoff)
+CONTINUE_NAME=$(_gsd_sess pause_files.continue_here)
 CONSUMED=()
-for f in .planning/HANDOFF.json .planning/.continue-here*.md "${PLANNING_ROOT}"/*/.continue-here*.md "${PLANNING_ROOT}"/*/*/.continue-here*.md; do
-  [ -e "$f" ] || continue
-  rm -f "$f" && CONSUMED+=("${f#"$PWD"/}")
-done
-[ "${#CONSUMED[@]}" -eq 0 ] || gsd_run query commit "docs(resume): consume the pause handoff" --files "${CONSUMED[@]}"
+OWNED=""
+if [ -n "$OWN" ]; then
+  OWNED=1
+  if [ -n "$ROLE_ID" ]; then
+    gsd_run state session-resume --handoff "$OWN" --session "$SESSION_ID" --role-id "$ROLE_ID" --action "resume" >/dev/null
+  else
+    gsd_run state session-resume --handoff "$OWN" --session "$SESSION_ID" --action "resume" >/dev/null
+  fi
+  if [ ! -e ".planning/$OWN" ]; then
+    # A claimed file was only ever a rename of the committed role slot: record the slot's deletion, not the untracked claim.
+    case "$OWN" in HANDOFF.claimed.*) CONSUMED+=(".planning/HANDOFF.latest.${ROLE_ID}.json") ;; *) CONSUMED+=(".planning/$OWN") ;; esac
+  fi
+elif [ -z "$SESSION_ID" ] && [ -f .planning/HANDOFF.json ]; then
+  OWNED=1
+  rm -f .planning/HANDOFF.json && CONSUMED+=(".planning/HANDOFF.json")
+elif [ -n "$SESSION_ID" ]; then
+  # Nothing of this session's to consume (a checkpoint-only resume): record the resume, remove nothing.
+  if [ -n "$ROLE_ID" ]; then
+    gsd_run state session-resume --keep-handoff --session "$SESSION_ID" --role-id "$ROLE_ID" --action "resume" >/dev/null
+  else
+    gsd_run state session-resume --keep-handoff --session "$SESSION_ID" --action "resume" >/dev/null
+  fi
+fi
+# The unkeyed continue-here name is shared by every session without a role: keep it while another such session's handoff remains.
+SHARED_IN_USE=""
+if [ -z "$ROLE_ID" ]; then
+  for o in .planning/HANDOFF.*.json .planning/HANDOFF.json; do
+    [ -e "$o" ] || continue
+    case "${o#.planning/}" in HANDOFF.latest.*|HANDOFF.claimed.*) continue ;; esac
+    SHARED_IN_USE=1
+  done
+fi
+# Only a session that owned a handoff removes continue-here files, and never one another session still needs.
+if [ -n "$OWNED" ] && [ -z "$SHARED_IN_USE" ]; then
+  for d in .planning "${PLANNING_ROOT}"/*/ "${PLANNING_ROOT}"/*/*/; do
+    f="${d%/}/${CONTINUE_NAME}"
+    [ -e "$f" ] || continue
+    rm -f "$f" && CONSUMED+=("${f#"$PWD"/}")
+  done
+fi
+# `--files` skips a path that is gone from disk (#2014), so each removal is also declared with `--files-removed`.
+COMMIT_FILES=("${CONSUMED[@]}")
+[ -e "${PLANNING_ROOT}/STATE.md" ] && COMMIT_FILES+=("${PLANNING_ROOT#"$PWD"/}/STATE.md")
+[ "${#CONSUMED[@]}" -eq 0 ] || gsd_run query commit "docs(resume): consume the pause handoff" --files "${COMMIT_FILES[@]}" --files-removed "${CONSUMED[@]}"
 ```
 </step>
 

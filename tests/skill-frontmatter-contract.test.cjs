@@ -951,10 +951,13 @@ const DEFAULT_BUDGET = 60;
 // takes — the pinned response-language directive and its blank separator — are a
 // coverage contract every workflow carries, not content creep, which is what this
 // budget guards. The ratchet rule is unchanged: actualMax 846, slack 0.
+// Raised 846 → 847 for #6451: the --force-mvp-gate entry in the complete reference
+// is the docs-parity contract for a new user-facing flag (CONTRIBUTING.md "New
+// command or flag"), carried content, not content creep. actualMax 847, slack 0.
 // FORK: raised 844 → 880 for the v1.9.0 realignment, → 890 for v1.13.0. Upstream's
-// own full.md is 846 lines (its ceiling is 846 — zero headroom); the fork's help
+// own full.md is 847 lines at v1.24.0 (its ceiling is 847 — zero headroom); the fork's help
 // entries (learn + the 9-skill strategy chain + roadmap/context rows, see
-// docs/FORK-DELTA.md) add 39 lines that cannot fit under it. actual=885; ratchet
+// docs/FORK-DELTA.md) add 41 lines that cannot fit under it. actual=888 (align-1.24.0); ratchet
 // back on upstream shrink.
 const FULL_BUDGET = 890;
 

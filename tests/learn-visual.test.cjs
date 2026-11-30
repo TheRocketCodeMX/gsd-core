@@ -1,6 +1,7 @@
 'use strict';
 
 const { test, describe } = require('node:test');
+const { isolatedEnv } = require('./helpers/isolated-env.cjs');
 const assert = require('node:assert/strict');
 const { runNode, runHook, assertSeamExit } = require('./helpers/process-seam.cjs');
 const { createTempDir, cleanup } = require('./helpers.cjs');
@@ -107,9 +108,8 @@ describe('learn visual companion (vendored, zero-install)', () => {
       stub(path.join(home, '.claude', 'gsd-core'), 'HOME-INSTALL');
       stub(pkg, 'TOOLS-INSTALL');
       stub(path.join(project, 'gsd-core'), 'PROJECT-DECOY');
-      const env = { ...process.env, HOME: home };
-      delete env.GSD_TOOLS;
-      delete env.CLAUDE_CONFIG_DIR;
+      // #4635: isolatedEnv strips GSD_TOOLS (every GSD_*) and blanks CLAUDE_CONFIG_DIR.
+      const env = isolatedEnv({ home });
       const run = (extra) => runHook('-c', [fence], { interpreter: 'bash', cwd: project, env: { ...env, ...extra }, timeoutMs: PROBE_TIMEOUT_MS });
       const fresh = run({});
       assertSeamExit(assert, fresh);

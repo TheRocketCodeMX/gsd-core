@@ -28,6 +28,10 @@ Debounce: `DEBOUNCE_CALLS` (5) tool uses between repeated warnings. A `warn → 
 
 `used_pct` is read from the statusline bridge file as written. Since upstream #4985 the statusline puts it on the auto-compact scale (a percentage of the point where Claude Code auto-compacts, or of the model window when auto-compact is off), so 90/95 mean "close to compaction", which is the moment a knowledge flush is worth suggesting. The statusline takes that point from the auto-compact window (`CLAUDE_CODE_AUTO_COMPACT_WINDOW`, read the way Claude Code reads it: plain or grouped digits, or a case-insensitive `k` or `M` suffix, so `500k` is 500,000 and `1.5M` is 1,500,000, clamped to 100k–1M, upstream #6131; else the `/autocompact` setting, else the model window), so a suffixed window no longer makes these warnings fire early.
 
+### The thresholds are defaults
+
+90 and 95 are defaults, not fixed points: how close to compaction a flush is still useful depends on the window and on the phase, so both are overridable per scope with `context_lifecycle.hook_warn_pct` and `context_lifecycle.hook_urge_pct` (and the nudge can be switched off with `context_lifecycle.hook_enabled` or upstream's `hooks.context_warnings: false`). To change them, follow [How to tune the context monitor](how-to/tune-the-context-monitor.md). Upstream's `hooks.context_warning_threshold` / `hooks.context_critical_threshold` (#4285) stay registered and accepted by `config-set`, but this hook does **not** read them: they are percentages *remaining* that drive upstream's warner, and mapping them onto the calm `used_pct` thresholds would change what an existing value means.
+
 ## Tone contract (CI-linted)
 
 `tests/feat-context-hook.test.cjs` asserts the messages this hook emits **never** contain "CRITICAL", "URGENT", "immediately", or "STOP". The mechanism was never the problem — the upstream *tone* ("CONTEXT CRITICAL… STOP") derailed agents. The calm curation purpose is the whole point: a knowledge checkpoint, not an emergency save.
@@ -38,19 +42,7 @@ Debounce: `DEBOUNCE_CALLS` (5) tool uses between repeated warnings. A `warn → 
 - **Enable gate and thresholds:** read from the active scope's config, the value `config-get` reports. The scope is resolved with upstream's own owner (`planning-workspace`): `GSD_PROJECT`, then `GSD_WORKSTREAM` or the workstream pointer as gsd-tools resolves it from the hook's own environment. A workstream config inherits a key it does not set from the root config; a named project does not (as `config-get`). A flat project (none of those, no `.planning/workstreams/`) reads `.planning/config.json` without loading the library.
 - Every fs op is guarded; any error → silent exit 0. The hook never crashes the session and never spawns child processes: when the runtime library is not built (a raw plugin or git checkout) it does not compile it and reads only `.planning/config.json`. A 3s stdin timeout guards against pipe hangs (#775).
 
-## Configuration
-
-Keys live in the `context_lifecycle` config slice of the active scope's config (flat `context_lifecycle.*` or nested form both read; in a named project or workstream the nested form wins, as `config-get` reads it):
-
-| Key | Default | Meaning |
-|---|---|---|
-| `context_lifecycle.hook_enabled` | `true` | Enable the calm flush messages (main session only). |
-| `context_lifecycle.hook_warn_pct` | `90` | `used_pct` threshold for the first calm flush suggestion. |
-| `context_lifecycle.hook_urge_pct` | `95` | `used_pct` threshold for the single firmer repeat. |
-
-Upstream's `hooks.context_warning_threshold` / `hooks.context_critical_threshold` (#4285) stay registered and accepted by `config-set`, but this hook does **not** read them: they are percentages *remaining* that drive upstream's warner, and mapping them onto the calm `used_pct` thresholds would change what an existing value means. Tune the nudge with the two `context_lifecycle` keys above.
-
-## Multi-runtime
+## Supported hosts (#4840)
 
 On Claude Code the nudge ships as this hook: the metrics-driven `PostToolUse` suggestion plus the PreCompact reminder. Since upstream #4840 the tool-event registration is made only on hosts that install the statusline bridge writer. A host that declares `context-warnings` unsupported in its capability descriptor (Antigravity among them) gets no `PostToolUse` registration, because nothing would write the metrics file, and keeps the PreCompact reminder where it declares that event. On other runtimes there is no hook — run `/gsd-context flush` manually at a natural break; the re-anchor procedure is carried as ambient practice in the generated instruction files. The *practice* is identical everywhere; only the delivery differs.
 
@@ -60,5 +52,6 @@ On Claude Code the nudge ships as this hook: the metrics-driven `PostToolUse` su
 
 - [Context Lifecycle reference](../gsd-core/references/context-lifecycle.md)
 - [Architecture](ARCHITECTURE.md)
+- [How to tune the context monitor](how-to/tune-the-context-monitor.md)
 - [Configuration](CONFIGURATION.md)
 - [docs index](README.md)

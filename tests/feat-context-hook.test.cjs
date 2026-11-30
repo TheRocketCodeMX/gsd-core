@@ -220,6 +220,38 @@ describe('feat: context-monitor calm knowledge-flush hook', () => {
     }
   });
 
+  // Case 7c (matrix1240-A D1): upstream's hooks.context_warnings: false is its monitor's off switch;
+  // the calm monitor honours it too (nested or flat, at the root and through a workstream's ladder).
+  test('config hooks.context_warnings=false → empty stdout at 96% and on PreCompact', () => {
+    for (const config of [{ hooks: { context_warnings: false } }, { 'hooks.context_warnings': false }]) {
+      const sid = uniqueSession();
+      const dir = makeProject({ config });
+      try {
+        writeMetrics(sid, 96);
+        assert.equal(parse(runHook({ sid, cwd: dir })), null, `${JSON.stringify(config)}: silent at 96 %`);
+        assert.equal(parse(runHook({ sid, cwd: dir, event: 'PreCompact' })), null, `${JSON.stringify(config)}: silent on PreCompact`);
+        fs.mkdirSync(path.join(dir, '.planning', 'workstreams', 'ws1'), { recursive: true });
+        fs.writeFileSync(path.join(dir, '.planning', 'workstreams', 'ws1', 'STATE.md'), '# STATE\n');
+        fs.writeFileSync(path.join(dir, '.planning', 'workstreams', 'ws1', 'config.json'), '{}');
+        if (config.hooks) {
+          assert.equal(parse(runHook({ sid, cwd: dir, env: { GSD_WORKSTREAM: 'ws1' } })), null, 'ws1 inherits the root switch');
+          fs.writeFileSync(path.join(dir, '.planning', 'workstreams', 'ws1', 'config.json'), JSON.stringify({ hooks: { context_warnings: true } }));
+          assert.ok(parse(runHook({ sid, cwd: dir, env: { GSD_WORKSTREAM: 'ws1' }, event: 'PreCompact' })), 'ws1 switched back on');
+        }
+      } finally {
+        purge(sid, dir);
+      }
+    }
+    const sid = uniqueSession();
+    const dir = makeProject({ config: { hooks: { context_warnings: true } } });
+    try {
+      writeMetrics(sid, 96);
+      assert.ok(parse(runHook({ sid, cwd: dir })), 'true keeps the nudge');
+    } finally {
+      purge(sid, dir);
+    }
+  });
+
   // Case 8: TONE LINT — every emitted message (warn, urge, PreCompact) is calm.
   test('tone contract: no CRITICAL/URGENT/immediately/STOP in any emitted message', () => {
     const messages = [];
