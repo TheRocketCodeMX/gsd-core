@@ -12,6 +12,7 @@
  */
 
 const { describe, test } = require('node:test');
+const { isolatedEnv } = require('./helpers/isolated-env.cjs');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
@@ -227,9 +228,8 @@ describe('gsd-roadmap honours --ws (upstream #4456/#4545 mechanism, init.new-mil
   function run(dir, fence, args, extraEnv = {}) {
     // Later fences rely on the `gsd_run` shim the Step-1 fence exports onto PATH (CLAUDE_ENV_FILE).
     const PATH = [path.join(ROOT, 'gsd-core', 'bin'), process.env.PATH].join(path.delimiter);
-    const env = { ...process.env, PATH, RUNTIME_DIR: ROOT, HOME: dir, USERPROFILE: dir, ...extraEnv };
-    delete env.GSD_WORKSTREAM;
-    delete env.GSD_SESSION_KEY;
+    // #4635: isolatedEnv strips every ambient GSD_*; a scope the test sets rides `override`.
+    const env = isolatedEnv({ home: dir, path: PATH, override: { RUNTIME_DIR: ROOT, ...extraEnv } });
     // #5143: each fence captures the typed text once through a quoted heredoc whose body is
     // the `$ARGUMENTS` token; the runtime puts the typed text there. Emulate that substitution
     // (and only that) so the extracted fence runs as deployed.
@@ -461,10 +461,9 @@ describe('new-project Step 8: the finalize commit runs alone in a fresh shell (m
     return dir;
   }
   function run(dir, script) {
-    const env = { ...process.env, RUNTIME_DIR: ROOT, HOME: path.join(dir, '.home'),
-      PATH: [path.join(ROOT, 'gsd-core', 'bin'), ...String(process.env.PATH || '').split(path.delimiter)
-        .filter((p) => !p.includes(`${path.sep}.claude${path.sep}gsd-core${path.sep}bin`))].join(path.delimiter) };
-    for (const k of ['GSD_PROJECT', 'GSD_WORKSTREAM', 'GSD_WS', 'INSTRUCTION_FILE', 'RUNTIME']) delete env[k];
+    // #4635: isolatedEnv strips every ambient GSD_* (GSD_PROJECT, GSD_WORKSTREAM, GSD_WS); the checkout's gsd_run leads PATH.
+    const env = isolatedEnv({ home: path.join(dir, '.home'), path: [path.join(ROOT, 'gsd-core', 'bin'), process.env.PATH].join(path.delimiter), override: { RUNTIME_DIR: ROOT } });
+    for (const k of ['INSTRUCTION_FILE', 'RUNTIME']) delete env[k];
     return runHook('-c', [script], { interpreter: 'bash', cwd: dir, env });
   }
   const fill = (fence, runtime) => fence

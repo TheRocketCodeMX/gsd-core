@@ -55,15 +55,11 @@ describe('issue #1949: gsd-planner.md declares <precondition> emission', () => {
     );
   });
 
-  // FORK: cap mirrors the XL tier this fork records for gsd-planner in
-  // tests/agent-size-budget.test.cjs (upstream's own v1.9.0 body left 36 chars of
-  // headroom under 49152 — no fork block fits; see docs/FORK-DELTA.md). Ratchet
-  // back to 49152 if upstream shrinks.
-  test('planner is under the 57344-char cap after adding <precondition> content', () => {
+  test('planner is under the 49152-char cap after adding <precondition> content', () => {
     const planner = read(PLANNER);
     assert.ok(
-      planner.length < 57344,
-      `gsd-planner.md is ${planner.length} chars, must be < 57344 (LF-normalized)`
+      planner.length < 49152,
+      `gsd-planner.md is ${planner.length} chars, must be < 49152 (LF-normalized)`
     );
   });
 });

@@ -235,14 +235,17 @@ describe('ADR-857 Phase 6 capstone conformance (#1139)', () => {
     // and a same-session conflict record never closed on resolution). Same rationale as #3771:
     // conflict-record persistence is core planner control flow, not an un-extracted
     // optional feature.
+    //
+    // #6451: the execute-phase.md ceiling was raised from 93600 to accommodate the --force-mvp-gate parse_args
+    // entry — its footprint legitimately raises the host-loop ceiling, same rationale as #1298/#3771.
     const { lfByteCount } = require('../scripts/workflow-size.cjs');
     //
     // FORK (align-1.13.0): plan-phase.md ceiling raised 98300 → 100344. Upstream's own
     // v1.13.0 body is 98,290 LF bytes — 10 bytes under its own freeze, zero headroom —
     // so the fork's marked context/grounding blocks (~2 KB, already pointer-compressed)
     // cannot fit. Measured 100280 + 64; same policy as the v1.10.0 execute-phase raise:
-    // ratchet back down at the next upstream shrink. execute-phase.md keeps upstream's 93600.
-    const PRE_PHASE6 = { 'plan-phase.md': 100344, 'execute-phase.md': 93600 };
+    // ratchet back down at the next upstream shrink. execute-phase.md keeps upstream's own ceiling (93700 since v1.24.0).
+    const PRE_PHASE6 = { 'plan-phase.md': 100344, 'execute-phase.md': 93700 };
     const notShrunk = [];
     for (const [file, frozen] of Object.entries(PRE_PHASE6)) {
       const now = lfByteCount(path.join(ROOT, 'gsd-core', 'workflows', file));

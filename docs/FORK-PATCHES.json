@@ -208,9 +208,7 @@
    "feature": "fidelity",
    "mode": "anchors-only",
    "anchors": [
-    "engineering-standards\\.md",
-    "brownfield-adaptation\\.md",
-    "Ship Fast ≠ skip structure"
+    "Ship Fast\\); read its engineering standards first\\."
    ]
   },
   {
@@ -418,7 +416,8 @@
    "feature": "context-monitor",
    "mode": "anchors-only",
    "anchors": [
-    "[Cc]alm knowledge-flush nudge in this fork"
+    "repurposed the hook into a calm knowledge-flush nudge",
+    "calm by contract: it suggests a knowledge checkpoint"
    ]
   },
   {
@@ -434,7 +433,10 @@
    "feature": "strategy",
    "mode": "anchors-only",
    "anchors": [
-    "`automated_ui` \\\\\\| `agentic_certification`"
+    "`automated_ui` \\\\\\| `agentic_certification`",
+    "## Discovery & Strategy Chain Commands \\(fork\\)",
+    "## Knowledge Commands \\(fork\\)",
+    "### `/gsd-roadmap`"
    ]
   },
   {
@@ -1123,8 +1125,8 @@
    "anchors": [
     "roadmap-after-strategy\\.test\\.cjs",
     "milestone-name-duplication\\.test\\.cjs",
-    "context-enrichment\\.test\\.cjs",
-    "context-bridge \\(#6430"
+    "the fork.s context capability \\(src/context\\.cts",
+    "the fork.s project verbs \\(src/project\\.cts"
    ]
   },
   {
@@ -1294,14 +1296,6 @@
    ]
   },
   {
-   "path": "tests/agent-tracked-source-rule.test.cjs",
-   "feature": "fidelity",
-   "mode": "anchors-only",
-   "anchors": [
-    "cap mirrors the XL tier this fork records for gsd-planner"
-   ]
-  },
-  {
    "path": "tests/artifacts.test.cjs",
    "feature": "strategy",
    "mode": "anchors-only",
@@ -1411,14 +1405,6 @@
    "anchors": [
     "owner: 'TheRocketCodeMX', repo: 'gsd-core'",
     "headRepo: 'THEROCKETCODEMX/GSD-CORE'"
-   ]
-  },
-  {
-   "path": "tests/failing-direction.test.cjs",
-   "feature": "fidelity",
-   "mode": "anchors-only",
-   "anchors": [
-    "cap mirrors the XL tier this fork records for gsd-planner"
    ]
   },
   {
@@ -1573,19 +1559,10 @@
    ]
   },
   {
-   "path": "tests/planner-decomposition.test.cjs",
-   "feature": "fidelity",
-   "mode": "anchors-only",
-   "anchors": [
-    "cap aligned to the XL tier this fork records for gsd-planner"
-   ]
-  },
-  {
    "path": "tests/precondition-element.test.cjs",
    "feature": "fidelity",
    "mode": "anchors-only",
    "anchors": [
-    "cap mirrors the XL tier this fork records for gsd-planner",
     "cap mirrors the XL tier this fork records for gsd-executor"
    ]
   },
@@ -1595,14 +1572,6 @@
    "mode": "anchors-only",
    "anchors": [
     "the fork.s\\n  // source-fidelity inputs"
-   ]
-  },
-  {
-   "path": "tests/reachability-check.test.cjs",
-   "feature": "fidelity",
-   "mode": "anchors-only",
-   "anchors": [
-    "limit mirrors the XL tier this fork records for gsd-planner"
    ]
   },
   {
@@ -1713,7 +1682,7 @@
    "feature": "strategy",
    "mode": "anchors-only",
    "anchors": [
-    "No `agentic_certification` \\(a transcript\\)",
+    "no `agentic_certification` \\(transcript\\)",
     "\\*\\*Suite metrics \\(suite health\\)\\.\\*\\*"
    ]
   },
@@ -1984,7 +1953,7 @@
    ]
   },
   {
-   "path": "tests/sync-skills-cross-runtime-refuse.test.cjs",
+   "path": "scripts/static-checks/text-contracts/sync-skills-cross-runtime-refuse.cjs",
    "feature": "identity",
    "mode": "anchors-only",
    "anchors": [
@@ -2038,7 +2007,8 @@
    "mode": "markers",
    "markers": 1,
    "anchors": [
-    "Strategy chain in progress \\(roadmap pending\\)"
+    "Strategy chain in progress \\(roadmap pending\\)",
+    "matrix1240-A K6: a typed --ws selects the workstream here too"
    ]
   },
   {
@@ -2117,6 +2087,164 @@
    "mode": "anchors-only",
    "anchors": [
     "its usage-driven knowledge-flush suggestions never fire"
+   ]
+  },
+  {
+   "path": "docs/INVENTORY.md",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "Calm knowledge-flush nudge in this fork"
+   ]
+  },
+  {
+   "path": "docs/how-to/tune-the-context-monitor.md",
+   "feature": "context-monitor",
+   "mode": "whole-file",
+   "anchors": [
+    "calm context monitor",
+    "context_lifecycle\\.hook_warn_pct"
+   ]
+  },
+  {
+   "path": "scripts/static-checks/text-contracts/new-project-mvp-prompt.cjs",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK: roadmap-after-strategy",
+    "ROADMAP_WF = .gsd-core/workflows/roadmap\\.md."
+   ]
+  },
+  {
+   "path": "gsd-core/references/planner-guidance.md",
+   "feature": "fidelity",
+   "mode": "markers",
+   "markers": 1,
+   "anchors": [
+    "engineering-standards\\.md",
+    "brownfield-adaptation\\.md",
+    "Ship Fast ≠ skip structure"
+   ]
+  },
+  {
+   "path": "docs/how-to/install-minimal-and-add-skills.md",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "\\(Node\\.js 22\\+ and npx\\)"
+   ]
+  },
+  {
+   "path": "docs/tutorials/onboarding-an-existing-codebase.md",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "\\*\\*Node\\.js 22 or later\\*\\*"
+   ]
+  },
+  {
+   "path": "docs/tutorials/your-first-project.md",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "badge/Node-22%2B",
+    "\\*\\*Node\\.js 22\\+\\*\\*"
+   ]
+  },
+  {
+   "path": "docs/how-to/install-on-your-runtime.md",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "Node\\.js 22\\+ and npm 10\\+"
+   ]
+  },
+  {
+   "path": "tests/text-contracts.batch9.test.cjs",
+   "feature": "release",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(release\\): the fork does not ship four of upstream.s repository-automation workflows"
+   ]
+  },
+  {
+   "path": "tests/text-contracts.batch9.test.cjs",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(strategy\\): gsd-roadmap creates the roadmap after the strategy chain",
+    "the roadmap-mode marker gone from the new-project workflow"
+   ]
+  },
+  {
+   "path": "tests/platform-conformance-tier.test.cjs",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(align-1\\.24\\.0\\): upstream.s baselines are 361 \\(Windows\\) and 306 \\(macOS\\)",
+    "const WINDOWS_TIER_SIZE_BASELINE = 369;",
+    "const MACOS_TIER_SIZE_BASELINE = 310;"
+   ]
+  },
+  {
+   "path": "docs/CLI-TOOLS.md",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "## Fork Capability Verbs",
+    "gsd-tools project strategy-done <step>",
+    "gsd-tools context verify --milestone"
+   ]
+  },
+  {
+   "path": "docs/CONFIGURATION.md",
+   "feature": "context",
+   "mode": "anchors-only",
+   "anchors": [
+    "### Context, grounding and certification settings \\(fork\\)",
+    "`context_lifecycle\\.hook_warn_pct`",
+    "`workflow\\.grounding_gate`",
+    "`false` also silences this fork's calm monitor"
+   ]
+  },
+  {
+   "path": "docs/reference/templates.md",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "## Strategy-chain templates \\(fork\\)",
+    "## Knowledge templates \\(fork\\)",
+    "`context-capsule\\.md`"
+   ]
+  },
+  {
+   "path": "tests/plan-phase-stall-detection.test.cjs",
+   "feature": "upstream-fixture",
+   "mode": "markers",
+   "markers": 1,
+   "anchors": [
+    "Drop when upstream fixes #5182's fixture",
+    "The receipt is the complete return"
+   ]
+  },
+  {
+   "path": "scripts/gen-coverage-matrix.cjs",
+   "feature": "cli-surface",
+   "mode": "markers",
+   "markers": 2,
+   "anchors": [
+    "function withForkSurfaces\\(inputs\\)",
+    "FORK_CAPABILITIES = \\['context', 'grounding', 'learn', 'strategy'\\]",
+    "withForkSources\\(buildModel\\(withForkSurfaces\\(collectInputs\\(\\)\\)\\)\\)"
+   ]
+  },
+  {
+   "path": "gsd-core/references/planning-config.md",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "`false` also silences this fork's calm monitor",
+    "This fork's calm monitor does not read this key"
    ]
   }
  ]

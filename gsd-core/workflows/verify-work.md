@@ -320,7 +320,7 @@ This catches bugs that only manifest on fresh start — startup race conditions,
 
 **Agentic certification (unconditional).** Read and execute `gsd-core/workflows/verify-work/steps/agentic-certification.md`.
 
-It runs HERE — after `extract_tests` computed the checkpoint set, before any checkpoint is presented — because the certification brief is generated from the `present[]` entries and its results are written by `create_uat_file` below. It is deliberately **not wrapped in a section gate**: the contract is that every phase leaves a *recorded* certification outcome, so there is no configuration under which this dispatch is skipped, and a fragment wrapper would put a written-down silent-skip branch on disk in the one step whose whole contract is "recorded, never silent". The opt-out lives inside the step, which resolves `workflow.certification: off` in its first table and dispatches nothing — recorded, not absent. Same unconditional read-and-execute dispatch as `execute-phase.md`'s post-merge gate (there it sits inside `execute_waves`; here between two steps). The step reads its posture from `certification_mode` in the `INIT` bundle above, so it spawns nothing of its own.
+It runs HERE — after `extract_tests` computed the checkpoint set, before any checkpoint is presented (the brief is built from `present[]`; `create_uat_file` below writes its results). It is deliberately **not wrapped in a section gate**: every phase leaves a *recorded* certification outcome, so the `workflow.certification: off` opt-out is resolved inside the step (recorded, not absent), and a wrapper would put a silent-skip branch on disk. Same unconditional dispatch as `execute-phase.md`'s post-merge gate (there inside `execute_waves`). The step reads its posture from `certification_mode` in the `INIT` bundle above, so it spawns nothing of its own.
 
 <step name="create_uat_file">
 **Create UAT file with all tests:**
@@ -662,6 +662,8 @@ nonzero but every one is a verified gap resolution, #4983)
 VERIFY_POST_HOOKS_JSON=$(gsd_run loop render-hooks verify:post --after-fingerprint "$PHASE_DIR" --raw)
 SECURITY_FILE=$(ls "${PHASE_DIR}"/*-SECURITY.md 2>/dev/null | head -1)
 ```
+
+**Contribution dispatch:** inject every `kind == "contribution"` fragment from `VERIFY_POST_HOOKS_JSON` per @gsd-core/references/loop-hook-dispatch.md (skip when none), before the steps below.
 
 **Generic step dispatch:** dispatch every `kind == "step"` hook from `VERIFY_POST_HOOKS_JSON` per @gsd-core/references/loop-hook-dispatch.md (skip silently when none). Each step is advisory and best-effort — honor `onError` and continue. The secure-phase handling below is an additional specialization of one such hook, not a replacement for the generic dispatch. `--after-fingerprint "$PHASE_DIR"` (#5105) moves a step whose declared artifact already exists in `$PHASE_DIR` into `skippedHooks` instead of `activeHooks` — execute-phase already dispatched it before its own fingerprint (`execute-phase.md:1202`), so this re-dispatch is a no-op for that step and is not repeated here.
 

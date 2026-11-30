@@ -1,15 +1,6 @@
 {
   "_doc": "Baseline of modules currently exceeding the 2-test-file limit. Each entry locks in TODAY's exact test filenames as the allowlisted set (identity ratchet). Adding a NEW test file to a capped module fails (novel). Removing one requires pruning this list (stale, ratchet-down). When a cluster drops to ≤ 2, remove its entry entirely. New entries require justification in PR description.",
   "modules": {
-    "ui-consideration-probe": {
-      "files": [
-        "ui-consideration-probe-docs-fixtures.test.cjs",
-        "ui-consideration-probe-ui-phase-contract.test.cjs",
-        "ui-consideration-probe.test.cjs"
-      ],
-      "issue": "4657",
-      "justification": "The ui-consideration-probe cluster gains its workflow-prose contract file (tests/ui-consideration-probe-ui-phase-contract.test.cjs, #4657), mirroring the edge probe's split (edge-probe.test.cjs / edge-probe-docs-fixtures.test.cjs / edge-probe-spec-phase-contract.test.cjs). The contract file reads shipped gsd-core/workflows/ui-phase.md under the source-text-is-the-product exception, which the unit file deliberately does not carry (it asserts typed returns only)."
-    },
     "adr-parser": {
       "files": [
         "adr-parser.property.test.cjs",
@@ -24,7 +15,6 @@
         "config-defaults-runtime-exclusion.test.cjs",
         "config-field-docs.test.cjs",
         "config-get-default.test.cjs",
-        "config-get-raw-guard.test.cjs",
         "config-validation.test.cjs",
         "config.test.cjs"
       ],
@@ -64,7 +54,6 @@
     },
     "init": {
       "files": [
-        "init-debug-workflow-contract.test.cjs",
         "init-debug.test.cjs",
         "init-manager.test.cjs",
         "init.test.cjs"
@@ -151,7 +140,6 @@
         "verify-archive-dirs-live-path.test.cjs",
         "verify-health.test.cjs",
         "verify-lifecycle-writes-e2e.test.cjs",
-        "verify-mvp-uat.test.cjs",
         "verify-npm-publish.test.cjs",
         "verify-test-quality.test.cjs",
         "verify-work-auto-transition.test.cjs",
@@ -174,15 +162,6 @@
         "install.test.cjs"
       ],
       "issue": "#3798 — the profile-closure spawn test reads the real repo surface (commands+workflows+agents); consolidating it into install.test.cjs would put a whole-repo scan behind the suite's heaviest file"
-    },
-    "edge-probe": {
-      "files": [
-        "edge-probe-docs-fixtures.test.cjs",
-        "edge-probe-planner-contract.test.cjs",
-        "edge-probe-spec-phase-contract.test.cjs",
-        "edge-probe.test.cjs"
-      ],
-      "issue": "550"
     },
     "federated-config": {
       "files": [
@@ -270,7 +249,6 @@
       "files": [
         "docs-hooks-table-parity.test.cjs",
         "docs-parity-live-registry.test.cjs",
-        "docs-state-md-locale-parity.test.cjs",
         "docs-update.test.cjs"
       ],
       "issue": "3873 | #3839 — the hook-event parity suite cross-checks the four docs hook tables against src/runtime-hooks-surface.cts registrations; a generated-docs concern distinct from content freshness and registry parity",
@@ -279,7 +257,6 @@
     "audit": {
       "files": [
         "audit-command-cutover.test.cjs",
-        "audit-fix-command.test.cjs",
         "audit-open-remainder-count.test.cjs",
         "audit-uat-acknowledged.test.cjs",
         "audit-uat-summary-segmentation.test.cjs",
@@ -295,26 +272,26 @@
       ],
       "issue": "#3854 — the tight-list suite pins the markdown write-normalizer's blank-line policy through the exported normalizeContent/platformWriteSync seam; a distinct concern from dispatch routing and path separation"
     },
-    "verification": {
-      "files": [
-        "verification-append-audit.test.cjs",
-        "verification-overrides.test.cjs",
-        "verification-status.test.cjs"
-      ],
-      "issue": "5105",
-      "justification": "#5105 (Phase 3 of #5056) adds verification-append-audit.test.cjs for the new `verification.append-audit` verb (deny-by-default audit-block append/no-op, #4887) — a distinct concern from verification-status.test.cjs's status/fingerprint suite and verification-overrides.test.cjs's override handling."
-    },
     "context": {
       "files": [
         "context-bridge.test.cjs",
         "context-drift.test.cjs",
-        "context-enrichment.test.cjs",
-        "context-index-sync.test.cjs",
         "context-monitor-host-contract.test.cjs",
         "fix-2289-context-monitor-event-allowlist.test.cjs"
       ],
       "issue": "FORK",
-      "justification": "FORK: the context capability (context-lifecycle program) owns context-enrichment; upstream's fix-2289 suite shares the derived `context` prefix, and upstream's own context-index-sync (#2950), context-drift (#4147) and context-monitor-host-contract (#4840, the metrics-writer registration rule) and context-bridge (#6430, the /gsd-health W032 plugin-without-statusline rule) suites bucket into the same cluster under the #3227 prefix rule."
+      "justification": "FORK: the fork's context capability (src/context.cts, context-lifecycle program) owns the `context` prefix, so upstream's context-drift (#4147), context-monitor-host-contract (#4840, the metrics-writer registration rule), fix-2289 and health-diagnostic-rules/context-bridge (#6430, the /gsd-health W032 plugin-without-statusline rule) suites bucket into it under the #3227 prefix rule (align-1.24.0: upstream deleted context-enrichment and context-index-sync)."
+    },
+    "project": {
+      "files": [
+        "project-instruction-file-parity.test.cjs",
+        "project-query-verbs.test.cjs",
+        "project-skills-budget.test.cjs",
+        "project-skills-discovery.test.cjs",
+        "project-skills-manifest.test.cjs"
+      ],
+      "issue": "FORK",
+      "justification": "FORK: the fork's project verbs (src/project.cts, project-query-verbs.test.cjs) own the `project` prefix, so upstream's project-instruction-file-parity, project-skills-discovery and project-skills-manifest (#6719/#6721) and health-diagnostic-rules/project-skills-budget (#6744, W033) suites bucket into it under the #3227 prefix rule."
     }
   }
 }

@@ -37,7 +37,8 @@ const path = require('path');
 const { HOOK_ON_CRASH, allow, crash } = require('./lib/hook-exit.js');
 // Upstream #5759 (ported align-1.21.0): the one bounded config.json reader every hook uses,
 // so a FIFO/device/oversize .planning/config.json cannot block the tool call this rides in on.
-const { readConfigFileBounded } = require('./lib/config-read.js');
+// Upstream #6032 (align-1.24.0): projectConfigPath is the hook-side owner of the layer file location.
+const { readConfigFileBounded, projectConfigPath } = require('./lib/config-read.js');
 
 // ADR-3889 / #3911: declared crash policy. This hook is advisory-only and must
 // NEVER block a session — a crash is a silent PASS (exit 0), exactly the
@@ -101,6 +102,7 @@ function gsdActive(cwd, scope) {
 function readConfig(cwd, scope) {
   try {
     let get;
+    let hooksWarnings;
     if (scope && scope.pw) {
       const read = (keyPath) => {
         const r = scope.pw.readScopedConfigValue(cwd, keyPath, scope.ws);
@@ -110,8 +112,9 @@ function readConfig(cwd, scope) {
         const nestedValue = read(['context_lifecycle', nestedKey]);
         return nestedValue !== undefined ? nestedValue : read([flatKey]);
       };
+      hooksWarnings = () => read(['hooks', 'context_warnings']);
     } else {
-      const configPath = path.join(cwd, '.planning', 'config.json');
+      const configPath = projectConfigPath(cwd);
       const raw = JSON.parse(readConfigFileBounded(configPath, { required: true }));
       const nested = (raw && typeof raw.context_lifecycle === 'object') ? raw.context_lifecycle : {};
       get = (flatKey, nestedKey) => {
@@ -119,9 +122,12 @@ function readConfig(cwd, scope) {
         if (nested[nestedKey] !== undefined) return nested[nestedKey];
         return undefined;
       };
+      hooksWarnings = () => (raw && raw.hooks && typeof raw.hooks === 'object' && raw.hooks.context_warnings !== undefined
+        ? raw.hooks.context_warnings : raw && raw['hooks.context_warnings']);
     }
     // Master switch: context_lifecycle.enabled silences EVERYTHING when false.
     // The hook fires only when master AND hook_enabled are both on (both default true).
+    // matrix1240-A D1: upstream's hooks.context_warnings: false (its monitor's off switch) silences it too.
     const master = get('context_lifecycle.enabled', 'enabled');
     const hookEnabled = get('context_lifecycle.hook_enabled', 'hook_enabled');
     const masterOn = (master === undefined) ? DEFAULTS.enabled : Boolean(master);
@@ -129,7 +135,7 @@ function readConfig(cwd, scope) {
     const warn = get('context_lifecycle.hook_warn_pct', 'hook_warn_pct');
     const urge = get('context_lifecycle.hook_urge_pct', 'hook_urge_pct');
     return {
-      enabled: masterOn && hookOn,
+      enabled: masterOn && hookOn && hooksWarnings() !== false,
       warnPct: (typeof warn === 'number') ? warn : DEFAULTS.warnPct,
       urgePct: (typeof urge === 'number') ? urge : DEFAULTS.urgePct,
     };

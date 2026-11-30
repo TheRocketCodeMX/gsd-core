@@ -540,7 +540,7 @@ Run:
 grep -c '·' gsd-core/references/grounding-citations.md
 grep -n '## Grounding' gsd-core/templates/phase-prompt.md
 grep -n 'grounding-citations.md' agents/gsd-planner.md
-node scripts/run-tests.cjs --files "tests/agent-size-budget.test.cjs tests/reachability-check.test.cjs" 2>&1 | grep -E '# (pass|fail)'
+node scripts/run-tests.cjs --files "tests/agent-size-budget.test.cjs tests/text-contracts.test.cjs" 2>&1 | grep -E '# (pass|fail)'
 ```
 Expected: the citation reference exists; the template + planner reference it; the planner size/reachability gates still pass.
 
