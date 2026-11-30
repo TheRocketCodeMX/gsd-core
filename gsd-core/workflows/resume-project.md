@@ -35,7 +35,7 @@ if [[ "$INIT" == @file:* ]]; then INIT=$(cat "${INIT#@file:}"); fi
 Parse JSON for: `state_exists`, `roadmap_exists`, `project_exists`, `planning_exists`, `requirements_exists`, `init_incomplete`, `has_interrupted_agent`, `interrupted_agent_id`, `commit_docs`.
 
 <!-- FORK:strategy BEGIN -->
-**Strategy chain in progress (roadmap pending) — checked BEFORE the `init_incomplete` route below.** The roadmap is generated once, at the end of the strategy chain, by `/gsd:roadmap`, so a project that is mid-chain has PROJECT.md with a `## Strategy Plan` but no ROADMAP.md yet (and no STATE.md, except inside a workstream). That is expected, not an interrupted bootstrap. This fence decides it in its own shell, and whether `/gsd:pause-work` recorded a pause (it always writes the root `.planning/HANDOFF.json`, #6431):
+**Strategy chain in progress (roadmap pending) — checked BEFORE the `init_incomplete` route below.** The roadmap is generated once, at the end of the strategy chain, by `/gsd:roadmap`, so a project that is mid-chain has PROJECT.md with a `## Strategy Plan` but no ROADMAP.md yet (and no STATE.md, except inside a workstream). That is expected, not an interrupted bootstrap. This fence decides it in its own shell, and whether `/gsd:pause-work` recorded a pause for THIS session (ADR-4962: its own handoff under the root `.planning/`, keyed by role or session id; a legacy `HANDOFF.json` when the session has no id), the same file `claim_handoff` below reads:
 
 ```bash
 IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END' || true
@@ -48,13 +48,16 @@ if [ "$(gsd_run query init.resume ${GSD_WS:+--ws=${GSD_WS##* }} --pick roadmap_e
   && [ "$(gsd_run query project strategy-plan --pick found 2>/dev/null)" = "true" ]; then
   MID_CHAIN=true; NEXT_STRATEGY=$(gsd_run query project strategy-plan --raw 2>/dev/null)   # next step neither done nor skipped, or empty
 fi
-[ -f .planning/HANDOFF.json ] && PAUSED=true
+ROLE=$(printf '%s\n' "$GSD_ARGS" | sed -nE 's/.*--role +(.*)$/\1/p')
+_gsd_sess() { if [ -n "$ROLE" ]; then gsd_run state sessions --role "$ROLE" --pick "$1"; else gsd_run state sessions --pick "$1"; fi; }
+SESSION_ID=$(_gsd_sess session_id); OWN=$(_gsd_sess own_handoff)
+if [ -n "$OWN" ] || { [ -z "$SESSION_ID" ] && [ -f .planning/HANDOFF.json ]; }; then PAUSED=true; fi
 echo "mid_chain=$MID_CHAIN paused=$PAUSED next_strategy=${NEXT_STRATEGY:-roadmap}"
 ```
 
 **If `mid_chain=false`:** continue with the routes below.
 
-**If `mid_chain=true` and `paused=true`** (paused mid-chain): restore the handoff, do not exit here and do not take the `init_incomplete` route. Skip `load_state` and the phase lines of `present_status` (no roadmap places a phase yet), run `check_incomplete_work` and surface the handoff as it says, then offer: 1. Continue the strategy chain → `/gsd-{next_strategy}` (`/gsd:roadmap` when it is `roadmap`); 2. Generate the roadmap now → `/gsd:roadmap`; 3. Discard the handoff and reassess. Once the user chooses, run `consume_handoff` and show the chosen command directly, so `/gsd:next` routes into the chain again.
+**If `mid_chain=true` and `paused=true`** (paused mid-chain): restore the handoff, do not exit here and do not take the `init_incomplete` route. Skip `load_state` and the phase lines of `present_status` (no roadmap places a phase yet), run `claim_handoff` and `check_incomplete_work` and surface the handoff as they say, then offer: 1. Continue the strategy chain → `/gsd-{next_strategy}` (`/gsd:roadmap` when it is `roadmap`); 2. Generate the roadmap now → `/gsd:roadmap`; 3. Discard the handoff and reassess. Once the user chooses, run `consume_handoff` and show the chosen command directly, so `/gsd:next` routes into the chain again.
 
 **If `mid_chain=true` and `paused=false`:**
 

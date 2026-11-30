@@ -18,6 +18,7 @@
  */
 
 const { test, describe, beforeEach, afterEach } = require('node:test');
+const { isolatedEnv } = require('./helpers/isolated-env.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -57,7 +58,7 @@ function forkBash() {
  * align-1.23.0 — it re-reads the snapshot itself instead of relying on the detect step's SNAPSHOT.
  * Returns STRATEGY_ROUTE.
  */
-function route(cwd) {
+function route(cwd, extraEnv = {}) {
   const script = [
     `gsd_run() { node ${JSON.stringify(TOOLS_PATH)} "$@"; }`,
     forkBash(),
@@ -65,7 +66,7 @@ function route(cwd) {
   ].join('\n');
   const out = execFileSync('bash', [], {
     cwd, input: script, encoding: 'utf8', timeout: SEAM_DEFAULT_TIMEOUT_MS,
-    env: { ...process.env, ...TEST_ENV_BASE },
+    env: { ...process.env, ...TEST_ENV_BASE, ...extraEnv },
   });
   const m = out.match(/^ROUTE=(.*)$/m);
   assert.ok(m, `no ROUTE line in: ${out}`);
@@ -178,7 +179,8 @@ describe('matrix1201-B F4: smart-entry surfaces a milestone strategy step before
   test('a recorded pause (HANDOFF.json, upstream #6431) → unchanged: resume comes before the strategy step', () => {
     write(tmpDir, '.planning/PROJECT.md', PLAN('| model-domain | done |\n| security-strategy | recommended |'));
     write(tmpDir, '.planning/HANDOFF.json', '{"phase":"3"}\n');
-    assert.equal(route(tmpDir), '');
+    // upstream #6797: a handoff pauses only the session that owns it; a session id is what owns one.
+    assert.equal(route(tmpDir, { CLAUDE_CODE_SESSION_ID: 'sess-a' }), '');
   });
 
   test('a phase of the milestone is already planned → unchanged (the build loop has started)', () => {
@@ -209,6 +211,10 @@ describe('#87 smart-entry.md fork block contract', () => {
   });
 });
 
+// align-1.24.0 (upstream #6796/#6797/#6798, ADR-4962): a pause is per session. /gsd-pause-work writes the
+// session's own handoff (HANDOFF.<session_id>.json; HANDOFF.latest.<role_id>.json with --role; the legacy
+// HANDOFF.json only for a session with no id), /gsd-next yields only to the caller's own handoff, and
+// /gsd-resume-work claims, reads and consumes only that one. The cycles below pin that for the mid-chain shape.
 // Pre-ship matrix1230-B B1: a pause recorded mid-chain looped /gsd-next ↔ /gsd-resume-work. /gsd-next
 // correctly yields to resume (above), but resume-project's FORK:strategy block exited ("no STATE.md to
 // resume from") before check_incomplete_work / consume_handoff, and under a workstream (STATE.md exists)
@@ -234,14 +240,12 @@ describe('matrix1230-B B1: a pause mid-chain resumes back into the strategy chai
     return lines.slice(b.openLineIdx + 1, b.closeLineIdx).map((l) => (l === '$ARGUMENTS' ? args : l)).join('\n');
   }
   function sh(dir, script, extraEnv = {}) {
-    const env = {
-      ...process.env,
-      HOME: path.join(dir, '.home'),
-      RUNTIME_DIR: ROOT,
-      PATH: [path.join(ROOT, 'gsd-core', 'bin'), ...String(process.env.PATH || '').split(path.delimiter)
-        .filter((p) => !p.includes(`${path.sep}.claude${path.sep}gsd-core${path.sep}bin`))].join(path.delimiter),
-      ...extraEnv,
-    };
+    // #4635: isolatedEnv strips every ambient GSD_*; the checkout's gsd_run leads PATH; a scope rides `override`.
+    const env = isolatedEnv({
+      home: path.join(dir, '.home'),
+      path: [path.join(ROOT, 'gsd-core', 'bin'), process.env.PATH].join(path.delimiter),
+      override: { RUNTIME_DIR: ROOT, ...extraEnv },
+    });
     for (const k of ['GSD_PROJECT', 'GSD_WORKSTREAM', 'GSD_WS', 'GSD_SESSION_KEY', 'CLAUDE_ENV_FILE']) if (!(k in extraEnv)) delete env[k];
     const r = runHook('-c', [script], { interpreter: 'bash', cwd: dir, env });
     assert.equal(r.exitCode, 0, `fence exited ${r.exitCode}\nstdout: ${r.stdout}\nstderr: ${r.stderr}`);
@@ -280,33 +284,100 @@ describe('matrix1230-B B1: a pause mid-chain resumes back into the strategy chai
       if (s.scope !== '.planning') write(dir, '.planning/config.json', '{"commit_docs":true}\n');
       if (s.scope.includes('workstreams')) write(dir, `${s.scope}/STATE.md`, '# State\n');   // workstream create seeds STATE.md
       write(dir, '.gitignore', '.home/\n');
-      // What /gsd-pause-work records mid-chain (pause-work.md): the root HANDOFF.json plus the default .continue-here.md.
-      write(dir, '.planning/HANDOFF.json', '{"status":"paused","next_action":"run security-strategy"}\n');
-      write(dir, '.planning/.continue-here.md', 'paused before security-strategy\n');   // no phase yet: the default location
       gitOrThrow(['add', '-A'], { cwd: dir });
-      gitOrThrow(['commit', '-qm', 'paused mid-chain'], { cwd: dir });
+      gitOrThrow(['commit', '-qm', 'mid-chain'], { cwd: dir });
+      const me = { ...s.env, CLAUDE_CODE_SESSION_ID: 'sess-a' };
+      const meResume = { ...(s.resumeEnv || s.env), CLAUDE_CODE_SESSION_ID: 'sess-a' };
+      const other = { ...s.env, CLAUDE_CODE_SESSION_ID: 'sess-b' };
+      // What /gsd-pause-work records mid-chain for this session (pause-work.md identify step): HANDOFF.sess-a.json
+      // plus the default .continue-here.md (no phase yet).
+      const files = pause(dir, me);
+      assert.deepEqual(files, { handoff: 'HANDOFF.sess-a.json', continueHere: '.continue-here.md' });
 
-      // /gsd-next: the pause wins, the strategy route steps aside.
-      assert.equal(situation(dir, s.env), 'paused');
-      assert.equal(seRoute(dir, s.env), '');
+      // /gsd-next: this session's pause wins, the strategy route steps aside; another session is not paused.
+      assert.equal(situation(dir, me), 'paused');
+      assert.equal(seRoute(dir, me), '');
+      assert.equal(situation(dir, other), 'needs-first-phase', 'a pause belongs to the session that wrote it (#6797)');
+      assert.equal(seRoute(dir, other), 'security-strategy');
 
-      // /gsd-resume-work: the fork block sees mid-chain AND the pause, so it yields to the handoff restore.
-      const d = resumeDecision(dir, s.args, s.resumeEnv || s.env);
-      assert.deepEqual(d, { midChain: 'true', paused: 'true', next: 'security-strategy' });
+      // /gsd-resume-work: the fork block sees mid-chain AND this session's pause, so it yields to the handoff
+      // restore; another session's resume does not see it.
+      assert.deepEqual(resumeDecision(dir, s.args, meResume), { midChain: 'true', paused: 'true', next: 'security-strategy' });
+      assert.equal(resumeDecision(dir, s.args, { ...(s.resumeEnv || s.env), CLAUDE_CODE_SESSION_ID: 'sess-b' }).paused, 'false');
 
-      // consume_handoff (upstream #6431), alone: removes the record and the checkpoint. (Its commit passes the
-      // removed paths as --files, which the commit verb skips as missing; that is upstream code, not pinned here.)
-      sh(dir, fenceIn(RESUME, '<step name="consume_handoff">', '</step>'), s.resumeEnv || s.env);
-      assert.ok(!fs.existsSync(path.join(dir, '.planning', 'HANDOFF.json')), 'HANDOFF.json consumed');
+      // claim_handoff then consume_handoff (upstream ADR-4962), each alone: this session's handoff and the
+      // checkpoint go. (The commit passes the removed paths as --files, which the commit verb skips as missing;
+      // that is upstream code, not pinned here.)
+      assert.match(sh(dir, fenceIn(RESUME, '<step name="claim_handoff">', '</step>', s.args), meResume), /^HANDOFF_FILE=\.planning\/HANDOFF\.sess-a\.json$/m);
+      sh(dir, fenceIn(RESUME, '<step name="consume_handoff">', '</step>', s.args), meResume);
+      assert.ok(!fs.existsSync(path.join(dir, '.planning', files.handoff)), 'the session handoff is consumed');
       assert.ok(!fs.existsSync(path.join(dir, '.planning', '.continue-here.md')), '.continue-here.md consumed');
 
       // /gsd-next again: no pause, back in the chain at the step the handoff stopped before.
-      assert.equal(situation(dir, s.env), 'needs-first-phase');
-      assert.equal(seRoute(dir, s.env), 'security-strategy');
+      assert.equal(situation(dir, me), 'needs-first-phase');
+      assert.equal(seRoute(dir, me), 'security-strategy');
       // and a second resume no longer sees a pause (no loop)
-      assert.equal(resumeDecision(dir, s.args, s.resumeEnv || s.env).paused, 'false');
+      assert.equal(resumeDecision(dir, s.args, meResume).paused, 'false');
     });
   }
+
+  /** The two files /gsd-pause-work writes for the caller (its identify step), written at the root `.planning/`. */
+  function pause(dir, env, role = '') {
+    const sess = role ? `gsd_run state sessions --role ${JSON.stringify(role)}` : 'gsd_run state sessions';
+    const out = sh(dir, `H=$(${sess} --pick pause_files.handoff); C=$(${sess} --pick pause_files.continue_here)\nprintf "H=%s\\nC=%s\\n" "$H" "$C"`, env);
+    const handoff = out.match(/^H=(.*)$/m)[1];
+    const continueHere = out.match(/^C=(.*)$/m)[1];
+    write(dir, `.planning/${handoff}`, '{"status":"paused","next_action":"run security-strategy"}\n');
+    write(dir, `.planning/${continueHere}`, 'paused before security-strategy\n');
+    gitOrThrow(['add', '-A'], { cwd: dir });
+    gitOrThrow(['commit', '-qm', 'docs(pause): paused mid-chain'], { cwd: dir });
+    return { handoff, continueHere };
+  }
+  function midChainProject() {
+    const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'gsd-b1s-'));
+    fs.mkdirSync(path.join(dir, '.home'), { recursive: true });
+    for (const a of [['init', '-q'], ['config', 'user.email', 't@example.invalid'], ['config', 'user.name', 't'], ['config', 'commit.gpgsign', 'false']]) gitOrThrow(a, { cwd: dir });
+    write(dir, '.planning/PROJECT.md', PLAN('| model-domain | done |\n| security-strategy | recommended |'));
+    write(dir, '.planning/REQUIREMENTS.md', '# Requirements\n\n- [ ] R1\n');
+    write(dir, '.planning/config.json', '{"commit_docs":true}\n');
+    write(dir, '.gitignore', '.home/\n');
+    gitOrThrow(['add', '-A'], { cwd: dir });
+    gitOrThrow(['commit', '-qm', 'mid-chain'], { cwd: dir });
+    return dir;
+  }
+
+  test('a role pause (--role) mid-chain: resume with the same role claims, restores and consumes it', (t) => {
+    const dir = midChainProject();
+    t.after(() => cleanup(dir));
+    const me = { CLAUDE_CODE_SESSION_ID: 'sess-a' };
+    const files = pause(dir, me, 'Backend lead');
+    assert.deepEqual(files, { handoff: 'HANDOFF.latest.backend-lead.json', continueHere: '.continue-here.latest.backend-lead.md' });
+    // A new session resuming the role (the pause wrote no session record: there is no STATE.md mid-chain, so the
+    // role is given again, as pause-work.md says).
+    const resumer = { CLAUDE_CODE_SESSION_ID: 'sess-c' };
+    assert.deepEqual(resumeDecision(dir, '--role Backend lead', resumer), { midChain: 'true', paused: 'true', next: 'security-strategy' });
+    assert.equal(resumeDecision(dir, '', resumer).paused, 'false', 'without the role the slot is not this session\'s');
+    assert.match(sh(dir, fenceIn(RESUME, '<step name="claim_handoff">', '</step>', '--role Backend lead'), resumer), /^HANDOFF_FILE=\.planning\/HANDOFF\.claimed\.backend-lead\.sess-c\.json$/m);
+    sh(dir, fenceIn(RESUME, '<step name="consume_handoff">', '</step>', '--role Backend lead'), resumer);
+    for (const name of [files.handoff, files.continueHere, 'HANDOFF.claimed.backend-lead.sess-c.json']) {
+      assert.ok(!fs.existsSync(path.join(dir, '.planning', name)), `${name} consumed`);
+    }
+    assert.equal(resumeDecision(dir, '--role Backend lead', resumer).paused, 'false');
+    assert.equal(seRoute(dir, resumer), 'security-strategy');
+  });
+
+  test('a session with no id: the legacy HANDOFF.json is the pause resume restores; /gsd-next owns no handoff (#6797)', (t) => {
+    const dir = midChainProject();
+    t.after(() => cleanup(dir));
+    const files = pause(dir, {});
+    assert.deepEqual(files, { handoff: 'HANDOFF.json', continueHere: '.continue-here.md' });
+    assert.equal(situation(dir, {}), 'needs-first-phase', 'with no session id a handoff owns nobody, so /gsd-next does not route to resume');
+    assert.deepEqual(resumeDecision(dir, '', {}), { midChain: 'true', paused: 'true', next: 'security-strategy' });
+    assert.match(sh(dir, fenceIn(RESUME, '<step name="claim_handoff">', '</step>'), {}), /^HANDOFF_FILE=\.planning\/HANDOFF\.json$/m);
+    sh(dir, fenceIn(RESUME, '<step name="consume_handoff">', '</step>'), {});
+    assert.ok(!fs.existsSync(path.join(dir, '.planning', 'HANDOFF.json')), 'HANDOFF.json consumed');
+    assert.equal(resumeDecision(dir, '', {}).paused, 'false');
+  });
 
   // Matrix 1230-A K6: the fork route read the root project when --ws was only typed (no GSD_WORKSTREAM, no pointer).
   test('/gsd-next with a typed --ws routes the workstream\'s chain, not the root\'s (K6)', (t) => {
@@ -341,13 +412,15 @@ describe('matrix1230-B B1: a pause mid-chain resumes back into the strategy chai
     write(dir, '.planning/ROADMAP.md', '# Roadmap\n\n### Phase 1: Foundation\n**Goal:** build it\n');
     write(dir, '.planning/STATE.md', '# State\n');
     write(dir, '.planning/HANDOFF.json', '{}\n');
-    assert.deepEqual(resumeDecision(dir, '', {}), { midChain: 'false', paused: 'true', next: 'roadmap' });
+    assert.deepEqual(resumeDecision(dir, '', { CLAUDE_CODE_SESSION_ID: 'sess-a' }), { midChain: 'false', paused: 'true', next: 'roadmap' });
   });
 
   test('the block routes a paused mid-chain resume through check_incomplete_work and consume_handoff, never to new-project', () => {
     const text = fs.readFileSync(RESUME, 'utf8');
     const block = text.slice(text.indexOf('<!-- FORK:strategy BEGIN -->'), text.indexOf('<!-- FORK:strategy END -->'));
-    assert.match(block, /\*\*If `mid_chain=true` and `paused=true`\*\*[^\n]*run `check_incomplete_work`[^\n]*run `consume_handoff`/);
+    assert.match(block, /\*\*If `mid_chain=true` and `paused=true`\*\*[^\n]*run `claim_handoff` and `check_incomplete_work`[^\n]*run `consume_handoff`/);
+    assert.match(block, /state sessions[^\n]*--pick "\$1"/, 'the pause is the session\'s own handoff, decided by the CLI (ADR-4962)');
+    assert.doesNotMatch(block, /\[ -f \.planning\/HANDOFF\.json \] && PAUSED=true/, 'a bare root HANDOFF.json is not this session\'s pause');
     assert.match(block, /do not take the `init_incomplete` route/);
     assert.doesNotMatch(block, /There is no STATE\.md to resume from yet/, 'a workstream has a STATE.md; the message names the roadmap');
   });
