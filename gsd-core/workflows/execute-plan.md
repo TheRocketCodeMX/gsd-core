@@ -430,7 +430,7 @@ Create `{phase}-{plan}-SUMMARY.md` at `{phase_dir}/` (`phase_dir` from init, e.g
 - A judgment-dependent deliverable (UX adequacy, external/multi-session behavior, anything no test asserts) → `human_judgment: true` with a `rationale`.
 - **Every deliverable MUST be classified.** If you cannot determine coverage, default to `human_judgment: true` with `rationale: "Coverage not determined at authoring time — verifier must classify"`. Never set `human_judgment: false` without a non-empty all-`pass` `verification` — `verify-work` auto-passes (skips the human) ONLY on that proof, so an unproven `false` still routes to the human but loses the audit trail. Omit the whole block only for a genuinely prose-only SUMMARY (verify-work then uses the legacy `## Accomplishments` path). The block is validated downstream by `gsd-tools uat classify-coverage`.
 
-**Suite metrics (suite health).** `suite-metrics:` only from a whole-suite run; `wall_clock_ms` in milliseconds; never estimate. No `agentic_certification` (a transcript).
+**Suite metrics (suite health).** Full-run `suite-metrics:`, `wall_clock_ms` in milliseconds, never estimated; no `agentic_certification` (transcript).
 
 Title: `# Phase [X] Plan [Y]: [Name] Summary`
 

@@ -1679,7 +1679,7 @@
    "feature": "strategy",
    "mode": "anchors-only",
    "anchors": [
-    "No `agentic_certification` \\(a transcript\\)",
+    "no `agentic_certification` \\(transcript\\)",
     "\\*\\*Suite metrics \\(suite health\\)\\.\\*\\*"
    ]
   },
@@ -2153,6 +2153,33 @@
    "mode": "anchors-only",
    "anchors": [
     "Node\\.js 22\\+ and npm 10\\+"
+   ]
+  },
+  {
+   "path": "tests/text-contracts.batch9.test.cjs",
+   "feature": "release",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(release\\): the fork does not ship four of upstream.s repository-automation workflows"
+   ]
+  },
+  {
+   "path": "tests/text-contracts.batch9.test.cjs",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(strategy\\): gsd-roadmap creates the roadmap after the strategy chain",
+    "the roadmap-mode marker gone from the new-project workflow"
+   ]
+  },
+  {
+   "path": "tests/platform-conformance-tier.test.cjs",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(align-1\\.24\\.0\\): upstream.s baselines are 361 \\(Windows\\) and 306 \\(macOS\\)",
+    "const WINDOWS_TIER_SIZE_BASELINE = 369;",
+    "const MACOS_TIER_SIZE_BASELINE = 310;"
    ]
   }
  ]

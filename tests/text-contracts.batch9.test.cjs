@@ -52,12 +52,13 @@ const yamlEdit = (edit) => (text) => {
 
 describe('the batch 9 contracts hold on the real files, and fail when a contracted phrase goes', () => {
   // The files each contract reads, copied into a temporary root so one phrase can be removed.
+  // FORK (release): the fork does not ship four of upstream's repository-automation workflows
+  // (auto-close-unsolicited-prs, auto-label-issues, discord-changelog, stale; release plumbing removed at
+  // v1.9.0), so they are not copied; no contract or mutation below reads them.
   const FILES = [
     '.github/rulesets/main-protection.json',
     '.github/workflows/auto-backmerge.yml',
     '.github/workflows/auto-branch.yml',
-    '.github/workflows/auto-close-unsolicited-prs.yml',
-    '.github/workflows/auto-label-issues.yml',
     '.github/workflows/branch-cleanup.yml',
     '.github/workflows/branch-naming.yml',
     '.github/workflows/changeset-required.yml',
@@ -67,7 +68,6 @@ describe('the batch 9 contracts hold on the real files, and fail when a contract
     '.github/workflows/default-flip-documentation.yml',
     '.github/workflows/dependabot-auto-merge.yml',
     '.github/workflows/dependabot-vendor-refresh.yml',
-    '.github/workflows/discord-changelog.yml',
     '.github/workflows/dismiss-unauthorized-pr-approvals.yml',
     '.github/workflows/docs-required.yml',
     '.github/workflows/duplicate-check.yml',
@@ -85,7 +85,6 @@ describe('the batch 9 contracts hold on the real files, and fail when a contract
     '.github/workflows/reviewed-or-maintainer.yml',
     '.github/workflows/security-scan.yml',
     '.github/workflows/self-test-report.yml',
-    '.github/workflows/stale.yml',
     '.github/workflows/test.yml',
     '.github/workflows/version-gate.yml',
     'agents/gsd-advisor-researcher.compact.md',
@@ -293,6 +292,7 @@ describe('the batch 9 contracts hold on the real files, and fail when a contract
     'gsd-core/workflows/new-milestone/steps/project-md-milestone-write.md',
     'gsd-core/workflows/new-milestone/steps/reset-phase-safety.md',
     'gsd-core/workflows/new-project.md',
+    'gsd-core/workflows/roadmap.md', // FORK (strategy): the roadmap-after-strategy reorder moved the **Mode:** template rule here
     'gsd-core/workflows/new-project/detail/elaboration.md',
     'gsd-core/workflows/new-project/steps/auto-mode-config.md',
     'gsd-core/workflows/new-project/steps/auto-mode-detection.md',
@@ -1459,10 +1459,14 @@ describe('the batch 9 contracts hold on the real files, and fail when a contract
           erase(/vertical mvp/gi), 'new-project-mvp-prompt', /must mention the Vertical MVP option in the mode prompt/],
         ['Horizontal Layers gone from the new-project workflow (#1516)', 'gsd-core/workflows/new-project.md',
           erase(/horizontal layers/gi), 'new-project-mvp-prompt', /must mention the Horizontal Layers option in the mode prompt/],
-        ['**Mode:** mvp gone from the new-project workflow (#1516)', 'gsd-core/workflows/new-project.md',
-          erase(/\*\*mode:\*\* mvp/gi), 'new-project-mvp-prompt', /must emit \*\*Mode:\*\* mvp on the initial roadmap phases/],
-        ['the standard fallback gone from the new-project workflow (#1516)', 'gsd-core/workflows/new-project.md',
-          erase(/standard/gi), 'new-project-mvp-prompt', /fallback to the standard template when Horizontal Layers is picked/],
+        // FORK (strategy): gsd-roadmap creates the roadmap after the strategy chain, so the template rule and its
+        // standard fallback live in roadmap.md (new-project persists the roadmap-mode marker).
+        ['**Mode:** mvp gone from the gsd-roadmap workflow (#1516)', 'gsd-core/workflows/roadmap.md',
+          erase(/\*\*mode:\*\* mvp/gi), 'new-project-mvp-prompt', /must emit \*\*Mode:\*\* mvp on phases under Vertical MVP/],
+        ['the standard fallback gone from the gsd-roadmap workflow (#1516)', 'gsd-core/workflows/roadmap.md',
+          erase(/standard/gi), 'new-project-mvp-prompt', /must specify the standard \(no \*\*Mode:\*\*\) fallback/],
+        ['the roadmap-mode marker gone from the new-project workflow', 'gsd-core/workflows/new-project.md',
+          erase(/roadmap-mode:/g), 'new-project-mvp-prompt', /must persist the roadmap-mode choice/],
         ['the step-file AI Models prompt gone (#1516)', 'gsd-core/workflows/new-project/steps/auto-mode-config.md',
           swap('header: "AI Models"', 'header: "Models"'), 'new-project-mvp-prompt', /at least two AI Models prompts/],
         ['the host AI Models prompt gone (#1516)', 'gsd-core/workflows/new-project.md',
