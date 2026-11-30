@@ -1,7 +1,6 @@
 ---
 type: Changed
-# PLACEHOLDER: pr: 0 until the PR is opened; stamp the real number before changeset-lint runs.
-pr: 0
+pr: 128
 ---
 
 **The fork is realigned onto upstream open-gsd v1.24.0.** That is 118 upstream commits, merged with 110 conflicts resolved. It is the twelfth merge-anchored realignment. Everything below is new since fork 2.13.0; none of v1.24.0's entries were already in 2.13.0.
