@@ -16,6 +16,7 @@
  */
 
 const { describe, test, before, after } = require('node:test');
+const { isolatedEnv } = require('./helpers/isolated-env.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -58,7 +59,7 @@ describe('fork gsd-tools invocations survive strict argument parsing', () => {
   before(() => {
     project = createTempGitProject('gsd-fork-verbs-');
     home = createTempDir('gsd-fork-verbs-home-');
-    env = { HOME: home, USERPROFILE: home, GSD_LEARN_PROGRESS_DIR: path.join(home, 'learn') };
+    env = isolatedEnv({ home, override: { GSD_LEARN_PROGRESS_DIR: path.join(home, 'learn') } });
     const planning = path.join(project, '.planning');
     fs.mkdirSync(path.join(planning, 'phases', '01-foundation'), { recursive: true });
     fs.writeFileSync(path.join(planning, 'PROJECT.md'), [

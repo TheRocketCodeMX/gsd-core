@@ -1,5 +1,6 @@
 'use strict';
 const { test, describe } = require('node:test');
+const { isolatedEnv } = require('./helpers/isolated-env.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -217,9 +218,8 @@ describe('complete-milestone Step 2b forward capsule is committed and workstream
 
   function run(dir, fence, args, extraEnv = {}) {
     const PATH = [path.join(ROOT, 'gsd-core', 'bin'), process.env.PATH].join(path.delimiter);
-    const env = { ...process.env, PATH, RUNTIME_DIR: ROOT, HOME: dir, USERPROFILE: dir, ...extraEnv };
-    delete env.GSD_WORKSTREAM;
-    delete env.GSD_SESSION_KEY;
+    // #4635: isolatedEnv strips every ambient GSD_*; a scope the test sets rides `override`.
+    const env = isolatedEnv({ home: dir, path: PATH, override: { RUNTIME_DIR: ROOT, ...extraEnv } });
     const marker = '\n$ARGUMENTS\nGSD_ARGS_END';
     const script = (fence.includes(marker) ? fence.replace(marker, () => `\n${args}\nGSD_ARGS_END`) : fence)
       .split('[X.Y]').join('1.2');

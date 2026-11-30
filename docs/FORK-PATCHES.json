@@ -1405,14 +1405,6 @@
    ]
   },
   {
-   "path": "tests/failing-direction.test.cjs",
-   "feature": "fidelity",
-   "mode": "anchors-only",
-   "anchors": [
-    "cap mirrors the XL tier this fork records for gsd-planner"
-   ]
-  },
-  {
    "path": "tests/fix-2289-context-monitor-event-allowlist.test.cjs",
    "feature": "context-monitor",
    "mode": "anchors-only",
@@ -1568,7 +1560,6 @@
    "feature": "fidelity",
    "mode": "anchors-only",
    "anchors": [
-    "cap mirrors the XL tier this fork records for gsd-planner",
     "cap mirrors the XL tier this fork records for gsd-executor"
    ]
   },

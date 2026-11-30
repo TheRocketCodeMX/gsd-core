@@ -14,6 +14,7 @@
 'use strict';
 
 const { describe, test, beforeEach, afterEach } = require('node:test');
+const { isolatedEnv } = require('./helpers/isolated-env.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -39,14 +40,13 @@ function fence(file, needle, args = '') {
 }
 
 function run(dir, script, extraEnv = {}) {
-  const env = {
-    ...process.env,
-    HOME: path.join(dir, '.home'),
-    RUNTIME_DIR: ROOT,
-    PATH: [path.join(ROOT, 'gsd-core', 'bin'), ...String(process.env.PATH || '').split(path.delimiter)
-      .filter((p) => !p.includes(`${path.sep}.claude${path.sep}gsd-core${path.sep}bin`))].join(path.delimiter),
-    ...extraEnv,
-  };
+  // #4635: isolatedEnv strips every ambient GSD_*; the checkout's gsd_run leads PATH, so a real install's
+  // gsd_run later on PATH is never reached; a scope the test sets rides `override`.
+  const env = isolatedEnv({
+    home: path.join(dir, '.home'),
+    path: [path.join(ROOT, 'gsd-core', 'bin'), process.env.PATH].join(path.delimiter),
+    override: { RUNTIME_DIR: ROOT, ...extraEnv },
+  });
   // Each fence runs in a fresh shell at runtime (#381): nothing a previous fence or the caller set may leak in.
   for (const k of ['GSD_PROJECT', 'GSD_WORKSTREAM', 'GSD_WS', 'GSD_SESSION_KEY', 'CLAUDE_ENV_FILE', 'COMMIT_DOCS', 'PROJECT_DIR', 'PROJECT_PATH']) if (!(k in extraEnv)) delete env[k];
   const r = runHook('-c', [script], { interpreter: 'bash', cwd: dir, env });

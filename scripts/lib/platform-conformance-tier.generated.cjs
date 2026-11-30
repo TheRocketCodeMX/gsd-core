@@ -110,7 +110,6 @@ module.exports = {
   "tests/features-index-gate.test.cjs",
   "tests/fixture-builder.test.cjs",
   "tests/fork-scoped-fences.test.cjs",
-  "tests/fork-verbs-strict-args.test.cjs",
   "tests/gate-contained-path-symlinked-planning.test.cjs",
   "tests/gate-decision-coverage-verify-stderr.test.cjs",
   "tests/gate-evaluation-scope.test.cjs",

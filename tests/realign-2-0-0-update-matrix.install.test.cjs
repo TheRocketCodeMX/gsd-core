@@ -31,6 +31,7 @@
 process.env.GSD_TEST_MODE = '1';
 
 const { describe, test, before, after } = require('node:test');
+const { isolatedEnv } = require('./helpers/isolated-env.cjs');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -65,9 +66,8 @@ function tagAvailable() {
  * can assert on the code with the full output in the failure message.
  */
 function runInstaller(installPath, args, { cwd, home }) {
-  const env = { ...process.env, HOME: home, USERPROFILE: home };
-  // The install() main block only runs when GSD_TEST_MODE is unset.
-  delete env.GSD_TEST_MODE;
+  // The install() main block only runs when GSD_TEST_MODE is unset: isolatedEnv strips every GSD_* (#4635).
+  const env = isolatedEnv({ home });
   try {
     const stdout = execFileSync(process.execPath, [installPath, ...args], {
       cwd,

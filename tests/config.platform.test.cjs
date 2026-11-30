@@ -619,7 +619,7 @@ describe('fork #21 P1-3: fresh config-new-project output is warning-free', () =>
   afterEach(() => { cleanup(tmpDir); });
 
   test('fresh config-new-project output loads with ZERO unknown-key warnings (#21 P1-3)', () => {
-    const result = runGsdTools(['config-new-project', '{}'], tmpDir, { HOME: tmpDir, USERPROFILE: tmpDir });
+    const result = runGsdTools(['config-new-project', '{}'], tmpDir, isolatedEnv({ home: tmpDir }));
     assert.ok(result.success, `Command failed: ${result.error}`);
     const config = readConfig(tmpDir);
     for (const key of ['tavily_search', 'ref_search', 'perplexity', 'jina']) {
