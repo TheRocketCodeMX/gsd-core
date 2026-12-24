@@ -2292,6 +2292,78 @@
    "anchors": [
     "FORK \\(scan-speed, #133\\)"
    ]
+  },
+  {
+   "path": "src/install-fs-adapter.cts",
+   "feature": "win32-copy",
+   "mode": "markers",
+   "markers": 1,
+   "anchors": [
+    "copyTreeWithoutNativeCp",
+    "process\\.platform === 'win32'\\s+\\? copyTreeWithoutNativeCp"
+   ]
+  },
+  {
+   "path": "src/surface.cts",
+   "feature": "win32-copy",
+   "mode": "anchors-only",
+   "anchors": [
+    "installFsAdapter\\.installFs\\(\\)\\.cpSync\\(stagedDir",
+    "installFsAdapter\\.installFs\\(\\)\\.cpSync\\(path\\.join\\(stagedDir"
+   ]
+  },
+  {
+   "path": "src/runtime-hooks-surface.cts",
+   "feature": "direct-node-runner",
+   "mode": "markers",
+   "markers": 1,
+   "anchors": [
+    "if \\(isWorkingDirectNodeCommand\\(h, platform, runtime\\)\\) continue",
+    "if \\(isWorkingDirectNodeCommand\\(entry, platform, runtime\\)\\) return null"
+   ]
+  },
+  {
+   "path": "src/runtime-hooks-surface.cts",
+   "feature": "removed-opt-in-hooks",
+   "mode": "anchors-only",
+   "anchors": [
+    "hasRegisteredHooks && opts\\.previousHookFiles\\?\\.includes\\(row\\.file\\)"
+   ]
+  },
+  {
+   "path": "bin/install.js",
+   "feature": "direct-node-runner",
+   "mode": "anchors-only",
+   "anchors": [
+    "hooksSurface\\.isWorkingDirectNodeCommand\\(settings\\.statusLine"
+   ]
+  },
+  {
+   "path": "bin/install.js",
+   "feature": "removed-opt-in-hooks",
+   "mode": "anchors-only",
+   "anchors": [
+    "const previousHookFiles = ",
+    "previousHookFiles, // FORK"
+   ]
+  },
+  {
+   "path": "bin/install.js",
+   "feature": "interrupted-install-patches",
+   "mode": "markers",
+   "markers": 2,
+   "anchors": [
+    "const alreadyIncoming = filesMatchingIncoming\\(",
+    "meta\\.files = dropBackupsMatchingInstalled\\("
+   ]
+  },
+  {
+   "path": "tests/portable-node-runner.install.test.cjs",
+   "feature": "direct-node-runner",
+   "mode": "anchors-only",
+   "anchors": [
+    "nonexistent-envB/bin/node"
+   ]
   }
  ]
 }

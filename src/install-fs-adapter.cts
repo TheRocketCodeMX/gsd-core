@@ -187,6 +187,36 @@ interface InstallFsAdapter {
   closeSync(fd: number): void;
 }
 
+// FORK:win32-copy BEGIN
+/**
+ * #100: a recursive copy for Windows that never enters Node's native `cpSync`. On the v22 line (22.17.0 up to
+ * at least 22.24.0) `CpSyncCopyDir` / `CpSyncOverrideFile` build a `std::filesystem::path` from UTF-8 bytes,
+ * which Windows reads in the ANSI code page: a destination with a non-ASCII character fails with EIO, is copied
+ * nowhere without an error, or aborts the process (nodejs/node#61878). Retrying after an error would miss the last two.
+ * mkdir/readdir/copyFile go through libuv, which converts the path. Same defaults as `cpSync`: files are
+ * overwritten, other files in the destination stay, and a symlink is copied as a link to its resolved target.
+ */
+function copyTreeWithoutNativeCp(src: string, dest: string, recursive: boolean): void {
+  const stat = nodeFs.lstatSync(src);
+  if (stat.isSymbolicLink()) {
+    const target = path.resolve(path.dirname(src), nodeFs.readlinkSync(src));
+    if (nodeFs.lstatSync(dest, { throwIfNoEntry: false })?.isSymbolicLink()) nodeFs.unlinkSync(dest);
+    nodeFs.symlinkSync(target, dest);
+    return;
+  }
+  if (!stat.isDirectory()) {
+    nodeFs.mkdirSync(path.dirname(dest), { recursive: true });
+    nodeFs.copyFileSync(src, dest);
+    return;
+  }
+  if (!recursive) throw new Error(`Recursive option not enabled, cannot copy a directory: ${src}`);
+  nodeFs.mkdirSync(dest, { recursive: true });
+  for (const name of nodeFs.readdirSync(src)) {
+    copyTreeWithoutNativeCp(path.join(src, name), path.join(dest, name), recursive);
+  }
+}
+// FORK:win32-copy END
+
 const REAL_ADAPTER: InstallFsAdapter = {
   existsSync: (p) => nodeFs.existsSync(p),
   mkdirSync: (p, opts) => nodeFs.mkdirSync(p, opts),
@@ -197,7 +227,10 @@ const REAL_ADAPTER: InstallFsAdapter = {
     (encoding ? nodeFs.readFileSync(p, encoding) : nodeFs.readFileSync(p))) as InstallFsAdapter['readFileSync'],
   writeFileSync: (p, data, opts) => nodeFs.writeFileSync(p, data, opts),
   copyFileSync: (src, dest) => nodeFs.copyFileSync(src, dest),
-  cpSync: (src, dest, opts) => nodeFs.cpSync(src, dest, opts),
+  // FORK (win32-copy #100): Windows never uses the native copy.
+  cpSync: (src, dest, opts) => (process.platform === 'win32'
+    ? copyTreeWithoutNativeCp(src, dest, opts?.recursive === true)
+    : nodeFs.cpSync(src, dest, opts)),
   lstatSync: (p) => nodeFs.lstatSync(p),
   realpathSync: (p) => nodeFs.realpathSync(p),
   unlinkSync: (p) => nodeFs.unlinkSync(p),

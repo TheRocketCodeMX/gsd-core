@@ -39,6 +39,9 @@ import { PACKAGE_NAME } from './package-identity.cjs';
 import installProfiles = require('./install-profiles.cjs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import testHomeGuard = require('./real-home-guard.cjs');
+// FORK (win32-copy #100): the copies below go through the install adapter, which avoids Node's native cpSync on Windows.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- #100 CommonJS `export =` module
+import installFsAdapter = require('./install-fs-adapter.cjs');
 
 /**
  * #3712 test seam, mirroring the `Deps` shape in src/real-home-guard.cts. Declared
@@ -691,7 +694,7 @@ function _syncGsdDir(stagedDir: string, destDir: string, kind: ArtifactKind | st
     // re-applies kind.prefix to a name that already carries it). A surface
     // change could therefore corrupt Kimi's installed artifacts while still
     // reporting success.
-    fs.cpSync(stagedDir, destDir, { recursive: true });
+    installFsAdapter.installFs().cpSync(stagedDir, destDir, { recursive: true });
 
     // Prune GSD-owned files the new surface no longer stages, with exactly the
     // ownership rule install's _removeGsdEntries applies to this kind: the two
@@ -732,7 +735,7 @@ function _syncGsdDir(stagedDir: string, destDir: string, kind: ArtifactKind | st
     // Copy missing dirs from staged to dest (always overwrite to ensure content is current)
     for (const dirName of stagedDirs) {
       const destSubDir = path.join(destDir, dirName);
-      fs.cpSync(path.join(stagedDir, dirName), destSubDir, { recursive: true });
+      installFsAdapter.installFs().cpSync(path.join(stagedDir, dirName), destSubDir, { recursive: true });
     }
 
     // Prune GSD-owned dirs that are no longer in the staged set.

@@ -114,6 +114,25 @@ describe('grounding gate (blocking)', () => {
     cleanup(dir);
   });
 
+  test('a table with fewer columns than the template fails with the file and the column (#137)', () => {
+    const cases = [
+      ['testing-strategy', 'TEST-STRATEGY', '| Subdomain | Primary level |', '| pricing | small |', 'small', 'Primary level'],
+      ['model-domain', 'DOMAIN-MODEL', '| Subdomain |', '| pricing |', 'Core', 'Type'],
+      [null, 'DESIGN-INVENTORY', '| Field | Source |', '| pricing | design |', 'design / text', 'Source'],
+    ];
+    for (const [step, artifact, header, row, value, column] of cases) {
+      const { dir, phaseDir } = gateProject(`## Grounding\n- ${artifact} · pricing → ${value}\n## Tasks\n- do\n`);
+      fs.writeFileSync(path.join(dir, '.planning', 'PROJECT.md'),
+        `## Strategy Plan\n\n| Step | Status |\n|---|---|\n${step ? `| ${step} | done |\n` : ''}`);
+      const separator = header.replace(/[^|]+/g, '---');
+      fs.writeFileSync(path.join(dir, '.planning', `${artifact}.md`), `${header}\n${separator}\n${row}\n`);
+      const j = runGate(dir, phaseDir);
+      assert.equal(j.passed, false, `${artifact}: the gate must answer, not crash`);
+      assert.ok(j.message.includes(`${artifact}.md has no "${column}" column`), j.message);
+      cleanup(dir);
+    }
+  });
+
   test('every failing line is reported individually', () => {
     const { dir, phaseDir } = gateProject(
       '## Grounding\n- ADR · pricing → Transaction Script\n- ADR · ghost → Domain Model\n## Tasks\n- do\n');

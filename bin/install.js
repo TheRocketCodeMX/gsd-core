@@ -11398,6 +11398,93 @@ function describeBaselineCoverage(totalModified, covered) {
   };
 }
 
+// FORK:interrupted-install-patches BEGIN
+/**
+ * #102: which of `changed` (files whose hash differs from the manifest) already hold exactly what this package
+ * installs. The incoming bytes come from the same transform pipeline as gsd-pristine/. A file that pipeline cannot
+ * produce is not returned, so it is treated as an edit and backed up.
+ */
+function filesMatchingIncoming(configDir, changed, ctx) {
+  const matching = new Set();
+  if (!ctx || changed.length === 0) return matching;
+  let incomingDir = null;
+  try {
+    incomingDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gsd-incoming-'));
+    populatePristineDir({
+      packageSrc: ctx.packageSrc,
+      pristineDir: incomingDir,
+      modified: changed.map(({ safeRelPath }) => safeRelPath),
+      runtime: ctx.runtime,
+      pathPrefix: ctx.pathPrefix,
+      isGlobal: ctx.isGlobal,
+      installRoot: configDir,
+    });
+    for (const { safeRelPath, currentHash } of changed) {
+      const incoming = resolveInstallRelativePath(incomingDir, safeRelPath);
+      if (incoming && fs.existsSync(incoming.fullPath) && fileHash(incoming.fullPath) === currentHash) matching.add(safeRelPath);
+    }
+  } catch (err) {
+    console.warn(`  ${yellow}i${reset}  Could not compare changed files with the incoming version (${err.message}) — backing them all up`);
+    matching.clear();
+  } finally {
+    if (incomingDir) {
+      try { fs.rmSync(incomingDir, { recursive: true, force: true }); } catch { /* best-effort cleanup */ }
+    }
+  }
+  return matching;
+}
+
+/** #102: files backed up by an earlier run against this very manifest, i.e. by an install that never finished. */
+function readInterruptedBackups(patchesDir, manifest) {
+  try {
+    const meta = JSON.parse(fs.readFileSync(path.join(patchesDir, 'backup-meta.json'), 'utf8'));
+    if (!manifest.timestamp || meta.from_manifest_timestamp !== manifest.timestamp || !Array.isArray(meta.files)) return new Set();
+    return new Set(meta.files);
+  } catch {
+    return new Set();
+  }
+}
+
+const FIRST_BACKUP_SUFFIX = '.first-attempt';
+
+/**
+ * #102: after the install, drop every backup whose bytes are exactly what was just installed: there is nothing to
+ * reapply. This covers the generated files (skills, agents) that filesMatchingIncoming cannot predict. A backup that
+ * an interrupted run made of the same file is put back in its place. Returns the files still worth reporting.
+ */
+function dropBackupsMatchingInstalled(configDir, patchesDir, metaPath, meta) {
+  const root = path.resolve(patchesDir);
+  const installed = readInstallManifest(configDir).files;
+  const remaining = meta.files.filter((relPath) => {
+    const backup = resolveInstallRelativePath(patchesDir, relPath);
+    if (!backup || !installed[relPath] || !fs.existsSync(backup.fullPath)) return true;
+    if (fileHash(backup.fullPath) !== installed[relPath]) return true;
+    if (fs.existsSync(backup.fullPath + FIRST_BACKUP_SUFFIX)) {
+      fs.copyFileSync(backup.fullPath + FIRST_BACKUP_SUFFIX, backup.fullPath);
+      fs.rmSync(backup.fullPath + FIRST_BACKUP_SUFFIX);
+      return true;
+    }
+    try {
+      fs.rmSync(backup.fullPath);
+    } catch {
+      return true; // e.g. held open on Windows: still there, so still listed
+    }
+    try {
+      for (let dir = path.dirname(backup.fullPath); dir !== root && fs.readdirSync(dir).length === 0; dir = path.dirname(dir)) fs.rmdirSync(dir);
+    } catch { /* an empty directory left behind is harmless */ }
+    return false;
+  });
+  if (remaining.length === meta.files.length) return remaining;
+  if (remaining.length > 0) {
+    fs.writeFileSync(metaPath, JSON.stringify({ ...meta, files: remaining }, null, 2));
+  } else {
+    fs.rmSync(metaPath);
+    if (fs.readdirSync(patchesDir).length === 0) fs.rmdirSync(patchesDir);
+  }
+  return remaining;
+}
+// FORK:interrupted-install-patches END
+
 /**
  * Detect user-modified GSD files by comparing against install manifest.
  * Backs up modified files to gsd-local-patches/ for reapply after update.
@@ -11458,6 +11545,7 @@ function saveLocalPatches(configDir, pristineCtx) {
     }
   }
 
+  const changed = []; // FORK (interrupted-install-patches #102): collected first, backed up below
   for (const [relPath, originalHash] of Object.entries(manifest.files || {})) {
     const safeRef = resolveInstallRelativePath(configDir, relPath);
     if (!safeRef) continue;
@@ -11474,16 +11562,34 @@ function saveLocalPatches(configDir, pristineCtx) {
     }
     if (!fs.existsSync(installedPath)) continue;
     const currentHash = fileHash(installedPath);
-    if (currentHash !== originalHash) {
-      // Back up the user's modified version
-      const backupRef = resolveInstallRelativePath(patchesDir, safeRelPath);
-      if (!backupRef) continue;
-      const backupPath = backupRef.fullPath;
+    if (currentHash !== originalHash) changed.push({ safeRelPath, installedPath, currentHash, originalHash });
+  }
+
+  // FORK:interrupted-install-patches BEGIN
+  // #102: an install that stopped half way leaves incoming files next to the previous manifest. A file that already
+  // holds the incoming bytes is not a user edit. If the interrupted run backed up an edit of that same file, that
+  // backup is the only copy left: keep it, and keep it listed.
+  const alreadyIncoming = filesMatchingIncoming(configDir, changed, pristineCtx);
+  const interruptedBackups = readInterruptedBackups(patchesDir, manifest);
+  // FORK:interrupted-install-patches END
+  for (const { safeRelPath, installedPath, currentHash, originalHash } of changed) {
+    // Back up the user's modified version
+    const backupRef = resolveInstallRelativePath(patchesDir, safeRelPath);
+    if (!backupRef) continue;
+    const backupPath = backupRef.fullPath;
+    if (alreadyIncoming.has(safeRelPath)) {
+      if (!interruptedBackups.has(safeRelPath) || !fs.existsSync(backupPath)) continue;
+    } else {
+      // The interrupted run's backup may hold an edit that is no longer installed: move it aside, never overwrite it.
+      if (interruptedBackups.has(safeRelPath) && !fs.existsSync(backupPath + FIRST_BACKUP_SUFFIX)
+        && fs.existsSync(backupPath) && fileHash(backupPath) !== currentHash) {
+        fs.copyFileSync(backupPath, backupPath + FIRST_BACKUP_SUFFIX);
+      }
       fs.mkdirSync(path.dirname(backupPath), { recursive: true });
       fs.copyFileSync(installedPath, backupPath);
-      modified.push(safeRelPath);
-      pristineHashes[safeRelPath] = originalHash;
     }
+    modified.push(safeRelPath);
+    pristineHashes[safeRelPath] = originalHash;
   }
 
   // Save pristine copies of modified files from the CURRENT install (before wipe).
@@ -11676,6 +11782,8 @@ function reportLocalPatches(configDir, runtime = DEFAULT_RUNTIME) {
   let meta;
   try { meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')); } catch { return []; }
 
+  // FORK (interrupted-install-patches #102)
+  if (Array.isArray(meta.files)) meta.files = dropBackupsMatchingInstalled(configDir, patchesDir, metaPath, meta);
   if (meta.files && meta.files.length > 0) {
     const reapplyCommand = hostBehaviorsFor(runtime).reapplyCommand || '/gsd-update --reapply';
     console.log('');
@@ -12158,6 +12266,12 @@ function install(isGlobal, runtime = DEFAULT_RUNTIME, options = {}) {
     installerMigrationResult = null;
     rollback();
   };
+
+  // FORK (removed-opt-in-hooks #102): the hook files the previous install had, read before its manifest is replaced.
+  const previousHooksPrefix = resolveSharedHooksDirName(runtime) + '/';
+  const previousHookFiles = Object.keys(readInstallManifest(targetDir).files)
+    .filter((relPath) => relPath.startsWith(previousHooksPrefix))
+    .map((relPath) => relPath.slice(previousHooksPrefix.length));
 
   // Save any locally modified GSD files before they get wiped.
   // The pristine context lets saveLocalPatches populate gsd-pristine/ via
@@ -14705,6 +14819,7 @@ function install(isGlobal, runtime = DEFAULT_RUNTIME, options = {}) {
     updateCheckCommand,
     contextMonitorCommand,
     contextWarnings,
+    previousHookFiles, // FORK (removed-opt-in-hooks #102)
     promptGuardCommand,
     readGuardCommand,
     readInjectionScannerCommand,
@@ -14938,6 +15053,11 @@ function finishInstall(settingsPath, settings, statuslineCommand, shouldInstallS
       // runtime's settings schema rejects null commands and the failure
       // surfaces as a confusing parse error rather than a usable diagnostic.
       console.warn(`  ${yellow}⚠${reset}  Skipped statusline registration — Node executable path unavailable (process.execPath is empty), or a local Windows install (no shell-neutral statusline spelling). See #2979 / #3002 / #5850.`);
+    } else if (!forceStatusline && settings.statusLine
+      && String(settings.statusLine.command).replace(/\\/g, '/').includes(`${String(configDir || path.dirname(settingsPath)).replace(/\\/g, '/')}/hooks/gsd-statusline.js`)
+      && hooksSurface.isWorkingDirectNodeCommand(settings.statusLine, process.platform, runtime)) {
+      // FORK (direct-node-runner #101): GSD's own statusline, on a node path that runs here.
+      console.log(`  ${green}✓${reset} Kept the statusline command (its node path works on this machine)`);
     } else {
       settings.statusLine = {
         type: 'command',
