@@ -45,6 +45,10 @@ Every step of a project can add tests: TDD, gap filling, escaped bugs, character
 6. **Count the preparation.** A 10-second test that needs three minutes of build and containers costs three minutes. Move it down a level, or let more tests share what it starts.
 7. **Having tests is not having a gate.** Ask: *what happens when this suite is red?* If the answer is "we merge anyway" or "nobody looks", more tests add cost and no safety. Fix the gate first (`cicd-strategy.md`).
 
+### Work in the background
+
+Test it as what it is: something delivered twice, late and out of order. The four cases are in `async-and-realtime.md`, *Tests*.
+
 ### Running only what is affected
 
 Not a default: **while the whole suite fits the budget, run all of it.** When it no longer does:

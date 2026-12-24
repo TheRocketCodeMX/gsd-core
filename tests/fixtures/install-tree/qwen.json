@@ -241,6 +241,7 @@
   "gsd-core/references/application-telemetry.md",
   "gsd-core/references/architecture-decision.md",
   "gsd-core/references/artifact-types.md",
+  "gsd-core/references/async-and-realtime.md",
   "gsd-core/references/auth-in-tests.md",
   "gsd-core/references/autonomous-smart-discuss.md",
   "gsd-core/references/autonomous-ui-design-contract.md",
