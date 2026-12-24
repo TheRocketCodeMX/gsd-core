@@ -44,6 +44,7 @@ Every hook script has a recorded Pi disposition, and so does every event and scr
 | `gsd-update-banner.js` | statusLine | unsupported | renders into the Claude statusline; Pi extensions have no equivalent statusline command |
 | `gsd-statusline.js` | statusLine | unsupported | Claude statusLine command; Pi extensions have no equivalent statusline command |
 | `gsd-agent-isolation-guard.js` | PreToolUse | unsupported | guards the isolation argument of Claude's Agent call; `gsd_dispatch` has no isolation parameter and a dispatched role runs flat in its own process |
+| `gsd-context-monitor.js` | SessionStart | unsupported | the reread after a compaction is registered for Claude Code only; Pi's session-start output is not verified |
 | `gsd-context-monitor.js` | PostToolUse, SubagentStop, Stop | unsupported | reads the context metrics the Claude statusline writes; Pi has no statusline to produce them |
 | `gsd-config-reload.js` | FileChanged | unsupported | Pi 1.3.0 has no file-change event for extensions |
 | `gsd-grounding-index-refresh.js` | FileChanged | unsupported | Pi 1.3.0 has no file-change event for extensions; the grounding sources are still read on demand through `gsd-tools query grounding required` (fork grounding hook) |

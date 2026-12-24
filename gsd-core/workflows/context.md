@@ -127,11 +127,12 @@ Requires a phase (`--phase <N>`, default: the active phase from STATE.md). Guard
 
 ## Mode: flush
 
-A **calm knowledge checkpoint** — the context-monitor hook's target, also invocable manually. Explicitly: this is a checkpoint, not an emergency save — do not stop the user's work, do not suggest a fresh session, no urgency language. Make the three writes and return to what you were doing.
+A **calm knowledge checkpoint** — the context-monitor hook's target, also invocable manually. Explicitly: this is a checkpoint, not an emergency save — do not stop the user's work, do not suggest a fresh session, no urgency language. Make the four writes and return to what you were doing.
 
 1. **MASTER-CONTEXT.md** (if present): supersede stale entries in place per its curation rules; add the new load-bearing facts this session established (anchored).
 2. **Active phase capsule** (active phase from STATE.md): append an `## Orchestrator curation (<date>)` layer with this session's phase-scoped knowledge — decisions taken, pitfalls hit, facts verified.
-3. **Session position + commit:**
+3. **Your own memory and the handoff:** if the runtime gives you a persistent memory folder, update it: one fact per note, correct or remove stale notes, keep the index short. Never store secret values there, and never copy it into the repository. In STATE.md, record the open actions and the exact next step. If the project configures a memory backup (`context_lifecycle.backup_status_file`), run it.
+4. **Session position + commit:**
 
 ```bash
 IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END' || true

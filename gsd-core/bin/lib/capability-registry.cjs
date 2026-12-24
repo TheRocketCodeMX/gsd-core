@@ -1513,6 +1513,16 @@ const capabilities = {
         "default": 95,
         "description": "used_pct threshold for the single firmer repeat."
       },
+      "context_lifecycle.backup_status_file": {
+        "type": "string",
+        "default": "",
+        "description": "Path of a small JSON file that your own memory backup writes ({\"last_success\": ISO date, \"last_error\": ISO date}). When set, a failed or overdue backup is reported at session start. Absolute, ~/ or relative to the project; empty = no backup to watch."
+      },
+      "context_lifecycle.backup_max_age_hours": {
+        "type": "number",
+        "default": 24,
+        "description": "Hours after which the last successful memory backup counts as overdue."
+      },
       "context_lifecycle.verify_max_age_commits": {
         "type": "number",
         "default": 50,
@@ -5529,6 +5539,8 @@ const configKeys = {
   "context_lifecycle.hook_enabled": "context",
   "context_lifecycle.hook_warn_pct": "context",
   "context_lifecycle.hook_urge_pct": "context",
+  "context_lifecycle.backup_status_file": "context",
+  "context_lifecycle.backup_max_age_hours": "context",
   "context_lifecycle.verify_max_age_commits": "context",
   "context_lifecycle.discussion_logs": "context",
   "review.models.cursor": "cursor",
@@ -5862,6 +5874,18 @@ const configSchema = {
     "type": "number",
     "default": 95,
     "description": "used_pct threshold for the single firmer repeat."
+  },
+  "context_lifecycle.backup_status_file": {
+    "owner": "context",
+    "type": "string",
+    "default": "",
+    "description": "Path of a small JSON file that your own memory backup writes ({\"last_success\": ISO date, \"last_error\": ISO date}). When set, a failed or overdue backup is reported at session start. Absolute, ~/ or relative to the project; empty = no backup to watch."
+  },
+  "context_lifecycle.backup_max_age_hours": {
+    "owner": "context",
+    "type": "number",
+    "default": 24,
+    "description": "Hours after which the last successful memory backup counts as overdue."
   },
   "context_lifecycle.verify_max_age_commits": {
     "owner": "context",

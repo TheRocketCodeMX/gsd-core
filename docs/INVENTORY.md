@@ -905,7 +905,7 @@ Full listing: `hooks/`.
 | Hook | Event | Purpose |
 |------|-------|---------|
 | `gsd-statusline.js` | `statusLine` | Displays model, task, directory, context usage |
-| `gsd-context-monitor.js` | `PostToolUse` / `AfterTool` / `PreCompact` | **Calm knowledge-flush nudge in this fork**: at high `used_pct` (defaults 90 / 95, `context_lifecycle.hook_warn_pct` / `hook_urge_pct`) it suggests a knowledge checkpoint (`/gsd-context flush`); on `PreCompact` it emits a final flush + re-anchor reminder. Main-session-only, never blocks (see [context-monitor.md](context-monitor.md)) |
+| `gsd-context-monitor.js` | `PostToolUse` / `AfterTool` / `PreCompact` / `SessionStart` (Claude Code) | **Calm knowledge-flush nudge in this fork**: at high `used_pct` (defaults 90 / 95, `context_lifecycle.hook_warn_pct` / `hook_urge_pct`) it suggests a knowledge checkpoint (`/gsd-context flush`); after a compaction it asks for a reread, and at session start it reports a failed or overdue memory backup; on `PreCompact` it tells Claude Code's summary what to keep, and elsewhere emits a final flush + re-anchor reminder. Main-session-only, never blocks (see [context-monitor.md](context-monitor.md)) |
 | `gsd-grounding-index-refresh.js` | `FileChanged` | Fork (`grounding` capability): when a strategy/source artifact (`DOMAIN-MODEL.md`, `adr/*.md`, `*-STRATEGY.md`, `DESIGN`/`LEGACY-INVENTORY.md`, `PROJECT.md`) is written mid-session, refreshes the grounding "Sources of Truth" index and injects the current active-source set as additionalContext |
 | `gsd-check-update.js` | `SessionStart` | Background check for new GSD versions |
 | `gsd-check-update-worker.js` | (worker) | Background worker helper for check-update |

@@ -3104,6 +3104,8 @@ interface ApplySettingsJsonHooksOpts {
   pauseHookCommand?: string | null;
   /** #7028: the autopause SessionStart(clear) resume hook command. Optional for the same reason. */
   resumeHookCommand?: string | null;
+  /** FORK (context #138): SessionStart knowledge reread command. Optional: absent registers nothing. */
+  knowledgeSessionCommand?: string | null;
   hookOpts: BuildHookCommandOpts;
   localCmd: (hookFile: string) => string | null;
   localShellCmd: (hookFile: string) => string | null;
@@ -3141,6 +3143,8 @@ type SettingsJsonCommandKey =
   | 'configReloadCommand'
   | 'pauseHookCommand'
   | 'resumeHookCommand'
+  // FORK (context #138): the SessionStart knowledge reread.
+  | 'knowledgeSessionCommand'
   // FORK (grounding #11): the FileChanged Sources-of-Truth index refresh.
   | 'groundingRefreshCommand';
 
@@ -3204,6 +3208,10 @@ const SETTINGS_JSON_HOOK_ROWS: readonly SettingsJsonHookRow[] = deepFreeze([
   // #7028: the autopause resume hook. SessionStart(clear) only; Claude-only (the installer omits the key elsewhere).
   { file: 'gsd-resume-hook.js', event: 'SessionStart', matcher: 'clear', timeout: 30, command: { opts: 'resumeHookCommand' },
     configuredMessage: 'Configured SessionStart(clear) autopause resume hook (inert unless autopause.enabled)', skipLabel: 'autopause resume hook' },
+  // FORK (context #138): after a compaction the agent is told to reread its state; on any start, a failed memory
+  // backup is reported. Claude-only (the installer omits the key elsewhere).
+  { file: 'gsd-context-monitor.js', event: 'SessionStart', matcher: 'startup|resume|clear|compact', timeout: 10, command: { opts: 'knowledgeSessionCommand' },
+    configuredMessage: 'Configured SessionStart knowledge reread hook', skipLabel: 'knowledge reread hook' },
   { file: 'gsd-context-monitor.js', event: 'post', matcher: 'Bash|Edit|Write|MultiEdit|Agent|Task', timeout: 10,
     command: { opts: 'contextMonitorCommand' },
     configuredMessage: 'Configured context window monitor hook', skipLabel: 'context monitor hook',
@@ -3318,7 +3326,7 @@ function resolveRowTimeout(timeout: number | 'blocking' | undefined): number | u
 }
 
 /** Command keys an installer may omit entirely: a row for one registers nothing and warns about nothing (#7027). */
-const OPTIONAL_COMMAND_KEYS: ReadonlySet<SettingsJsonCommandKey> = new Set<SettingsJsonCommandKey>(['pauseHookCommand', 'resumeHookCommand']);
+const OPTIONAL_COMMAND_KEYS: ReadonlySet<SettingsJsonCommandKey> = new Set<SettingsJsonCommandKey>(['pauseHookCommand', 'resumeHookCommand', 'knowledgeSessionCommand']);
 
 function resolveRowCommand(row: SettingsJsonHookRow, opts: ApplySettingsJsonHooksOpts): string | null {
   if ('opts' in row.command) return opts[row.command.opts] ?? null;

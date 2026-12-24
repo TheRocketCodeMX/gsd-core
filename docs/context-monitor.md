@@ -9,11 +9,13 @@
 
 ## What it does now
 
-The hook is part of the [`context` capability](../gsd-core/references/context-lifecycle.md) — the knowledge lifecycle. It fires on `PostToolUse` (metrics-driven) and `PreCompact` (unconditional final flush) and only in the **main session**:
+The hook is part of the [`context` capability](../gsd-core/references/context-lifecycle.md) — the knowledge lifecycle. It fires on `PostToolUse` (metrics-driven), `PreCompact` and, on Claude Code, `SessionStart`, and only in the **main session**:
 
 - The statusline hook writes context metrics to `{os.tmpdir()}/claude-ctx-{session_id}.json`.
 - On `PostToolUse` this hook reads those metrics and, when `used_pct` crosses a threshold, injects one calm flush suggestion as `additionalContext`.
-- On `PreCompact` it always emits a final flush + re-anchor reminder (append unsaved knowledge to the capsule + `MASTER-CONTEXT.md`; after compaction, re-anchor first).
+- Once the handoff, `MASTER-CONTEXT.md`, a phase capsule or the agent's own memory notes change after a nudge, it stays silent for the rest of that climb.
+- On `PreCompact`, Claude Code uses a hook's output as instructions for the summary, and the agent gets no turn ([hooks reference](https://code.claude.com/docs/en/hooks), checked 2026-12-24). So the hook tells the summary what to keep: decisions and their reasons, what the user approved or rejected, open actions, the next step, file paths. Other hosts keep the earlier reminder.
+- On `SessionStart` after a compaction it asks the agent to reread its state before continuing. On any start it reports a memory backup that failed or is overdue, if `context_lifecycle.backup_status_file` is set. Otherwise it says nothing.
 - `Stop` / `SubagentStop` are silent. Subagents are silent on every event, including `PreCompact` — the nudge is main-session-only. In Claude Code a subagent's hook input carries the **parent's** `session_id`, so the only reading the hook could find is the parent's; an input whose `agent_id` is a non-empty string therefore exits before it reads the bridge or reads or writes the debounce file (upstream #6360). A top-level `claude --agent` session (`agent_type` only) is monitored as before.
 
 ### Thresholds and debounce
@@ -35,6 +37,16 @@ Debounce: `DEBOUNCE_CALLS` (5) tool uses between repeated warnings. A `warn → 
 ## Tone contract (CI-linted)
 
 `tests/feat-context-hook.test.cjs` asserts the messages this hook emits **never** contain "CRITICAL", "URGENT", "immediately", or "STOP". The mechanism was never the problem — the upstream *tone* ("CONTEXT CRITICAL… STOP") derailed agents. The calm curation purpose is the whole point: a knowledge checkpoint, not an emergency save.
+
+## Backup status file
+
+GSD does not run a memory backup. If you have one, let it write this file after each run, and point `context_lifecycle.backup_status_file` at it:
+
+```json
+{ "last_success": "2026-01-31T08:00:00Z", "last_error": "2026-01-30T08:00:00Z" }
+```
+
+Only the two dates are read, and only dates are ever shown to the agent.
 
 ## Gates and safety
 

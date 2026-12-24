@@ -180,7 +180,7 @@ describe('the documentation coverage matrix gates the fork verbs and capability 
   }
 
   test('the shipped docs leave no gap and the matrix lists every fork verb and key', () => {
-    assert.equal(FORK_KEYS.length, 10);
+    assert.equal(FORK_KEYS.length, 12);
     assert.deepEqual(gapsWith({}), []);
     for (const verb of FORK_UNDECLARED_VERBS) assert.ok(inputs.verbs.some((v) => v.verb === verb), `${verb} is in the matrix`);
     for (const key of FORK_KEYS) assert.ok(inputs.configKeys.includes(key), `${key} is in the matrix`);

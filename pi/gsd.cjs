@@ -529,7 +529,9 @@ const PI_HOOK_DISPOSITIONS = Object.freeze({
   'gsd-phase-boundary.sh': [{ claude: 'PostToolUse', status: 'bridged', pi: 'tool_result (write, edit), opt-in hooks.community' }],
   'gsd-graphify-update.sh': [{ claude: 'PostToolUse', status: 'bridged', pi: 'tool_result (bash), opt-in graphify.auto_update' }],
   'gsd-context-monitor.js': [
-    { claude: 'PreCompact', status: 'bridged', pi: 'session_before_compact' },
+    // FORK (context #138)
+    { claude: 'SessionStart', status: 'unsupported', reason: "the reread after a compaction is registered for Claude Code only; Pi's session-start output is not verified" },
+        { claude: 'PreCompact', status: 'bridged', pi: 'session_before_compact' },
     { claude: 'PostToolUse', status: 'unsupported', reason: 'reads the context metrics the Claude statusline writes; Pi has no statusline to produce them' },
     { claude: 'SubagentStop', status: 'unsupported', reason: 'same metrics source as PostToolUse, and a dispatched role is a separate process with no extensions' },
     { claude: 'Stop', status: 'unsupported', reason: 'same metrics source as PostToolUse' },

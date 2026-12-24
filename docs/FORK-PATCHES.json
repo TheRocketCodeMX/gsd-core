@@ -2372,6 +2372,70 @@
    "anchors": [
     "on Windows the installer copies file by file"
    ]
+  },
+  {
+   "path": "src/runtime-hooks-surface.cts",
+   "feature": "context",
+   "mode": "anchors-only",
+   "anchors": [
+    "knowledgeSessionCommand"
+   ]
+  },
+  {
+   "path": "bin/install.js",
+   "feature": "context",
+   "mode": "anchors-only",
+   "anchors": [
+    "knowledgeSessionCommand: resumeHookCommand"
+   ]
+  },
+  {
+   "path": "hooks/hooks.json",
+   "feature": "context",
+   "mode": "anchors-only",
+   "anchors": [
+    "startup\\|resume\\|clear\\|compact"
+   ]
+  },
+  {
+   "path": "docs/reference/pi-hook-parity.md",
+   "feature": "context",
+   "mode": "anchors-only",
+   "anchors": [
+    "the reread after a compaction is registered for Claude Code only"
+   ]
+  },
+  {
+   "path": "tests/fixtures/hook-registration/run-scenarios.cjs",
+   "feature": "context",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(context #138\\)"
+   ]
+  },
+  {
+   "path": "tests/hook-registration-table.test.cjs",
+   "feature": "context",
+   "mode": "anchors-only",
+   "anchors": [
+    "one row per file AND event"
+   ]
+  },
+  {
+   "path": "docs/reference/pi-parity-matrix.md",
+   "feature": "context",
+   "mode": "anchors-only",
+   "anchors": [
+    "the reread after a compaction is registered for Claude Code only"
+   ]
+  },
+  {
+   "path": "pi/gsd.cjs",
+   "feature": "context",
+   "mode": "anchors-only",
+   "anchors": [
+    "claude: 'SessionStart', status: 'unsupported', reason: \"the reread"
+   ]
   }
  ]
 }

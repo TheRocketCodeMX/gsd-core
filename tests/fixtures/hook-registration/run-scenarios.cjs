@@ -137,6 +137,7 @@ function runOne(rt, spec, apply = applySettingsJsonHooks) {
           configReloadCommand: spec.configReloadNull ? null : cmdFor('gsd-config-reload.js'),
           groundingRefreshCommand: cmdFor('gsd-grounding-index-refresh.js'), // FORK (grounding #11)
           pauseHookCommand: AUTOPAUSE_SUPPORTED.includes(rt.id) ? cmdFor('gsd-pause-hook.js') : undefined,
+          knowledgeSessionCommand: rt.id === 'claude' ? cmdFor('gsd-context-monitor.js') : undefined, // FORK (context #138)
           resumeHookCommand: AUTOPAUSE_SUPPORTED.includes(rt.id) ? cmdFor('gsd-resume-hook.js') : undefined,
           hookOpts,
           localCmd,
