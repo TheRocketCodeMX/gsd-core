@@ -20,6 +20,20 @@
 - **Multi-tenancy:** [single | shared-schema + tenant-scoped (+ RLS if regulated)].
 - Actors/roles: see `DOMAIN-MODEL.md`. FE-side CORS/CSRF defaults: see `fe-be-seam.md`.
 
+## Access: built and proven
+
+- **Login check sits on:** [the route group / middleware — one place]
+- **Public routes (everything else is private):**
+
+| Route | Why it is public | Protected by instead |
+|---|---|---|
+| [/health] | [platform check] | [returns no data] |
+
+- **Every-route test:** [file, or "to write" + phase] — reads the routes from the router and expects a refusal without a session, except the table above.
+- **Ownership:** [how a route that takes an id checks the caller]; test: [user A asks for user B's record].
+- **Missing setting:** [which protections stop production from starting when unset].
+- **Files:** [fetched with the session | signed links of N minutes].
+
 ## App-wide threat-model parent
 
 - **Trust boundaries:** [browser↔API, API↔DB, API↔3rd-party, …]

@@ -2516,6 +2516,7 @@ gsd-tools query project strategy-skipped <skill>      # is a strategy step skipp
 gsd-tools project strategy-done <step>                # flip a Strategy Plan row to done (idempotent; an unknown step is an error)
 gsd-tools project strategies [--brief]                # strategy files, decision logs, documents and rules files the repository already has (read-only)
 gsd-tools project exposure                            # would committing .planning/ publish it? (asks GitHub; no answer is "unknown")
+gsd-tools project guards [-- <files>]                 # access checks that were commented out or left as TODO; tests are skipped, and it says what it cannot prove
 ```
 
 Every strategy skill runs `strategy-done` at its commit step. Under a workstream the verbs read the shared root `PROJECT.md`.

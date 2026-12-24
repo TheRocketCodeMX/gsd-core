@@ -108,6 +108,7 @@ describe('fork gsd-tools invocations survive strict argument parsing', () => {
     ['query', 'project', 'strategy-done', 'testing-strategy'],
     ['project', 'strategies', '--brief'],
     ['project', 'exposure'],
+    ['project', 'guards', '--', 'src/a.ts'],
     // workflows/ship.md + capabilities/broken-windows (fork amend / reconcile subcommands)
     ['windows', 'status', '--raw'],
     ['windows', 'reconcile'],

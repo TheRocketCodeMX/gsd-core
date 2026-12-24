@@ -258,6 +258,7 @@
       "verify-work.md"
     ],
     "references": [
+      "access-rules.md",
       "agent-contracts.md",
       "agent-skills-bootstrap.md",
       "ai-evals.md",
@@ -417,6 +418,7 @@
       "worktree-path-safety.md"
     ],
     "cli_modules": [
+      "access-guards.cjs",
       "active-workstream-store.cjs",
       "adapter-declarative.cjs",
       "adapter-imperative.cjs",

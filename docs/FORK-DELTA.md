@@ -101,6 +101,9 @@ Fork-owned wholesale — upstream has no version of these. During realignment, *
 - `gsd-core/workflows/testing-strategy/steps/suite-tune-up.md`
 - `capabilities/strategy/capability.json`
 - `src/project-command-router.cts`
+- `src/access-guards.cts` (#154: access checks commented out or postponed)
+- `gsd-core/references/access-rules.md` (#154)
+- `tests/feat-access-guards.test.cjs`
 - `src/strategy-sources.cts` (#150: strategy files and existing decision logs, with or without PROJECT.md)
 - `gsd-core/references/strategy-standalone.md` (#150)
 - `gsd-core/workflows/audit-milestone/steps/strategy-review.md` (#150)

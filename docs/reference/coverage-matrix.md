@@ -11,7 +11,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | Surface | Items | Documented | Fully documented | Missing items | Missing options |
 |---------|------:|-----------:|-----------------:|--------------:|----------------:|
 | [Slash commands](#slash-commands) | 85 | 85 | 85 | 0 | 0 |
-| [`gsd-tools` verbs](#gsd-tools-verbs) | 108 | 108 | 108 | 0 | 0 |
+| [`gsd-tools` verbs](#gsd-tools-verbs) | 109 | 109 | 109 | 0 | 0 |
 | [Config keys](#config-keys) | 143 | 143 | 143 | 0 | 0 |
 | [Agents](#agents) | 36 | 36 | 36 | 0 | 0 |
 | [Hooks](#hooks) | 33 | 33 | 33 | 0 | 0 |
@@ -172,6 +172,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `project-context` | [COMMANDS.md#gsd-tools-query-project-context](../COMMANDS.md#gsd-tools-query-project-context) | Reference | n/a | — |
 | `project-instruction-file` | [CLI-TOOLS.md#project-instruction-file---runtime-id](../CLI-TOOLS.md#project-instruction-file---runtime-id) | Reference | 1/1 | — |
 | `project.exposure` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
+| `project.guards` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
 | `project.mode` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
 | `project.strategies` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
 | `project.strategy-done` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
