@@ -203,6 +203,7 @@ module.exports = {
   "tests/no-private-binary-resolution.rule.test.cjs",
   "tests/no-unguarded-nonportable-exec.rule.test.cjs",
   "tests/node-compile-cache.test.cjs",
+  "tests/non-ascii-config-path.test.cjs",
   "tests/observability/event.test.cjs",
   "tests/onboard-command.test.cjs",
   "tests/opencode-advisory-stderr.test.cjs",

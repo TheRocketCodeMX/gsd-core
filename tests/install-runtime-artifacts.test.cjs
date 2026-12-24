@@ -352,6 +352,15 @@ describe('installRuntimeArtifacts — durable Runtime Surface corpus (#4132)', (
       }
       return originalCpSync(source, destination, options);
     });
+    // FORK (win32-copy #100): on Windows the installer copies file by file, so the same failure is injected there:
+    // the first agent file arrives, the second does not.
+    const originalCopyFileSync = fs.copyFileSync;
+    t.mock.method(fs, 'copyFileSync', (source, destination, mode) => {
+      if (path.dirname(String(destination)) === agentsDestination && fs.readdirSync(agentsDestination).length > 0) {
+        throw new Error('injected corpus copy failure');
+      }
+      return originalCopyFileSync(source, destination, mode);
+    });
 
     assert.throws(
       () => installRuntimeArtifacts('codex', configDir, 'global', RESOLVED_CORE),

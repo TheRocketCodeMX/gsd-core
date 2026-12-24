@@ -225,6 +225,7 @@ tests/no-private-binary-resolution.rule.test.cjs	baseline (#6551)
 tests/no-unbounded-spawn.test.cjs	baseline (#6551)
 tests/no-unguarded-nonportable-exec.rule.test.cjs	baseline (#6551)
 tests/node-compile-cache.test.cjs	baseline (#6551)
+tests/non-ascii-config-path.test.cjs	#100: fork file: installs into a non-ASCII home with the real Windows Node copy
 tests/npm-audit-baseline-safe-directory-5659.test.cjs	baseline (#6551)
 tests/npm-audit-baseline.test.cjs	baseline (#6551)
 tests/npm-integrity-gate.test.cjs	baseline (#6551)
