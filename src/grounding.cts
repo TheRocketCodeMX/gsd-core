@@ -2,23 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import planningWorkspace = require('./planning-workspace.cjs');
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- #150 CommonJS `export =` module
+import strategySources = require('./strategy-sources.cjs');
 import type { ProjectContext } from './project-context.cjs';
 
 interface RequiredSource { id: string; path: string; artifact: string; notes?: string; }
 interface LiteralSource { kind: string; path: string; note: string; }
 interface ResolveResult { required: RequiredSource[]; skipped: string[]; pending: string[]; sources: LiteralSource[]; warnings: string[]; }
 
-// Strategy step id → (artifact tag, relative .planning path or 'adr' dir → newest *.md).
-const STEP_ARTIFACTS: Record<string, { artifact: string; rel: string }> = {
-  'model-domain': { artifact: 'DOMAIN-MODEL', rel: 'DOMAIN-MODEL.md' },
-  'recommend-architecture': { artifact: 'ADR', rel: 'adr' },
-  'testing-strategy': { artifact: 'TEST-STRATEGY', rel: 'TEST-STRATEGY.md' },
-  'security-strategy': { artifact: 'SECURITY-STRATEGY', rel: 'SECURITY-STRATEGY.md' },
-  'frontend-architecture': { artifact: 'FRONTEND-ARCHITECTURE', rel: 'FRONTEND-ARCHITECTURE.md' },
-  'infrastructure-strategy': { artifact: 'INFRA-STRATEGY', rel: 'INFRA-STRATEGY.md' },
-  'cicd-strategy': { artifact: 'CICD-STRATEGY', rel: 'CICD-STRATEGY.md' },
-  'discover-product': { artifact: 'PRODUCT-BRIEF', rel: 'PRODUCT-BRIEF.md' },
-};
+const { STEP_ARTIFACTS, newestAdr, presentStrategies } = strategySources;
 
 // Parse "## Strategy Plan" → { steps: {name: status}, skipped: [names] }.
 function parseStrategyPlan(projectText: string): { steps: Record<string, string>; skipped: string[] } {
@@ -48,15 +40,6 @@ function parseSources(projectText: string): LiteralSource[] {
   return out;
 }
 
-function newestAdr(planningDir: string): string | null {
-  const adrDir = path.join(planningDir, 'adr');
-  if (!fs.existsSync(adrDir)) return null;
-  const files = fs.readdirSync(adrDir).filter((f) => f.endsWith('.md'));
-  if (!files.length) return null;
-  files.sort();
-  return path.join(adrDir, files[files.length - 1]);
-}
-
 function resolveRequiredSources(ctx: ProjectContext): ResolveResult {
   // align-1.22.0: the strategy artifacts sit beside PROJECT.md, which upstream #5861 resolves per
   // project (`planningDir(cwd, null)`: `.planning/<name>` under GSD_PROJECT, shared by workstreams).
@@ -65,9 +48,15 @@ function resolveRequiredSources(ctx: ProjectContext): ResolveResult {
   const required: RequiredSource[] = [];
   const pending: string[] = [];
   const warnings: string[] = [];
-  if (!fs.existsSync(projectPath)) return { required, skipped: [], pending, sources: [], warnings };
+  // #150: a strategy may run on its own in an existing repository. With no plan to consult, the files that exist decide.
+  if (!fs.existsSync(projectPath)) {
+    for (const s of presentStrategies(planning)) required.push({ id: s.step, path: s.path, artifact: s.artifact });
+    return { required, skipped: [], pending, sources: [], warnings };
+  }
   const projectText = fs.readFileSync(projectPath, 'utf8');
   const { steps, skipped } = parseStrategyPlan(projectText);
+  // #150: a PROJECT.md written before the Strategy Plan existed: again, the files that exist decide.
+  if (!/^##\s+Strategy Plan\s*$/m.test(projectText)) for (const s of presentStrategies(planning)) required.push({ id: s.step, path: s.path, artifact: s.artifact });
   const sources = parseSources(projectText);
   for (const [step, status] of Object.entries(steps)) {
     const map = STEP_ARTIFACTS[step];

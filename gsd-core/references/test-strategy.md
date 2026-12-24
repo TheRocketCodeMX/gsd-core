@@ -45,7 +45,7 @@ The defensible mandate is **always strong, INDEPENDENT tests** — not "always T
 
 ## Persistent vs transient E2E
 
-- **Persistent:** a small **smoke / critical-user-journey** suite (auth, payment, core nav) of **3–7 journeys** in CI on every PR (<5 min). ≈50–200 well-chosen e2e tests is the cap on the **total** e2e portfolio across all tiers (PR smoke + staging regression + release/scheduled) — never the size of the PR gate, which stays at 3–7 journeys. E2e is slow/flaky; push coverage down to integration.
+- **Persistent:** a small **smoke / critical-user-journey** suite (auth, payment, core nav) of **3–7 journeys** in CI on every PR (<5 min). ≈50–200 well-chosen e2e tests is the cap on the **total** e2e portfolio across all tiers (PR smoke + regression on main + release/scheduled) — never the size of the PR gate, which stays at 3–7 journeys. E2e is slow/flaky; push coverage down to integration.
 - **Transient:** throwaway e2e to validate a freshly-built flow during the dev loop; **not** kept in CI. Once the behavior is covered more cheaply (integration), delete or demote it.
 
 **What the smoke suite is NOT:** validation of the app in the world. A hermetic ephemeral-environment run is a **regression check, not a validation** in real conditions — real accounts, real vendors, real network are exactly what it excludes by design. That job belongs to certification (see `certification.md`): the top of the pyramid is two different jobs — scripts gate, certification validates — and the strategy records both without conflating them.
@@ -79,7 +79,7 @@ Measured per milestone against the `## Suite health` baseline table in TEST-STRA
 | **T3 — container churn** | containers-started growing faster than suite count | Tune-up scheduled at milestone close |
 | **T4 — backstop** | suite grew >~40 % since the last tune-up and none happened | Tune-up scheduled at milestone close |
 
-**Volume vs regression — the distinction that picks the remedy:** flat ms/test with a rising total is **volume, not a regression** — the suite is healthy and simply bigger, and the remedy is tiering/sharding (the CI ladder's C1), not tuning. A **mix shift concentrated in newly-added tiers or files** (a new, heavier tier the strategy prescribes, with nothing pre-existing decayed) is **also volume, not tuning** — GSD's own heuristic: attribute the rise to the files added this phase before scheduling a tune-up. Only a rise in files that already existed is the structural regression the tune-up exists for.
+**Volume vs regression — the distinction that picks the remedy:** flat ms/test with a rising total is **volume, not a regression** — the suite is healthy and simply bigger, and the remedy is tiering/sharding (the CI ladder's C1), not tuning. **Sharding shortens the wait, not the bill:** every shard is billed on its own and rounds up, so when minutes are the problem (C1-c) move a tier off the PR or remove duplicate coverage instead. A **mix shift concentrated in newly-added tiers or files** (a new, heavier tier the strategy prescribes, with nothing pre-existing decayed) is **also volume, not tuning** — GSD's own heuristic: attribute the rise to the files added this phase before scheduling a tune-up. Only a rise in files that already existed is the structural regression the tune-up exists for.
 
 ### The tune-up flow (four ordered passes — order is doctrine)
 

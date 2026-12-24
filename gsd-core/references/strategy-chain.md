@@ -34,7 +34,7 @@ discover-product        (optional · front-of-funnel: outcome, wedge, demand)   
 | recommend-architecture | DOMAIN-MODEL | PROJECT (warns); DOMAIN-MODEL (soft) | security-strategy |
 | security-strategy | PROJECT (Mode), ADR, DOMAIN-MODEL | ADR (soft) | frontend-architecture / testing-strategy |
 | frontend-architecture *(if frontend)* | ADR, DOMAIN-MODEL, design input | ADR (soft) | testing-strategy |
-| testing-strategy | ADR, DOMAIN-MODEL | PROJECT (warns); ADR (soft) | infrastructure-strategy → cicd-strategy → plan-phase |
+| testing-strategy | ADR, DOMAIN-MODEL | PROJECT (warns); ADR (soft) | infrastructure-strategy → cicd-strategy → roadmap |
 | infrastructure-strategy | PRODUCT-BRIEF, ADR, TEST-STRATEGY | PROJECT (warns); ADR (soft) | cicd-strategy |
 | cicd-strategy | TEST-STRATEGY, INFRA-STRATEGY, ADR | **TEST-STRATEGY (warns); INFRA-STRATEGY (warns)** | roadmap |
 

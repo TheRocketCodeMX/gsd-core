@@ -101,6 +101,7 @@ module.exports = {
   "tests/feat-context-core.test.cjs",
   "tests/feat-context-router.test.cjs",
   "tests/feat-project-strategy-done.test.cjs",
+  "tests/feat-strategy-sources.test.cjs",
   "tests/features-index-gate.test.cjs",
   "tests/fixture-builder.test.cjs",
   "tests/frontmatter.unit.test.cjs",

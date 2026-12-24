@@ -2514,6 +2514,8 @@ gsd-tools query project mode                          # PROJECT.md ## Mode: orig
 gsd-tools query project strategy-plan [--raw]         # ## Strategy Plan rows and next_recommended
 gsd-tools query project strategy-skipped <skill>      # is a strategy step skipped (ledger line or a skipped row)
 gsd-tools project strategy-done <step>                # flip a Strategy Plan row to done (idempotent; an unknown step is an error)
+gsd-tools project strategies [--brief]                # strategy files, decision logs, documents and rules files the repository already has (read-only)
+gsd-tools project exposure                            # would committing .planning/ publish it? (asks GitHub; no answer is "unknown")
 ```
 
 Every strategy skill runs `strategy-done` at its commit step. Under a workstream the verbs read the shared root `PROJECT.md`.

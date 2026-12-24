@@ -25,7 +25,7 @@ ls "${PROJECT_DIR}/SECURITY-STRATEGY.md" >/dev/null 2>&1 && echo "EXISTS" || ech
 gsd_run query config-get workflow.security_asvs_level 2>/dev/null || echo "1"
 ```
 
-**If `NO_PROJECT`:** Stop — "No project found. Run /gsd:new-project first." Exit.
+**If `NO_PROJECT`:** read `@~/.claude/gsd-core/references/strategy-standalone.md` and follow it.
 **If `NO_ADR`:** unless recommend-architecture is a ledgered skip (`gsd_run query project strategy-skipped recommend-architecture --raw` = `true` → note once, don't re-offer), tell the user "No architecture decision found — I'll derive the posture from PROJECT.md/REQUIREMENTS directly. (Consider `/gsd:recommend-architecture` first for trust-boundary grounding.)" Then proceed with the docs at hand (the ADR sharpens topology/trust boundaries; it is not required).
 **If `RESPONSE_LANG` non-empty:** user-facing text in that language; keep ASVS/STRIDE/regime names (PCI/HIPAA/GDPR) and technical terms in English.
 **Text mode** (`--text` OR `workflow.text_mode: true`): replace every `AskUserQuestion` with a plain-text numbered list.
@@ -73,7 +73,7 @@ From DOMAIN-MODEL's actors/roles (or ask): record the authz model — **RBAC** (
 
 - **App-wide trust boundaries + data-flow + top-level STRIDE** — the *parent* per-phase threat models inherit (the framework's planner→security-auditor→secure-phase flow refines it per phase; a pure refactor inherits-and-attests).
 - **Secrets/key strategy** — workload-identity-first; the secret-manager rung. Pointer to `infrastructure-strategy` for the cloud-specific config.
-- **Security DoD** — which CI gates block at this tier (floor: SCA + secret-scan + lockfile + SAST-on-changed; L2+: SAST-blocking + DAST-on-staging + authz/crypto tests; consumed by `cicd-strategy`).
+- **Security DoD** — which CI gates block at this tier (floor: SCA + secret-scan + lockfile + SAST-on-changed; L2+: SAST-blocking + DAST against a running copy, not a reason for staging + authz/crypto tests; consumed by `cicd-strategy`).
 
 <!-- FORK:context BEGIN -->
 After each elicitation round, append it to `.planning/PROJECT-DISCUSSION-LOG.md` per `gsd-core/references/context-lifecycle.md` (skip if `context_lifecycle.discussion_logs` is disabled).
@@ -113,7 +113,7 @@ SECURITY-STRATEGY.md written — security posture decided.
   Authz: [RBAC/ABAC/ReBAC]; Auth: [cookie-session/JWT/OIDC]
   Threat-model parent recorded; Security DoD: [floor / L2 / L3 gates]
 
-Next: /gsd:frontend-architecture (if the project has a frontend) → /gsd:testing-strategy → plan-phase
+Next: /gsd:frontend-architecture (if the project has a frontend) → /gsd:testing-strategy → /gsd:roadmap
 ```
 
 **Auto-advance (chain):** after this skill, follow `@~/.claude/gsd-core/workflows/strategy-chain/modes/advance.md` with `CURRENT=security-strategy` — in `--auto` it dispatches the next `## Strategy Plan` step (honoring skips) onward to the build loop; interactive runs use the `Next:` pointer above.
