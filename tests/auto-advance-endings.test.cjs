@@ -4,7 +4,7 @@
  * auto-advance-endings.test.cjs — fork workflow endings must be autonomous-run
  * safe (#74).
  *
- * The defect (proven on orbit's sandbox pods, viken repo): with `mode: yolo`
+ * The defect (proven on an internal project): with `mode: yolo`
  * and `workflow.auto_advance: true` correctly recorded, a fork workflow ending
  * printed the human "Next Up" handoff block unconditionally — in a
  * browser-hosted pod there is no human terminal, so the autonomous run stalled
@@ -99,7 +99,7 @@ describe('fork workflow endings are autonomous-run safe (#74)', () => {
     );
   });
 
-  test('roadmap.md derives AUTO_MODE from the flag OR the config record — never flag-only (the viken stall)', () => {
+  test('roadmap.md derives AUTO_MODE from the flag OR the config record — never flag-only (the stall)', () => {
     const body = read('gsd-core/workflows/roadmap.md');
     // The flag parse stays (fast path, no tool spawn when the flag is present)…
     // #5143: the flag is parsed from the once-captured $GSD_ARGS (quoted-heredoc capture), never a $ARGUMENTS splice.
