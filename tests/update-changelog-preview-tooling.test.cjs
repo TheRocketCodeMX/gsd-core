@@ -24,7 +24,6 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const { cleanup } = require('./helpers.cjs');
-const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 
 const FIXTURE_CHANGELOG = [
   '# Changelog',
@@ -51,7 +50,7 @@ function runExtract(cliPath, changelogPath) {
     '--from', '1.7.2',
     '--to', '1.7.3',
     '--changelog', changelogPath,
-  ], { timeoutMs: PROBE_TIMEOUT_MS });
+  ]);
   assertSeamExit(assert, r, 0, 'changeset extract');
   return r.stdout;
 }

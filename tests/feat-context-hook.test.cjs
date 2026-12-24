@@ -23,7 +23,6 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { cleanup } = require('./helpers.cjs');
-const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 
 const HOOK = path.join(__dirname, '..', 'hooks', 'gsd-context-monitor.js');
 const FORBIDDEN = ['CRITICAL', 'URGENT', 'immediately', 'STOP'];
@@ -75,7 +74,7 @@ function runHook({ sid, cwd, event, extra, env }) {
   if (event) payload.hook_event_name = event;
   const childEnv = { ...process.env };
   delete childEnv.GSD_PROJECT; delete childEnv.GSD_WORKSTREAM;
-  const r = runNode([HOOK], { input: JSON.stringify(payload), timeoutMs: PROBE_TIMEOUT_MS, env: { ...childEnv, ...(env || {}) } });
+  const r = runNode([HOOK], { input: JSON.stringify(payload), env: { ...childEnv, ...(env || {}) } });
   assertSeamExit(assert, r);
   return r.stdout;
 }

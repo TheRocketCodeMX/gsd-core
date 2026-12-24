@@ -49,7 +49,7 @@ _GSD_TXT=$(echo "$GSD_ARGS" | tr -d '\r' | sed -E 's/--ws[[:space:]]+("[^"]*"|'\
 PHASE_ARG=$(echo "$_GSD_TXT" | awk 'NF{print $1; exit}')
 if [ "$(echo "$_GSD_TXT" | wc -w)" -gt 1 ]; then echo "Extra text after the phase argument was ignored."; fi
 
-INIT=$(gsd_run query init.verify-work "${PHASE_ARG}" ${GSD_WS:+--ws=${GSD_WS##* }})  # phase arg is POSITIONAL — a --phase flag is silently ignored (phase_found:false, exit 0)
+INIT=$(gsd_run query init.verify-work "${PHASE_ARG}" ${GSD_WS:+--ws=${GSD_WS##* }})  # phase arg is POSITIONAL — a --phase flag is ignored
 if [[ "$INIT" == @file:* ]]; then INIT=$(cat "${INIT#@file:}"); fi
 AGENT_SKILLS_PLANNER=$(gsd_run query agent-skills gsd-planner ${GSD_WS:+--ws=${GSD_WS##* }})
 AGENT_SKILLS_CHECKER=$(gsd_run query agent-skills gsd-plan-checker ${GSD_WS:+--ws=${GSD_WS##* }})

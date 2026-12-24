@@ -125,7 +125,11 @@ const WORKFLOWS_DIR = path.join(__dirname, '..', 'gsd-core', 'workflows');
 // down at the next upstream shrink.
 const XL_CAP = 100344;       // 96 KiB upstream; fork-raised (see above)
 const LARGE_CAP = 61440;    // 60 KiB
-const DEFAULT_CAP = 40960;  // 40 KiB
+// FORK (align-1.25.0): the runtime launcher every workflow embeds names the package four times and the fork's scope
+// is six bytes longer, so the cap on fork CONTENT is upstream's 40 KiB plus exactly those 24 bytes. Upstream's own
+// settings-advanced.md is 40,955 bytes (5 of headroom) and carries no fork content besides that name.
+const FORK_LAUNCHER_BRAND_BYTES = 24;
+const DEFAULT_CAP = 40960 + FORK_LAUNCHER_BRAND_BYTES;  // 40 KiB upstream
 
 
 // Top-level orchestrators that own end-to-end multi-phase rubrics.
@@ -135,6 +139,9 @@ const XL_WORKFLOWS = new Set([
   'execute-phase',  // 92880 bytes (grew in #381 CLAUDE_ENV_FILE persist clause)
   'plan-phase',     // 93130 bytes (tier high-water mark; grew in #381 CLAUDE_ENV_FILE persist clause)
   'new-project',    // 61685 bytes
+  // FORK (align-1.25.0): re-tiered LARGE → XL. Upstream's own body is 61,437 bytes (3 under the LARGE cap), so the
+  // package name alone overflows it; the fork adds the source-fidelity inputs block. Ratchet back on upstream shrink.
+  'code-review',    // 62291 bytes
 ]);
 
 // Multi-step planners and bigger feature workflows. Grandfathered.
@@ -150,7 +157,6 @@ const LARGE_WORKFLOWS = new Set([
   'new-milestone',         // 29808
   'update',                // 20766
   'quick',                 // 45710
-  'code-review',           // 28726
   'review',                // multi-reviewer orchestration; outgrew DEFAULT (was at the 40960 ceiling) when the OpenCode reviewer gained JSON reconstruction + a diagnosable empty-output stub (#1936)
 ]);
 

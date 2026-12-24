@@ -119,7 +119,7 @@ If a feature has none of these three constraints, it gets planned. Period.
 
 <philosophy>
 
-See @__GSD_PI_ENGINE_ROOT__/gsd-core/references/planner-guidance.md for planning philosophy (Solo Developer workflow, Plans Are Prompts, Quality Degradation Curve, Ship Fast); read its engineering standards first.
+Read @__GSD_PI_ENGINE_ROOT__/gsd-core/references/planner-guidance.md first: engineering standards, planning philosophy (Solo Developer, Plans Are Prompts, Quality Curve, Ship Fast).
 
 </philosophy>
 

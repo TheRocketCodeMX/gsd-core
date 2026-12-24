@@ -9,7 +9,6 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { cleanup } = require('./helpers.cjs');
-const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 
 const HOOK = path.resolve(__dirname, '..', 'hooks', 'gsd-grounding-index-refresh.js');
 
@@ -20,7 +19,6 @@ function runHook(event, env) {
   const r = runNode([HOOK], {
     input: JSON.stringify(event),
     env: { ...process.env, GSD_GROUNDING_NO_REFRESH_SPAWN: '1', ...env },
-    timeoutMs: PROBE_TIMEOUT_MS,
   });
   assertSeamExit(assert, r);
   return r.stdout.trim();
@@ -39,7 +37,7 @@ function mkProject() {
 describe('gsd-grounding-index-refresh FileChanged hook', () => {
   test('the hook script exists and is valid JS', () => {
     assert.ok(fs.existsSync(HOOK));
-    assertSeamExit(assert, runNode(['--check', HOOK], { timeoutMs: PROBE_TIMEOUT_MS }));
+    assertSeamExit(assert, runNode(['--check', HOOK]));
   });
 
   test('a strategy-doc change → injects the active sources as additionalContext', () => {

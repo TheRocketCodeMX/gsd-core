@@ -25,7 +25,6 @@
  */
 
 const { describe, test } = require('node:test');
-const { GSD_TOOLS_CLI_MODERATE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
@@ -69,7 +68,7 @@ function runSweep(files) {
   // with this throwaway project's .planning (a flat project); GSD_PROJECT/GSD_WORKSTREAM are cleared.
   const env = { ...process.env, RUNTIME_DIR: path.join(__dirname, '..') };
   delete env.GSD_PROJECT; delete env.GSD_WORKSTREAM;
-  const r = runHook('-c', [SWEEP], { interpreter: 'bash', cwd: tmp, env, timeoutMs: GSD_TOOLS_CLI_MODERATE_TIMEOUT_MS });
+  const r = runHook('-c', [SWEEP], { interpreter: 'bash', cwd: tmp, env });
   cleanup(tmp);
   assert.strictEqual(r.exitCode, 0, `sweep exited ${r.exitCode}: ${r.stderr}`);
   return r.stdout.split(/\r?\n/).filter(Boolean);

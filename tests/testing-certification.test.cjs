@@ -894,10 +894,13 @@ describe('evidence schema — kind: agentic_certification', () => {
     assert.match(text, /`verification\[\]\.kind`[^\n]*agentic_certification/, 'the field-semantics table lists it');
   });
 
-  test('execute-plan’s evidence-ref guidance knows the certification ref shape', () => {
-    const text = read(EXECUTE_PLAN);
+  // align-1.25.0: upstream left execute-plan.md 14 bytes under its cap, so the summary template — which
+  // create_summary tells the executor to use — is the one owner of this guidance.
+  test('the summary template’s evidence-ref guidance knows the certification ref shape', () => {
+    const text = read(SUMMARY_TEMPLATE);
+    assert.match(read(EXECUTE_PLAN), /templates\/summary\.md/, 'create_summary hands the executor the template');
     assert.match(text, /agentic_certification/);
-    assert.match(text, /transcript/i, 'the ref for a certification run is its transcript/evidence bundle');
+    assert.match(text, /evidence bundle|transcript/i, 'the ref for a certification run is its transcript/evidence bundle');
   });
 
   test('the classifier enum accepts it', () => {
@@ -1123,8 +1126,8 @@ describe('suite-metrics capture — the executor records what it actually ran', 
     assert.match(capture, /record nothing|write nothing|omit the block|do not record/i);
   });
 
-  test('execute-plan tells the executor to record suite-metrics only when it ran the suite', () => {
-    const text = read(EXECUTE_PLAN);
+  test('the summary template tells the executor to record suite-metrics only when it ran the suite', () => {
+    const text = read(SUMMARY_TEMPLATE);
     assert.match(text, /suite-metrics/, 'the create_summary guidance must name the block');
     assert.match(text, /never estimate|do not estimate|measured, not estimated/i);
   });
@@ -1136,12 +1139,13 @@ describe('suite-metrics capture — the executor records what it actually ran', 
     // own pin moved 414 → 419 — the fork's line is now the same as upstream's;
     // v1.16.0: upstream #4834/#4772 moved it 419 → 421, same as upstream's pin;
     // v1.19.0: upstream #5143 moved it 421 → 425 — the capture block above it — same as upstream's pin;
-    // v1.23.0: upstream #6363 moved it 425 → 431 (the #2517 omit-on-inherit spawn lines above it) — same as upstream's pin.)
-    const line = read(EXECUTE_PLAN).split('\n')[430];
+    // v1.23.0: upstream #6363 moved it 425 → 431 (the #2517 omit-on-inherit spawn lines above it) — same as upstream's pin;
+    // v1.25.0: upstream moved it 431 → 433 — same as upstream's pin.)
+    const line = read(EXECUTE_PLAN).split('\n')[432];
     assert.match(
       line,
       /Every deliverable MUST be classified/,
-      'execute-plan.md line 431 must still be the allowlisted `validated downstream by` line'
+      'execute-plan.md line 433 must still be the allowlisted `validated downstream by` line'
     );
   });
 });

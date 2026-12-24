@@ -40,7 +40,7 @@ const { execFileSync } = require('node:child_process');
 
 const { cleanup, createTempDir, runNpm, isUsageOutput } = require('./helpers.cjs');
 const { HOOKS_TO_COPY } = require('../scripts/build-hooks.js');
-const { GIT_TIMEOUT_MS, PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
+const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 const { runNode, runGit } = require('./helpers/process-seam.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -56,7 +56,7 @@ const FORK_PKG_NAME = '@therocketcode/gsd-core';
 
 function tagAvailable() {
   // align-1.21.0: through the process seam — upstream #6059-#6063 count raw child_process sites per timeout constant (tests/helpers/timeouts.cjs unseenSites).
-  const r = runGit(['rev-parse', '-q', '--verify', `${FORK_TAG}^{commit}`], { cwd: REPO_ROOT, timeoutMs: GIT_TIMEOUT_MS });
+  const r = runGit(['rev-parse', '-q', '--verify', `${FORK_TAG}^{commit}`], { cwd: REPO_ROOT });
   return r.exitCode === 0;
 }
 
@@ -516,7 +516,7 @@ describe('realign 2.0.0 update matrix — fork v1.14.0 → this tree', () => {
     // Usage renders (exit 1 by design when no command given).
     // Through the process seam (align-1.21.0): upstream #6059 counts raw child_process
     // PROBE_TIMEOUT_MS sites the CI evidence cannot see; seam spawns are measured.
-    const usageRun = runNode([tools], { cwd: cellAProject, timeoutMs: PROBE_TIMEOUT_MS });
+    const usageRun = runNode([tools], { cwd: cellAProject });
     const usage = `${usageRun.stdout || ''}${usageRun.stderr || ''}`;
     assert.ok(isUsageOutput(usage), `gsd-tools must render usage; got:\n${usage}`);
     // Smoke verb against the seeded project: grounding resolution (fork pillar).

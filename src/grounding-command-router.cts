@@ -42,7 +42,7 @@
 import io = require('./io.cjs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import cjsCommandRouterAdapter = require('./cjs-command-router-adapter.cjs');
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- #6879 type-only import of an export= CommonJS module
 import type groundingMod = require('./grounding.cjs');
 
 const { routeHubCommandFamily } = cjsCommandRouterAdapter;

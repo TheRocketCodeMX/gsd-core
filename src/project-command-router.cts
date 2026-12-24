@@ -40,7 +40,7 @@
 import { PROJECT_SUBCOMMANDS } from './command-aliases.cjs';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import cjsCommandRouterAdapter = require('./cjs-command-router-adapter.cjs');
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- #6879 type-only import of an export= CommonJS module
 import type projectMod = require('./project.cjs');
 
 const { routeHubCommandFamily } = cjsCommandRouterAdapter;

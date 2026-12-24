@@ -1378,19 +1378,12 @@ describe('bug #5182 — the stall watch observes a GSD-owned return receipt, nev
   });
 
   test('the docs, the changeset, CONTEXT.md and the agent contracts describe the receipt as the complete return (#5182)', () => {
-    // A release consumes `.changeset/*.md` fragments into CHANGELOG.md, so the release note for #5182
-    // is a pending fragment before the release and a CHANGELOG entry after it. Never pin a fragment
-    // by name: the back-merge of the 1.24.0 release deleted `lively-sloths-forage.md` and broke this test.
-    const changesetDir = path.join(REPO_ROOT, '.changeset');
-    const releaseNotes = [
-      ...fs.readdirSync(changesetDir).filter((f) => f.endsWith('.md') && f !== 'README.md')
-        .map((f) => fs.readFileSync(path.join(changesetDir, f), 'utf8')),
-      fs.readFileSync(path.join(REPO_ROOT, 'CHANGELOG.md'), 'utf8'),
-    ];
-    assert.ok(
-      releaseNotes.some((text) => text.includes('#5182') && text.includes('complete return')),
-      'a pending changeset or a CHANGELOG entry for #5182 says the receipt holds the complete return',
-    );
+    // FORK:upstream-fixture BEGIN
+    // Managed fork patch (owner-approved, align-1.24.0; re-based align-1.25.0): upstream now looks for the #5182
+    // release note in a pending changeset or in CHANGELOG.md, but the fork's CHANGELOG is its own and has no such
+    // entry, so the receipt contract is read from the shipped stall-detection step instead.
+    assert.ok(readFileNormalized(STALL_HELPERS_PATH).includes('The receipt is the complete return'), 'the stall-detection step says the receipt holds the complete return');
+    // FORK:upstream-fixture END
     for (const rel of ['docs/FEATURES.md', 'docs/features/planner-stall-watchdog.md', 'CONTEXT.md']) {
       assert.ok(readFileNormalized(path.join(REPO_ROOT, rel)).includes('complete return'), `${rel} says the receipt holds the complete return`);
     }

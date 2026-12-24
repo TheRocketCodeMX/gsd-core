@@ -56,10 +56,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { cleanup } = require('./helpers.cjs');
 const TOOLS = path.resolve(__dirname, '..', 'gsd-core', 'bin', 'gsd-tools.cjs');
-const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 
 function runGate(dir, phaseDir) {
-  const r = runNode([TOOLS, 'query', 'check.grounding-plan', phaseDir], { cwd: dir, timeoutMs: PROBE_TIMEOUT_MS });
+  const r = runNode([TOOLS, 'query', 'check.grounding-plan', phaseDir], { cwd: dir });
   return JSON.parse(r.stdout.trim() || '{}');
 }
 
@@ -215,7 +214,7 @@ describe('grounding capability dispatch (Rocket capability pack, issue #25)', ()
     fs.mkdirSync(path.join(dir, '.planning'), { recursive: true });
     fs.writeFileSync(path.join(dir, '.planning', 'config.json'), '{}');
     const run = (args) => {
-      const r = runNode([TOOLS, ...args], { cwd: dir, timeoutMs: PROBE_TIMEOUT_MS });
+      const r = runNode([TOOLS, ...args], { cwd: dir });
       assertSeamExit(assert, r, 0, `gsd-tools ${args.join(' ')}`);
       return r.stdout;
     };
@@ -235,7 +234,6 @@ describe('grounding capability dispatch (Rocket capability pack, issue #25)', ()
   test('an unknown grounding verb exits 1 with the exact legacy message and sdk_unknown_command reason', () => {
     const r = runNode([TOOLS, 'grounding', 'bogus'], {
       env: { ...process.env, GSD_JSON_ERRORS: '1' },
-      timeoutMs: PROBE_TIMEOUT_MS,
     });
     assert.equal(r.exitCode, 1, formatSeamResult(r));
     const parsed = JSON.parse(r.stderr);

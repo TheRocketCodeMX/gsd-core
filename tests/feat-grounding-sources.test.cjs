@@ -9,7 +9,6 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { cleanup } = require('./helpers.cjs');
-const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 const ROOT = path.resolve(__dirname, '..');
 const g = require(path.join(ROOT, 'gsd-core', 'bin', 'lib', 'grounding.cjs'));
 const { resolveProjectContext } = require(path.join(ROOT, 'gsd-core', 'bin', 'lib', 'project-context.cjs'));
@@ -44,7 +43,7 @@ describe('grounding — source-direct citation verification', () => {
     return dir;
   }
   function gate(dir) {
-    const r = runNode([TOOLS, 'query', 'check.grounding-plan', path.join(dir, '.planning', 'phase')], { cwd: dir, timeoutMs: PROBE_TIMEOUT_MS });
+    const r = runNode([TOOLS, 'query', 'check.grounding-plan', path.join(dir, '.planning', 'phase')], { cwd: dir });
     return JSON.parse(r.stdout.trim() || '{}');
   }
 
