@@ -277,4 +277,6 @@ Onboarding status:
 Next recommended command: {handoff_commands.manager}
 ```
 
+Then add one line, once: `/gsd:context setup` decides where this project's knowledge lives and whether it is backed up (optional).
+
 Do not run implementation execution or shipping from onboarding.

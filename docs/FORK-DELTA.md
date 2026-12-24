@@ -156,6 +156,9 @@ Upstream-absorbed (shipped natively by upstream v1.6.1 — no longer fork-owned;
 - `gsd-core/templates/milestone-capsule.md`
 - `gsd-core/workflows/context.md`
 - `gsd-core/workflows/context/modes/check.md` (#142)
+- `gsd-core/workflows/context/modes/setup.md` (#143)
+- `src/context-backup.cts` (#143: setup choices, backup, restore and archive of the agent's memory)
+- `tests/feat-context-backup.test.cjs`
 - `src/context-health.cts` (#142: read-only decay check of the agent's memory)
 - `tests/feat-context-health.test.cjs`
 - `src/context.cts`

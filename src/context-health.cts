@@ -144,12 +144,12 @@ function checkMemory(dir: string, opts: { home: string; now: number }): { notes:
   return { notes: notes.length, findings };
 }
 
-function checkBackup(ctx: ProjectContext, home: string, now: number): Finding[] {
+function checkBackup(ctx: ProjectContext, home: string, now: number, chosen?: string): Finding[] {
   const value = (key: string): unknown => {
     const r = planningWorkspace.readScopedConfigValue(ctx, ['context_lifecycle', key]);
     return r.present ? r.value : undefined;
   };
-  const file = value('backup_status_file');
+  const file = value('backup_status_file') ?? chosen; // #143: else the one the setup recorded
   if (typeof file !== 'string' || file.trim() === '') return [];
   const hours = value('backup_max_age_hours');
   const maxAge = (typeof hours === 'number' && hours > 0 ? hours : 24) * 3600 * 1000;
@@ -165,11 +165,11 @@ function checkBackup(ctx: ProjectContext, home: string, now: number): Finding[] 
   return [];
 }
 
-function contextHealth(ctx: ProjectContext, opts: { memoryDir?: string; home?: string; now?: number } = {}): HealthReport {
+function contextHealth(ctx: ProjectContext, opts: { memoryDir?: string; home?: string; now?: number; backupStatusFile?: string } = {}): HealthReport {
   const home = opts.home ?? os.homedir();
   const now = opts.now ?? Date.now();
   const dir = opts.memoryDir ? path.resolve(ctx.projectRoot, expandHome(opts.memoryDir, home)) : resolveMemoryDir(ctx.repoRoot || ctx.projectRoot, home); // Claude Code shares one folder across a repo's worktrees
-  const findings = checkBackup(ctx, home, now);
+  const findings = checkBackup(ctx, home, now, opts.backupStatusFile);
   let notes = 0;
   let status: HealthReport['status'] | null = null;
   try {
@@ -197,4 +197,4 @@ function renderHealth(report: HealthReport, limit = 10): string {
   return [`${report.notes} notes, ${report.findings.length === 0 ? 'no problems found' : `${report.findings.length} finding(s)`}.`, ...lines, report.not_judged].join('\n');
 }
 
-export = { contextHealth, renderHealth, resolveMemoryDir };
+export = { contextHealth, renderHealth, resolveMemoryDir, defaultMemoryDir, expandHome, SECRET_RE };

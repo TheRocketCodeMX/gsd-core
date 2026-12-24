@@ -93,6 +93,7 @@ tests/executor-sequential-linked-worktree.test.cjs	baseline (#6551)
 tests/external-job.test.cjs	baseline (#6551)
 tests/failing-direction.test.cjs	baseline (#6551)
 tests/feat-2483-review-claude-mds-guard.test.cjs	baseline (#6551)
+tests/feat-context-backup.test.cjs	#143: copies, line endings, locks and Git restores behave differently on a real macOS filesystem
 tests/feat-context-core.test.cjs	#6958: fork file: filesystem behaviour that needs a real macOS lane (FORK-DELTA, align-1.24.0)
 tests/feat-context-router.test.cjs	#6958: fork file: filesystem behaviour that needs a real macOS lane (FORK-DELTA, align-1.24.0)
 tests/feat-project-strategy-done.test.cjs	#6958: fork file: filesystem behaviour that needs a real macOS lane (FORK-DELTA, align-1.24.0)
