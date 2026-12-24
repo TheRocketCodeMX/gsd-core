@@ -71,7 +71,7 @@ The same tools run in reverse for a brownfield monolith you're decomposing — s
 | Team count / ops maturity | 1 team / low → monolith | many independent teams / high → microservices viable |
 | Tenancy isolation (multi-tenant) | shared schema + tenant-scoped RLS (the default) | contractual/regulatory isolation mandate → schema-per-tenant → DB-per-tenant |
 | High-volume ingestion / pipeline | normal tables | decide the pipeline shape (buffer/queue, backpressure, retention) — the rung covers logic only |
-| Async work inside the monolith | direct in-process calls | in-process events / job queue (+ outbox once events must cross a process boundary) |
+| Async work inside the monolith | direct in-process calls | in-process events / job queue (+ outbox once events must cross a process boundary) — pick the rung with `async-and-realtime.md` |
 
 ## Over- AND under-engineering
 
@@ -100,6 +100,8 @@ Net: raise the floor (seams + independent tests earlier), keep the ceiling calib
 ## Always
 
 - Record the decision as an **ADR** — capture the *why*, the trade-offs, and the alternatives rejected (*why* matters more than *how*).
+- **The access check is part of the architecture:** one layer in front of the routes, and an automatic rule that no route is mounted outside it (`access-rules.md`). It belongs with "no reading another module's tables".
+- **Measure coupling, do not feel it.** When a normal change affects more than about half of the test suites, or most changes touch the same file, a module boundary is missing: that number is a promotion trigger for the boundaries, and a reason not to buy more CI machines (`test-strategy.md`, *Running only what is affected*).
 - Recommend **fitness functions** to enforce the chosen boundaries (e.g., "no cross-module DB access," module dependency rules) so a modular monolith doesn't rot.
 - Frame as a **sacrificial architecture** where appropriate (a monolith you may later split is fine if it gets you to market and teaches the boundaries).
 - **Recommend, don't dictate.** Present the trade-offs and your recommended option with rationale; the user has context you lack — let them choose.

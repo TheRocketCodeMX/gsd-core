@@ -36,6 +36,8 @@ to audit the suite *against*, and this flow degenerates into a stopwatch. Stop a
 
 ## Pass 1: Profile — evidence first
 
+If the symptom came from the pipeline (cost, waiting, red releases), start at `@~/.claude/gsd-core/references/symptom-to-cause.md`: the cause may not be the suite.
+
 **No change without a measurement.** Produce three artifacts before touching anything:
 
 1. **The slowest files.** Use the runner's own tail reporter, not intuition — `--durations=N`

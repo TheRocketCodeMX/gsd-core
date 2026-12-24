@@ -31,6 +31,8 @@ Language versions: [English](README.md) · [Português (pt-BR)](pt-BR/README.md)
 - [Run a plan on another runtime](how-to/run-a-plan-on-another-runtime.md) — declare `executor_runtime` on a plan so a different runtime's CLI executes it, with the gate, the model source and every fallback reason
 - [Enable the Claude orchestration Workflow backend (BETA)](how-to/enable-claude-orchestration-workflow-backend.md) — turn the capability on, check whether workflows are available in your Claude Code setup, and emit a Workflow script for a phase
 - [Review reapplied patches hunk by hunk](how-to/review-reapplied-patches.md) — after `/gsd-update`, keep, retire, or rewrite each of your edits that upstream adopted, reworded around, or orphaned
+- [Retire a project](how-to/retire-a-project.md) — close it on purpose, in an order that leaves no door open
+- [Diagnose a slow or expensive pipeline](how-to/diagnose-a-slow-or-expensive-pipeline.md) — from a measured symptom to the decision that causes it
 - [Review access control](how-to/review-access-control.md) — find missing or switched-off access checks, and let the review enforce them
 - [Use a strategy on an existing project](how-to/use-a-strategy-on-an-existing-project.md) — take one strategy without adopting the whole planning flow
 - [Discuss a phase](how-to/discuss-a-phase.md) — capture implementation decisions before planning begins
@@ -205,6 +207,7 @@ Language versions: [English](README.md) · [Português (pt-BR)](pt-BR/README.md)
 - [Why the planning read surfaces have separate schemas](explanation/planning-surface-schemas.md) — why `planning inspect` and the `.planning/state.json` contract each declare their own schema
 - [Why plan verify commands are checked the way they are](explanation/plan-verify-command-checks.md) — why path grounding is a recognizer and why a plan must state its failing direction
 - [Cross-AI review design decisions](explanation/cross-ai-review-decisions.md) — why a reviewer lane refuses an over-window prompt instead of trimming it, and why each review records its model
+- [Async work and real time](explanation/async-work-and-real-time.md) — how GSD chooses between a request, a job, a queue and events, and when polling is right
 - [Effort and fast_mode test strategy](explanation/effort-fast-mode-test-strategy.md) — why the effort and fast_mode engine's tests are shaped as they are: layers, invariants, targets and known gaps
 - [Multi-agent orchestration](explanation/multi-agent-orchestration.md) — how subagents are spawned, scoped, and coordinated
 - [Executor identity](explanation/executor-identity.md) — why a plan's routed executor is recorded with its dispatch identity and checked by the isolation guards

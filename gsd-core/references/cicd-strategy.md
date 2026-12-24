@@ -18,7 +18,7 @@ If neither applies, cloud-native CI buys a smaller ecosystem for no security gai
 
 | Platform | Free tier | Marginal cost |
 |---|---|---|
-| GitHub Actions | 2,000–3,000 min/mo private; public repos free | Linux 1-core **$0.002/min**, Linux 2-core x64 **$0.006/min** (arm64 $0.005, Windows 2-core $0.010, macOS $0.062); Jan 2026 cut "up to 39%" |
+| GitHub Actions | $12–$18 of usage/mo private (2,000–3,000 min of 2-core Linux); public repos free | Linux 1-core **$0.002/min**, Linux 2-core x64 **$0.006/min** (arm64 $0.005, Windows 2-core $0.010, macOS $0.062); Jan 2026 cut "up to 39%" |
 | GCP Cloud Build | **2,500 min/mo free** | **$0.006/min**, per-second proration, queue time free |
 | AWS CodeBuild | 100 min/mo | general1.small $0.005/min |
 | Azure Pipelines | 1 hosted job (1,800 min/mo) | **$40/mo per parallel job**, unlimited minutes |
@@ -30,11 +30,39 @@ Runner rule of thumb: stay on hosted runners until you exceed the free tier plus
 
 Platform rates answer "which CI"; they do not answer "should this job exist". Multiply it out instead — **stages × matrix legs × merges/week × duration** — and compare against the allowance:
 
-- **Included minutes/month (private repos; public repos are unmetered on standard runners):** Free **2,000** · Pro/Team **3,000** · Enterprise Cloud **50,000**.
+- **Included usage per month is an amount of money, not minutes** ([docs](https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions), checked 2026-12-24; private repos, public ones are free on standard runners): Free **$12** · Pro and Team **$18** · Enterprise Cloud **$300**. On 2-core Linux that is about 2,000 / 3,000 / 50,000 minutes; a macOS minute uses ten times as much.
+- **It belongs to the owner, not to the repository.** One busy project spends the allowance of all of them. See *The budget belongs to the organization*.
 - **Billing granularity:** every job is billed per-minute with **partial minutes rounded up to the nearest whole minute**, independently. *(Inference from those two verified primitives: a matrix inflates billed minutes super-linearly on short jobs — see "Matrix builds".)*
 - **Storage is a real line item:** artifacts/Packages **$0.25/GB-month** and Actions cache **$0.07/GB-month** beyond the included **500 MB artifacts / 10 GB cache** (Free; Team 2 GB / 10 GB). GitHub's **default artifact retention is 90 days** — set `retention-days` explicitly or upload nothing.
 - **Concurrency caps (standard runners):** Free 20 · Pro 40 · Team 60 · Enterprise Cloud 500 (macOS sub-capped at 5). A wide matrix queues behind itself long before it bankrupts you.
 - **A scheduled job's cost is independent of whether anyone reads its output.** That is the whole argument for the owner + triage SLA admission gate below.
+
+### Measure before you propose
+
+`gsd_run project ci-health` reads GitHub's records: the state of the checks **at the moment of each merge**, minutes per change and per step, and repeats. Write its numbers in the strategy, and take them again at each milestone. Never propose a change from the workflow files alone: the obvious suspect is often wrong. From a number to its cause: `symptom-to-cause.md`.
+
+### One full run per change
+
+Repeats of the same change can be more than half of the spend. Cancelling the older run is not enough: most had already finished. In this order, and only when the measurement shows it:
+
+1. **Run it locally before pushing**, and push once. It costs nothing, and suits agents best: write it in `CLAUDE.md` / `AGENTS.md`.
+2. **Drafts run only quick checks; the full suite runs when the change is marked ready.** Two details decide whether it works. Add `ready_for_review` to the triggers: by default a workflow runs on `opened`, `synchronize` and `reopened` ([docs](https://docs.github.com/en/actions/reference/events-that-trigger-workflows)). And **the required check must fail on a draft**, not be skipped: a job skipped by a condition reports *success* ([docs](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)).
+
+3. **Requiring branches to be up to date multiplies runs:** each merge makes every other open change stale, and each one runs again. Update a branch once, just before merging it; when merges are frequent, this is what a merge queue is for.
+
+Ask first: which checks are required? Does any script reuse earlier results (a skipped one must never count as tested)? Are the minutes in changes at all, or in pushes and nightly runs? Some repositories close drafts from outsiders: detect it, do not assume.
+
+### Only what is affected, in a monorepo
+
+Use a **classifier job** that decides which projects changed, and conditions on the jobs that follow. Do **not** put `paths:` on a workflow with a required check: a workflow skipped by path stays *pending* and blocks the merge, while a skipped job counts as passed. So the last job, the required one, runs **always** and fails unless every job that had to run succeeded. The rules for the tests themselves: `test-strategy.md`, *Running only what is affected*.
+
+### The budget belongs to the organization
+
+- **A budget per repository**, so that one project cannot stop the others ([docs](https://docs.github.com/en/billing/concepts/budgets-and-alerts): the scope is the organization or one repository; alerts at 75, 90 and 100 %).
+- **Alerts to several people.** By default only owners and billing managers get them. One recipient plus a limit that stops everything is a single point of failure.
+- **Decide now what happens at the limit:** how an urgent fix is deployed without the pipeline, and who may raise the limit.
+- **Caches:** 10 GB per repository by default, unused ones deleted after 7 days, and **a cache made on one change cannot be read by another** ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)). So a job on the main branch must save the shared cache, or every new change starts cold. For container images, use a registry cache that keeps the intermediate stages, and check in the log that the dependency step says it was cached.
+- **Secret scan:** the commits of the change on each change (seconds); the whole history on a schedule.
 
 ## Auth: OIDC keyless is THE standard — with the pinned `sub` caveat
 
@@ -62,12 +90,14 @@ Tier splitting is stated **policy** at Google (SWE at Google ch. 23: presubmit r
 
 | Rung | What it contains | Entry criteria (ANY one, observable) | Promotion trigger to record when declined |
 |---|---|---|---|
-| **C0 — the CI floor. Always.** | **One workflow file, one job.** `on: pull_request` + `push: [main]` → lint · typecheck · **the whole test suite** · build. `concurrency: {group: <workflow>-<ref>, cancel-in-progress: true}`. Explicit `retention-days: 7` (or upload no artifacts). Branch ruleset on `main`: require PR + this check, block force-push. The free six below. Delivery invariants: build once / promote the same digest-pinned artifact, one-command rollback, app secrets in the cloud secret manager. **Explicit non-goals: no matrix, no `schedule:` job, no second stage, no environments, no preview envs, no merge queue, no flake-SLA machinery.** | A git repository exists. Applies from the first commit, including a solo weekend project. | — (this is the floor) |
+| **C0 — the CI floor. Always.** | **One workflow file, one job.** `on: pull_request` + `push: [main]` → lint · typecheck · **the whole test suite** · build. `concurrency: {group: <workflow>-<ref>, cancel-in-progress: ${{ github.event_name == 'pull_request' }}}` (on `main` a cancelled run is a merged change nobody verified). Explicit `retention-days: 7` (or upload no artifacts). Branch ruleset on `main`: require PR + this check, block force-push. The free six below. Delivery invariants: build once / promote the same digest-pinned artifact, one-command rollback, app secrets in the cloud secret manager. **Explicit non-goals: no matrix, no `schedule:` job, no second stage, no environments, no preview envs, no merge queue, no flake-SLA machinery.** | A git repository exists. Applies from the first commit, including a solo weekend project. | — (this is the floor) |
 | **C1 — tier the gate** | PR gate keeps lint + types + unit + fast in-process integration + the **3–7 persistent smoke e2e** from TEST-STRATEGY.md (happy paths only), **≤10 min wall clock** — Continuous Delivery's commit stage ("ideally less than five minutes and no more than ten"); DORA: test feedback "in less than ten minutes". Everything else moves to `push: main`. Cut the gate to fit the budget, never stretch the budget. | **C1-a budget breach** — the full suite's measured wall clock exceeds 10 minutes. **C1-b structural impossibility** — a tier *cannot* run on a PR (needs secrets a fork PR can't see, a licensed device farm, a real third-party sandbox, or a URL that only exists after merge). A TEST-STRATEGY **"Not a pipeline tier"** line (certification) is **never** a C1-b tier — it runs outside CI by design and cannot be mapped to any stage, however closely its mechanism resembles this trigger's examples. **C1-c cost breach** — projected monthly minutes exceed the plan's included allowance and moving the expensive tier off every-PR is the cheapest fix. | "suite wall clock crosses 10 min" — record today's measured number so the next milestone can compare. |
 | **C2 — scheduled jobs** | Up to four independently-triggered jobs (C2-a flake detection · C2-b a suite with nowhere else to live · C2-c dependency/vulnerability drift · C2-d external-contract drift). Each needs its own trigger, a named owner, and a triage SLA — see the next section. | A job that a `pull_request`/`push` job **structurally cannot do**, or wall clock that genuinely has nowhere else to live. None of the four implies the others. | The specific job-to-be-done, named — never "a nightly gives us confidence". |
 | **C3 — merge queue** | GitHub merge queue / GitLab merge trains in front of `main`. Private GitHub repos: Enterprise Cloud only (see below). | Roughly **tens of merges/day to one branch** — "PR passed CI against a stale base" failures have become routine. Below that it is pure latency. | "enable when stale-base failures become routine" (see the merge-queue math below). |
 
 **The explicit non-trigger for C1 — write it into the strategy doc:** *"the post-merge stage is more thorough"* is **not** a reason. Fowler is explicit about the direction: "the commit build is the one that has to be done quickly, as a result it will take a number of shortcuts" — later stages exist to **protect the commit build's speed**, not to add thoroughness. **If the whole suite runs in under ten minutes, one stage is the correct pipeline** and a second stage is pure latency plus spend.
+
+**Having tests is not having a gate.** Ask two questions and measure the answer: *can a change be merged before the checks finish?* and *who fixes a red main branch, and how soon?* Require the check, for administrators too ("Do not allow bypassing the above settings"). If people went around it, first ask whether it was too slow.
 
 **The under-engineering floor.** C0 is only real if the check actually gates `main` and the suite contains real assertions. A CI workflow that exists but runs against a feature branch instead of the shared mainline, is not a required status check, or wraps a vacuous suite is **CI theatre** — Thoughtworks Radar ring **Hold** (2017): "many developers simply set up a CI server and falsely assume they are 'doing CI' when in reality they miss out on all the benefits." That is an anti-pattern, not a lighter rung.
 

@@ -4,6 +4,16 @@ How-to reference and enforcement contract for tests authored by a model (`add-te
 
 **The independence requirement (load-bearing).** Assertions must be anchored to the **spec / expected behavior**, NOT derived from reading the implementation. The agent must never edit a test to make its own code pass — that inverts the check. The test of independence: *would this assertion exist, in this form, if you hadn't seen the implementation? Is it checking the SPEC, or the code?* Green ≠ correct — a passing suite the implementer authored against its own output proves nothing.
 
+## A0. Is there already a test for this?
+
+An agent adds tests easily and never removes one. Before the inventory, search the suite for each behaviour (by name, by the function under test, by the error code):
+
+- **covered** → strengthen that test if its assertion is weak; do not write a second one;
+- **covered at a costlier level** → write the cheap one, and propose removing the costly one;
+- **not covered** → an inventory row below.
+
+Several rows that differ only in input are **one** table-driven or property test. Never generate the product of all roles, states and types (`test-strategy.md`, "Smarter, not more"). Report added, extended and removed: a phase that only adds is a sign to look again.
+
 ## A. Behavior inventory BEFORE any test is written
 
 For each public behavior in scope, enumerate — before writing a line of test code:

@@ -1,7 +1,7 @@
 ---
 name: gsd:infrastructure-strategy
 description: Recommend an infrastructure strategy matched to the project — compute rung, data layer, floors.
-argument-hint: "[--auto] [--text]"
+argument-hint: "[--retire] [--auto] [--text]"
 allowed-tools:
   - Read
   - Write
@@ -43,6 +43,7 @@ Decide WHERE the system runs — which cloud, which compute rung per component, 
 
 <context>
 **Flags:**
+- `--retire` — Decide whether a project should end (keep, freeze, hand over, retire) and plan it in a safe order. It never deletes or stops anything; every irreversible step is run by a person.
 - `--auto` — Skip interactive questions; synthesize the strategy from PRODUCT-BRIEF / ADR / TEST-STRATEGY using the consensus defaults (serverless containers, managed Postgres, the day-one floors).
 - `--text` — Use plain-text numbered lists instead of TUI menus (required for `/rc` remote sessions).
 

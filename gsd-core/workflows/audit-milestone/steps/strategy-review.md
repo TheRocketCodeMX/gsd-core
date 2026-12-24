@@ -7,7 +7,7 @@ _GSD_SHIM_NAME="gsd-tools.cjs"; _GSD_RUNTIME_ROOT="${RUNTIME_DIR:-$(git rev-pars
 gsd_run project strategies
 ```
 
-No `strategies` and no `decision_logs` → print nothing and go back to the audit.
+When a CI/CD strategy exists, also run `gsd_run project ci-health` and compare it with the numbers recorded there. No `strategies` and no `decision_logs` → print nothing and go back to the audit.
 
 For each strategy file, read only its recorded triggers, assumptions and deferred items, and compare each one with something you can **observe**: the code and its configuration, Git history, CI runs, the platform's own numbers when a read-only command shows them. Examples: a component past its stated load, a second team or deployer, first real users, a new kind of data, a CI bill above the estimate, a new frontend.
 
@@ -15,6 +15,7 @@ For each strategy file, read only its recorded triggers, assumptions and deferre
 |---|---|
 | The trigger has fired | **Revisit**: the trigger, the evidence, and the command to run |
 | The code now does something else than the decision | **Drift**: both sides, and ask which one is right. Do not assume it is the code |
+| No real use or no owner any more | **Should it end?** `/gsd:infrastructure-strategy --retire` starts with that question |
 | Not fired | Nothing. One count at the end: "N triggers checked, none fired" |
 | It cannot be observed from here | **Not checked**, with what would be needed. Never report it as fine |
 

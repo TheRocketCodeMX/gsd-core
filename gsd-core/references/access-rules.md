@@ -22,6 +22,8 @@ Before proposing anything, list what can be reached: routes, file links, dashboa
 - **in which environment**, and **under which switch or configuration**;
 - **what data is behind it.** Look at the data, not at the name: a "test" environment with real documents is production.
 
+Before a long list of fixes for something nobody uses, ask whether it should exist (`retiring-a-project.md`): turning it off is the best fix.
+
 That decides the urgency. What cannot be seen from the code is **unknown**, never "safe". Reading code proves a missing check; it does not prove that a system is exposed. Say which of the two you did. **Never try it against a running system** without the owner's explicit permission.
 
 A finding in a live system goes to the user first, in private. Never into a public issue, commit or PR.

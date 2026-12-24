@@ -11,7 +11,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | Surface | Items | Documented | Fully documented | Missing items | Missing options |
 |---------|------:|-----------:|-----------------:|--------------:|----------------:|
 | [Slash commands](#slash-commands) | 85 | 85 | 85 | 0 | 0 |
-| [`gsd-tools` verbs](#gsd-tools-verbs) | 109 | 109 | 109 | 0 | 0 |
+| [`gsd-tools` verbs](#gsd-tools-verbs) | 110 | 110 | 110 | 0 | 0 |
 | [Config keys](#config-keys) | 143 | 143 | 143 | 0 | 0 |
 | [Agents](#agents) | 36 | 36 | 36 | 0 | 0 |
 | [Hooks](#hooks) | 33 | 33 | 33 | 0 | 0 |
@@ -34,7 +34,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `/gsd-autonomous` | [COMMANDS.md#gsd-autonomous](../COMMANDS.md#gsd-autonomous) | Reference | 5/5 | — |
 | `/gsd-autopause` | [COMMANDS.md#gsd-autopause](../COMMANDS.md#gsd-autopause) | Reference | n/a | — |
 | `/gsd-capture` | [COMMANDS.md#gsd-capture](../COMMANDS.md#gsd-capture) | Reference | 9/9 | — |
-| `/gsd-cicd-strategy` | [COMMANDS.md#gsd-cicd-strategy](../COMMANDS.md#gsd-cicd-strategy) | Reference | 2/2 | — |
+| `/gsd-cicd-strategy` | [COMMANDS.md#gsd-cicd-strategy](../COMMANDS.md#gsd-cicd-strategy) | Reference | 3/3 | — |
 | `/gsd-cleanup` | [COMMANDS.md#gsd-cleanup](../COMMANDS.md#gsd-cleanup) | Reference | n/a | — |
 | `/gsd-code-review` | [COMMANDS.md#gsd-code-review](../COMMANDS.md#gsd-code-review) | Reference | 5/5 | — |
 | `/gsd-complete-milestone` | [COMMANDS.md#gsd-complete-milestone](../COMMANDS.md#gsd-complete-milestone) | Reference | n/a | — |
@@ -58,7 +58,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `/gsd-ideate` | [COMMANDS.md#namespace-meta-skills](../COMMANDS.md#namespace-meta-skills) | Reference | n/a | — |
 | `/gsd-import` | [COMMANDS.md#gsd-import](../COMMANDS.md#gsd-import) | Reference | 2/2 | — |
 | `/gsd-inbox` | [COMMANDS.md#gsd-inbox](../COMMANDS.md#gsd-inbox) | Reference | 5/5 | — |
-| `/gsd-infrastructure-strategy` | [COMMANDS.md#gsd-infrastructure-strategy](../COMMANDS.md#gsd-infrastructure-strategy) | Reference | 2/2 | — |
+| `/gsd-infrastructure-strategy` | [COMMANDS.md#gsd-infrastructure-strategy](../COMMANDS.md#gsd-infrastructure-strategy) | Reference | 3/3 | — |
 | `/gsd-ingest-docs` | [COMMANDS.md#gsd-ingest-docs](../COMMANDS.md#gsd-ingest-docs) | Reference | 3/3 | — |
 | `/gsd-learn` | [COMMANDS.md#gsd-learn](../COMMANDS.md#gsd-learn) | Reference | 3/3 | — |
 | `/gsd-legacy-inventory` | [COMMANDS.md#gsd-legacy-inventory](../COMMANDS.md#gsd-legacy-inventory) | Reference | 2/2 | — |
@@ -171,6 +171,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `project` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
 | `project-context` | [COMMANDS.md#gsd-tools-query-project-context](../COMMANDS.md#gsd-tools-query-project-context) | Reference | n/a | — |
 | `project-instruction-file` | [CLI-TOOLS.md#project-instruction-file---runtime-id](../CLI-TOOLS.md#project-instruction-file---runtime-id) | Reference | 1/1 | — |
+| `project.ci-health` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
 | `project.exposure` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
 | `project.guards` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |
 | `project.mode` | [CLI-TOOLS.md#project](../CLI-TOOLS.md#project) | Reference | n/a | — |

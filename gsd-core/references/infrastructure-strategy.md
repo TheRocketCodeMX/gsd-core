@@ -67,6 +67,8 @@ The ladder is cloud-portable — pick the cloud by team familiarity and existing
 
 **Defer until real intra-backend fan-out** (or the first "which service caused this?" incident): the **heavy self-hosted tracing backend** (Prometheus+Grafana+Loki / Tempo — becomes its own pet), formal SLO/error-budget machinery, paid log aggregation, on-call tooling for a 3-person team. **Note — NOT deferred:** FE↔BE trace correlation across the single client→server boundary is a **day-one floor item** (W3C `traceparent` + linked error tracking via vendor SDKs), not heavy tracing infra — see `application-telemetry.md`. The old ">3 services" rule wrongly swept that in.
 
+**Background work:** which rung (schedule, queue in your database, queue service, events) and what every job must have is decided in `async-and-realtime.md`; here, only where it runs, its idle cost and the delay alert.
+
 ## When you actually need…
 
 | Component | Default rung gives you | Add it when |
