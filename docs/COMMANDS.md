@@ -693,6 +693,8 @@ Decide what to test, at which level and how much, matched to the architecture, i
 
 ### `/gsd-infrastructure-strategy`
 
+> `--retire` decides whether a project should end and plans it in a safe order; see [Retire a project](how-to/retire-a-project.md).
+
 Decide where the system runs: the cloud, the compute rung per component (serverless containers by default, each rung above needs a concrete trigger), the data layer per environment and the observability and IaC floors. Writes `INFRA-STRATEGY.md`.
 
 | Flag | Description |

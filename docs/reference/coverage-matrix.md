@@ -58,7 +58,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `/gsd-ideate` | [COMMANDS.md#namespace-meta-skills](../COMMANDS.md#namespace-meta-skills) | Reference | n/a | — |
 | `/gsd-import` | [COMMANDS.md#gsd-import](../COMMANDS.md#gsd-import) | Reference | 2/2 | — |
 | `/gsd-inbox` | [COMMANDS.md#gsd-inbox](../COMMANDS.md#gsd-inbox) | Reference | 5/5 | — |
-| `/gsd-infrastructure-strategy` | [COMMANDS.md#gsd-infrastructure-strategy](../COMMANDS.md#gsd-infrastructure-strategy) | Reference | 2/2 | — |
+| `/gsd-infrastructure-strategy` | [COMMANDS.md#gsd-infrastructure-strategy](../COMMANDS.md#gsd-infrastructure-strategy) | Reference | 3/3 | — |
 | `/gsd-ingest-docs` | [COMMANDS.md#gsd-ingest-docs](../COMMANDS.md#gsd-ingest-docs) | Reference | 3/3 | — |
 | `/gsd-learn` | [COMMANDS.md#gsd-learn](../COMMANDS.md#gsd-learn) | Reference | 3/3 | — |
 | `/gsd-legacy-inventory` | [COMMANDS.md#gsd-legacy-inventory](../COMMANDS.md#gsd-legacy-inventory) | Reference | 2/2 | — |

@@ -101,6 +101,8 @@ Fork-owned wholesale — upstream has no version of these. During realignment, *
 - `gsd-core/workflows/testing-strategy/steps/suite-tune-up.md`
 - `capabilities/strategy/capability.json`
 - `src/project-command-router.cts`
+- `gsd-core/references/retiring-a-project.md` (#158)
+- `tests/feat-retire-project.test.cjs`
 - `gsd-core/references/async-and-realtime.md` (#157)
 - `tests/feat-async-realtime.test.cjs`
 - `src/ci-health.cts` (#155: gate, minutes and repeats from GitHub's records)

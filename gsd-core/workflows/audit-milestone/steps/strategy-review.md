@@ -15,6 +15,7 @@ For each strategy file, read only its recorded triggers, assumptions and deferre
 |---|---|
 | The trigger has fired | **Revisit**: the trigger, the evidence, and the command to run |
 | The code now does something else than the decision | **Drift**: both sides, and ask which one is right. Do not assume it is the code |
+| No real use or no owner any more | **Should it end?** `/gsd:infrastructure-strategy --retire` starts with that question |
 | Not fired | Nothing. One count at the end: "N triggers checked, none fired" |
 | It cannot be observed from here | **Not checked**, with what would be needed. Never report it as fine |
 

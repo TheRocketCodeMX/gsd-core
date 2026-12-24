@@ -32,6 +32,8 @@ ls "${PROJECT_DIR}/INFRA-STRATEGY.md" >/dev/null 2>&1 && echo "EXISTS" || echo "
 
 **Text mode** (`--text` OR `workflow.text_mode: true`): replace every `AskUserQuestion` with a plain-text numbered list.
 
+**If `--retire`:** read `@~/.claude/gsd-core/references/retiring-a-project.md` and follow it instead of the steps below, then **EXIT**. It plans and checks; it never deletes, stops or changes a system itself, and `--auto` does not answer for the user here.
+
 **If `EXISTS` and not `--auto`:** ask Update / View / Skip (header "Infra"). On Skip: exit ("Existing INFRA-STRATEGY.md preserved."). On View: show then Update/Skip.
 
 ## Step 2: Load context

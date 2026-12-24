@@ -65,6 +65,7 @@ The matrix is a **starting recommendation**, not a gate — the user can accept,
 | Refactoring | legacy-inventory + RA (evolve) |
 | Testing push | TS + add-tests |
 | New design | FA + ui-phase + design ingestion |
+| **Nobody uses it, or nobody owns it** | `/gsd:infrastructure-strategy --retire` — decide keep, freeze, hand over or retire **before** paying for security or maintenance |
 | More features, same surface | none — "strategy artifacts still fit" → straight to build |
 
 ## Recording: the Strategy Plan + the skip-ledger

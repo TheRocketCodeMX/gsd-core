@@ -532,6 +532,7 @@ Fork-owned references (`docs/FORK-DELTA.md` — `strategy`, `fidelity`, `groundi
 | `strategy-standalone.md` | Fork (`strategy` capability): how a strategy runs on its own in an existing repository without PROJECT.md, and how it respects the decisions already recorded there (#150). |
 | `access-rules.md` | Fork (`strategy` capability): how "deny by default" is built, proven and reviewed: route group, public list, every-route test, ownership, fail closed, files, leaked keys (#154). |
 | `async-and-realtime.md` | Fork (`strategy` capability): work outside the request and screens that show changes: the ladder of patterns, when polling is right, what every background job has, and how it is tested (#157). |
+| `retiring-a-project.md` | Fork (`strategy` capability): whether a project should end, everything that belongs to it, and the eight steps in a safe order; GSD deletes nothing (#158). |
 | `symptom-to-cause.md` | Fork (`strategy` capability): from one measured symptom to the strategy decision that causes it, and what each strategy measures and can reopen (#155). |
 | `product-discovery.md` | Reference for `/gsd-discover-product` — real demand vs interest, the narrowest wedge, outcome-framed success, the four product risks. |
 | `domain-modeling.md` | Reference for `/gsd-model-domain` — lightweight strategic DDD: shared language, subdomain distillation, optional bounded contexts. |
