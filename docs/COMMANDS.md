@@ -731,6 +731,7 @@ The knowledge lifecycle: quality-stamped context capsules in `<N>-CONTEXT.md` an
 | `scout` | Explorer subagents confirm or refute the capsule's facts against the codebase (`--phase <N>`); findings append as `## Scout corrections` |
 | `flush` | A calm knowledge checkpoint: update MASTER-CONTEXT, enrich the active capsule, record the session position |
 | `master` | Curate MASTER-CONTEXT back to its ~150-line bound |
+| `check` | Read-only: finds broken, old or risky notes in the agent's memory (`gsd-tools context health`), then offers a review for facts that are no longer true and a resume test. Works without `.planning/` |
 | `--text` | Plain-text numbered lists instead of TUI menus |
 
 The calm context monitor suggests `flush` near compaction (see [context-monitor.md](context-monitor.md)).

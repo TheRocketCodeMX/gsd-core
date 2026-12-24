@@ -68,6 +68,14 @@ The standing first act after any context reset / compaction (also `resume-projec
 3. Run `gsd_run context verify --phase <N>` and spot-check any `[STALE]`-flagged anchors against the live tree.
 4. Resume work from the re-verified picture — not from half-remembered session state.
 
+## Record a decision before acting on it
+
+A reminder near the end of the context comes too late for a decision taken early in it. When the user approves, rejects or decides something, record it first (the capsule, STATE.md, or the agent's own memory), then do the work it allows. An interruption between the two loses the decision, and a new session repeats the question or, worse, guesses.
+
+## Is it still sound?
+
+`/gsd:context check` looks at the agent's own memory. A script finds broken links, old state, dead paths, possible secrets and a missing backup. It cannot tell whether a fact is still true or whether two notes contradict each other, so a review and a resume test are offered: a fresh session answers, from the notes alone, what is next and what it may do.
+
 ## Discussion logs
 
 Elicitation sessions are the highest-leverage, most-lossy moment in GSD. The distilled artifact (PROJECT.md, a strategy doc, a capsule) keeps the *decision*; the log keeps the *reasoning and the rejected alternatives* that distillation drops.
