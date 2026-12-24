@@ -7,7 +7,7 @@ The single source of truth for the planning→strategy→build sequence. Each co
 ```
 legacy-inventory        (rewrite/refactor/vibe-coded mode only · before new-project)  → LEGACY-INVENTORY.md
 discover-product        (optional · front-of-funnel: outcome, wedge, demand)   → PRODUCT-BRIEF.md
-  → new-project         (required · init · derives requirements from design ∪ old-behavior when LEGACY-INVENTORY exists)  → PROJECT / REQUIREMENTS / coarse ROADMAP / STATE
+  → new-project         (required · init · derives requirements from design ∪ old-behavior when LEGACY-INVENTORY exists)  → PROJECT / REQUIREMENTS
   → model-domain        (optional · recommended when the domain has real rules) → DOMAIN-MODEL.md  (+ actor/authz step)
   → recommend-architecture (recommended)                                        → adr/NNNN-architecture.md
   → security-strategy      (recommended · thin/scale-to-zero)                    → SECURITY-STRATEGY.md
@@ -15,6 +15,7 @@ discover-product        (optional · front-of-funnel: outcome, wedge, demand)   
   → testing-strategy    (recommended)                                           → TEST-STRATEGY.md
   → infrastructure-strategy (recommended when deploying · skippable)            → INFRA-STRATEGY.md
   → cicd-strategy       (recommended when deploying · skippable)                → CICD-STRATEGY.md
+  → roadmap             (required · once, after the last strategy that runs)     → ROADMAP / STATE
   → plan-phase ⇄ discuss-phase → execute-phase → verify-work   (the build loop, per phase)
 ```
 
@@ -28,14 +29,14 @@ discover-product        (optional · front-of-funnel: outcome, wedge, demand)   
 
 | Step | Consumes | Warns if missing | Next pointer |
 |---|---|---|---|
-| new-project | (spike/sketch if present) | — | plan-phase (minimum) / model-domain |
+| new-project | (spike/sketch if present) | — | roadmap (minimum) / model-domain |
 | model-domain | PROJECT, REQUIREMENTS | PROJECT | recommend-architecture |
 | recommend-architecture | DOMAIN-MODEL | PROJECT (warns); DOMAIN-MODEL (soft) | security-strategy |
 | security-strategy | PROJECT (Mode), ADR, DOMAIN-MODEL | ADR (soft) | frontend-architecture / testing-strategy |
 | frontend-architecture *(if frontend)* | ADR, DOMAIN-MODEL, design input | ADR (soft) | testing-strategy |
 | testing-strategy | ADR, DOMAIN-MODEL | PROJECT (warns); ADR (soft) | infrastructure-strategy → cicd-strategy → plan-phase |
 | infrastructure-strategy | PRODUCT-BRIEF, ADR, TEST-STRATEGY | PROJECT (warns); ADR (soft) | cicd-strategy |
-| cicd-strategy | TEST-STRATEGY, INFRA-STRATEGY, ADR | **TEST-STRATEGY (warns); INFRA-STRATEGY (warns)** | plan-phase |
+| cicd-strategy | TEST-STRATEGY, INFRA-STRATEGY, ADR | **TEST-STRATEGY (warns); INFRA-STRATEGY (warns)** | roadmap |
 
 **The missing-input rule (uniform):** every step that consumes an upstream artifact warns when it is absent and offers to run the producing step — then proceeds with a documented fallback if the user declines. This rule, not per-skill memory, is what keeps the chain from silently dropping a link.
 
@@ -45,9 +46,9 @@ discover-product        (optional · front-of-funnel: outcome, wedge, demand)   
 
 The chain is **mode-adaptive**, not greenfield-only. The mode-combination (Origin × Design-input × Code-quality) is detected and **recorded once in PROJECT.md's `## Mode` section** by `new-project`/`new-milestone`; every step reads it (falling back to per-area detection) and runs the matching exploration (code / design / web) per `@~/.claude/gsd-core/references/exploration-and-adaptability.md`. Brownfield/rewrite/from-design/from-vibe-coded change *what each step reads and recommends* (assess-and-evolve, not design-from-scratch), never *whether the step runs*. The rewrite/harden disciplines live in `@~/.claude/gsd-core/references/brownfield-adaptation.md`, and `legacy-inventory` produces the coverage matrix + three-way gap map + salvage dispositions in rewrite mode.
 
-## Roadmap timing (known issue — to be corrected)
+## Roadmap timing
 
-`new-project` currently produces the **detailed** ROADMAP before the strategy decisions that reshape it, so `model-domain`/`recommend-architecture` carry "Roadmap reconciliation" patch steps. Implemented (partial): the roadmapper now details only the **near-horizon** phase(s) and keeps later phases coarse, to be **elaborated** against the locked decisions at the end of the chain (the strategy skills' end-of-run reconciliation). The deeper restructuring — fully deferring detailed roadmap generation until after the strategy chain — is intentionally left for a dogfood-validated change, since it touches the most central workflow.
+The roadmap is written **after** the chain. `new-project` produces PROJECT and REQUIREMENTS and records the Strategy Plan; `/gsd:roadmap` then creates ROADMAP and STATE against the decisions the strategies locked. If a strategy runs after a roadmap exists, `/gsd:roadmap` elaborates it: near-term phases in detail, later ones coarse.
 
 ## Consumes / produces
 

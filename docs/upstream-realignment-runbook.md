@@ -89,6 +89,7 @@ Run tests smartly: the full suite costs well over an hour and 96% of it is upstr
    - full `npm run test:unit` and `npm run test:install` on a **clean checkout** (not the worktree — fixtures and build artifacts differ);
    - pre-ship operator matrix A (seams, emitted output per runtime, security, new upstream features) and B (upgrade of a real project from the previous fork release, modes, strategy chain, workstreams, STATE writers) **on the installed candidate** (`npm pack` + install);
    - the PR's CI (its sharded full lanes are the second full pass).
+   - Mutation testing keeps running, but a realignment does not wait for it (#133): it re-tests upstream's own modules. Read its result when it ends; a drop in a fork-touched module is a normal fix PR.
 3. Fixes found by any of these go through one sequential fixer (never parallel writers in one worktree), then only the affected tests plus CI re-run on the new head. Do not re-run the full local suite for targeted fixes.
 4. A gate failure is classified STALE (upstream moved/renamed/re-pinned something; fix the fork pin) or REAL (fork behaviour broke; fix the code), with an upstream citation.
 

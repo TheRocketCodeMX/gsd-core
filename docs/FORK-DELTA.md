@@ -272,6 +272,7 @@ Marker/anchor details live in [`FORK-PATCHES.json`](FORK-PATCHES.json) (one entr
 | `tests/helpers/timeouts.cjs` | context-monitor | anchors-only | align-1.25.0: `PROBE_TIMEOUT_MS.unseenSites` is 65, not 66: the extra raw spawn site is in the deleted context-monitor-autopause suite |
 | `tests/spawn-timeout-below-backstop.test.cjs` | context-monitor | anchors-only | align-1.25.0: upstream #7148 lints the perf-317 suite as its motivating file; the fork deletes that suite |
 | `tests/roadmapper-numbering-mode-6709.test.cjs` | strategy | anchors-only | align-1.25.0: upstream reads the numbering mode in the new-milestone spawn prompt; the fork's spawn lives in the roadmap workflow |
+| `scripts/base64-scan.sh` | scan-speed | anchors-only | #133, owner-approved: skips lines with no base64 run before starting any process; same findings, 35 min → under 2 on a 900-file diff. Drop when upstream ships an equivalent |
 | `tests/windows-tier-admission.tsv` | identity | anchors-only | align-1.25.0: upstream #6958 replaced the size baselines with one admission line per tier file; the fork adds its nine fence-running files and drops the deleted perf-317 suite |
 | `tests/macos-tier-admission.tsv` | identity | anchors-only | align-1.25.0: as above, the fork's five macOS-tier files |
 | `docs/reference/capability-manifest.md` | strategy | anchors-only | align-1.25.0: upstream's contract checks the role counts against the registry; the fork has 29 feature capabilities |

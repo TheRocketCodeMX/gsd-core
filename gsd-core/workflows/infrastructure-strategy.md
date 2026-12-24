@@ -90,14 +90,14 @@ For every component, also record the **promotion trigger to the next rung** (the
 
 **Read `@~/.claude/gsd-core/references/data-environments.md` now** — it owns the database detail: the serverless-Postgres crossover (when Neon/Aurora-Serverless-class beats provisioned), why **connection pooling is mandatory** the moment serverless compute talks to Postgres (every scaled-out instance opens connections; poolers/pgbouncer or the provider's pooled endpoint), and the per-environment data story.
 
-Here, decide only the headline: managed Postgres in the chosen cloud (Cloud SQL / RDS / PG Flexible Server) vs serverless Postgres for dev/preview, sized one notch smaller than instinct (61% never rightsize; rightsizing recovers 20–40%), storage autoscaling on, multi-AZ only when users would notice an outage. Record per environment: dev / preview / staging / prod, and the **crossover-watch metric** from the reference (the number that, when crossed, flips the provisioned-vs-serverless answer).
+Here, decide only the headline: managed Postgres in the chosen cloud (Cloud SQL / RDS / PG Flexible Server) vs serverless Postgres for dev/preview, sized one notch smaller than instinct (61% never rightsize; rightsizing recovers 20–40%), storage autoscaling on, multi-AZ only when users would notice an outage. Record per environment: dev / preview / prod (staging only when a D5 trigger holds, below), and the **crossover-watch metric** from the reference (the number that, when crossed, flips the provisioned-vs-serverless answer).
 
 ## Step 6: Environments, observability floor, IaC floor
 
 Recommend defaults, then confirm in one round (AskUserQuestion, header "Floors", or a text list):
 
-- **Environments:** dev (scale-to-zero, $0-idle where the cloud allows) → staging (prod-shaped, smaller) → prod. Preview-per-PR only if the platform makes it free-ish (Cloud Run/ACA revisions do).
-- **Observability floor (day one, ~$0–26/mo):** structured JSON logs to stdout; error tracking (Sentry free tier); an external uptime check; one golden-signals dashboard from platform metrics (rate, errors, p50/p95/p99, instances); **3–5 alerts max including a billing budget alert** — the most important alert a small team sets. Explicitly defer tracing/OTel and SLO machinery until **>3 services in a request path**.
+- **Environments:** dev (scale-to-zero, $0-idle where the cloud allows) → prod. **Staging only for a D5 trigger** of `cicd-strategy.md`: a risky migration to rehearse, or a contractual/regulatory requirement for a pre-production environment. Preview-per-PR only if the platform makes it free-ish (Cloud Run/ACA revisions do).
+- **Observability floor (day one, ~$0–26/mo):** structured JSON logs to stdout; error tracking (Sentry free tier); an external uptime check; one golden-signals dashboard from platform metrics (rate, errors, p50/p95/p99, instances); **3–5 alerts max including a billing budget alert** — the most important alert a small team sets. FE↔BE trace correlation is part of this floor when there is a frontend (`application-telemetry.md`). Defer the heavy tracing backend and SLO machinery until **real intra-backend fan-out**, or the first "which service caused this?" incident.
 - **IaC floor:** one small Terraform/OpenTofu root module (~100–200 lines, remote state in a bucket) OR honest scripted CLI deploys checked into the repo — both acceptable; **Terraform earns its keep at the second environment or second service**. Secrets in the cloud secret manager, never in tfvars. No premature modules.
 - **Day-one non-negotiables:** max-instances cap (the cost ceiling), billing alert, structured logs, uptime check, the IaC floor.
 
@@ -174,7 +174,7 @@ Next: /gsd:cicd-strategy   (pipelines + deploy targets will follow this strategy
 - Cloud chosen (constraint or familiarity) with the scale-to-zero asymmetry surfaced
 - Compute rung decided per component, each non-default rung tied to a concrete trigger; promotion triggers recorded
 - Data layer per environment decided, pooling noted, crossover-watch metric recorded (per data-environments.md)
-- Observability floor (incl. billing alert) and IaC floor confirmed; tracing/SLO explicitly deferred until >3 services in a request path
+- Observability floor (incl. billing alert) and IaC floor confirmed; the heavy tracing backend and SLO machinery explicitly deferred until real intra-backend fan-out
 - Meta-tell applied both directions
 - INFRA-STRATEGY.md written and committed (when commit_docs is true)
 - User directed to /gsd:cicd-strategy
