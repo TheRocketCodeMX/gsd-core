@@ -1,7 +1,7 @@
 ---
 name: gsd:context
 description: Seed, verify, and grow durable project knowledge — context capsules and the MASTER-CONTEXT index
-argument-hint: "[seed|scout|flush|master|check] [--milestone] [--phase <N>] [--text]"
+argument-hint: "[seed|scout|flush|master|check|setup] [--milestone] [--phase <N>] [--text]"
 allowed-tools:
   - Read
   - Write
@@ -31,13 +31,14 @@ Own the knowledge lifecycle: seed quality-stamped context capsules into `<N>-CON
 - **flush** — calm knowledge checkpoint: update MASTER-CONTEXT, enrich the active phase capsule, record session position. A checkpoint, not an emergency save.
 - **master** — curate MASTER-CONTEXT back to its ~150-line bound: supersede dead facts, push depth into deep docs, verify after.
 - **check** — read-only: a script finds broken, old or risky notes in the agent's memory; a review and a resume test are offered. Needs no `.planning/`.
+- **setup** — where knowledge lives, what may leave this machine, and an optional backup to a private repository, proven by a restore. Needs no `.planning/`.
 - **--text** — TEXT_MODE: replace AskUserQuestion with plain-text numbered lists.
 </flags>
 
 <process>
 Execute end-to-end.
 
-**MANDATORY:** Read `@~/.claude/gsd-core/workflows/context.md` BEFORE acting and follow it exactly. Parse the mode token (`seed` | `scout` | `flush` | `master` | `check`) from the arguments and execute that workflow mode end-to-end — guards first, TEXT_MODE honored at every interactive moment.
+**MANDATORY:** Read `@~/.claude/gsd-core/workflows/context.md` BEFORE acting and follow it exactly. Parse the mode token (`seed` | `scout` | `flush` | `master` | `check` | `setup`) from the arguments and execute that workflow mode end-to-end — guards first, TEXT_MODE honored at every interactive moment.
 
 Arguments: see the `<arguments>` block above.
 </process>

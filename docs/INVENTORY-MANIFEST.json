@@ -471,6 +471,7 @@
       "config-value-resolver.cjs",
       "config.cjs",
       "configuration.cjs",
+      "context-backup.cjs",
       "context-command-router.cjs",
       "context-composer.cjs",
       "context-health.cjs",
@@ -774,6 +775,7 @@
     ],
     "workflow_modes": [
       "context/modes/check.md",
+      "context/modes/setup.md",
       "discuss-phase/modes/advisor.md",
       "discuss-phase/modes/all.md",
       "discuss-phase/modes/analyze.md",

@@ -745,7 +745,7 @@
    "feature": "context",
    "mode": "anchors-only",
    "anchors": [
-    "/gsd:context \\[seed\\|scout\\|flush\\|master\\|check\\]",
+    "/gsd:context \\[seed\\|scout\\|flush\\|master\\|check\\|setup\\]",
     "`gsd-ns-context` \\(router\\)"
    ]
   },
@@ -783,7 +783,7 @@
    "feature": "context",
    "mode": "anchors-only",
    "anchors": [
-    "/gsd:context \\[seed\\|scout\\|flush\\|master\\|check\\]",
+    "/gsd:context \\[seed\\|scout\\|flush\\|master\\|check\\|setup\\]",
     "`gsd-ns-context` \\(router\\)"
    ]
   },

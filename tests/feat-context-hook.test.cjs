@@ -510,4 +510,21 @@ describe('feat: context-monitor calm knowledge-flush hook', () => {
       for (const m of all) { assert.ok(m); assert.doesNotMatch(m, /CRITICAL|URGENT|immediately|\bSTOP\b/); }
     });
   });
+
+  test('#143: without .planning/, the recorded setup switches the reminders on, and off means silent', () => {
+    inHook({ gsdActive: false }, (sid, dir) => {
+      const extra = { transcript_path: path.join(dir, 't.jsonl') };
+      const setup = (v) => fs.writeFileSync(path.join(dir, 'gsd-context.json'), typeof v === 'string' ? v : JSON.stringify(v));
+      const nudge = () => { writeMetrics(sid, 92); return runHook({ sid, cwd: dir, event: 'PostToolUse', extra }); };
+      assert.equal(parse(nudge()), null);
+      for (const off of ['{', { version: 2, reminders: true }, { version: 1, reminders: false }]) { setup(off); assert.equal(parse(nudge()), null, JSON.stringify(off)); }
+      setup({ version: 1, reminders: true, backup: { choice: 'private-repo', status_file: path.join(dir, 'absent.json') } });
+      const said = says(nudge());
+      assert.match(said, /update your memory notes/);
+      assert.doesNotMatch(said, /gsd:context flush|STATE\.md/, 'nothing that needs .planning/');
+      const start = says(runHook({ sid, cwd: dir, event: 'SessionStart', extra: { ...extra, source: 'compact' } }));
+      assert.match(start, /reread your memory index/);
+      assert.match(start, /No successful memory backup/);
+    });
+  });
 });

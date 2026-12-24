@@ -25,7 +25,8 @@
 //
 // Gates: only fires when GSD is active (a STATE.md at the .planning root, in the
 // active scope, or in any named project or workstream) and the context-lifecycle
-// hook is enabled in the active scope's config (resolveScope below).
+// hook is enabled in the active scope's config (resolveScope below); or when `context setup` (#143) turned the
+// reminders on for this project, which needs no .planning/.
 //
 // Debounce: DEBOUNCE_CALLS tool uses between warn messages to avoid spam;
 // severity escalation (warn -> urge) bypasses the debounce and fires once.
@@ -232,6 +233,25 @@ function backupWarning(cwd, cfg) {
   return null;
 }
 
+// #143: a project without `.planning/` can opt in through `gsd-tools context setup`, which records the choice beside the
+// transcripts. Bounded read; anything unexpected counts as "not set up".
+function knowledgeSetup(transcriptPath) {
+  if (typeof transcriptPath !== 'string' || !path.isAbsolute(transcriptPath)) return null;
+  try {
+    const setup = require('./lib/autopause-shared.js').readSmallJson(path.join(path.dirname(transcriptPath), 'gsd-context.json'));
+    return setup && setup.version === 1 ? setup : null;
+  } catch { return null; }
+}
+
+const NOTES_REREAD_MESSAGE =
+  'The conversation was just compacted. Before continuing, reread your memory index and the note on the current state, ' +
+  're-check anything that may have changed since, and carry on from the recorded next step.';
+
+function notesNudge(usedPct) {
+  return `Context is ${usedPct}% used. Good moment to save what this conversation knows: update your memory notes ` +
+    '(decisions and approvals, the current state, the next step, and the index). Knowledge not written down will not survive compaction.';
+}
+
 let input = '';
 // Timeout guard: if stdin never closes (pipe issues on Windows/Git Bash), exit
 // silently rather than hang until Claude Code kills the process. See #775.
@@ -262,10 +282,13 @@ process.stdin.on('end', () => {
 
     // GSD-active gate: no STATE.md in any planning scope under cwd → stay silent (all events).
     const scope = resolveScope(cwd);
-    if (!gsdActive(cwd, scope)) return;
+    const active = gsdActive(cwd, scope);
+    const setup = knowledgeSetup(data.transcript_path);
+    if (!active && !(setup && setup.reminders === true)) return;
 
     const cfg = readConfig(cwd, scope);
     if (!cfg.enabled) return;
+    if (!cfg.backupStatusFile && setup && setup.backup && typeof setup.backup.status_file === 'string') cfg.backupStatusFile = setup.backup.status_file;
 
     // PreCompact always emits (regardless of metrics/thresholds). CLAUDE_PROJECT_DIR is set by Claude Code for its hooks.
     if (event === 'PreCompact') {
@@ -281,7 +304,7 @@ process.stdin.on('end', () => {
       }
       let backup = null;
       try { backup = backupWarning(cwd, cfg); } catch { /* unreadable → nothing to report */ }
-      const parts = [compacted ? REREAD_MESSAGE : null, backup].filter(Boolean);
+      const parts = [compacted ? (active ? REREAD_MESSAGE : NOTES_REREAD_MESSAGE) : null, backup].filter(Boolean);
       if (parts.length > 0) emit(parts.join('\n\n'), event);
       return;
     }
@@ -360,7 +383,7 @@ process.stdin.on('end', () => {
     warnData.lastNudgeAt = Date.now();
     try { fs.writeFileSync(warnPath, JSON.stringify(warnData)); } catch { /* ignore */ }
 
-    const message = currentLevel === 'urge' ? urgeMessage(usedPct, cfg.backupStatusFile !== null) : warnMessage(usedPct, cfg.backupStatusFile !== null);
+    const message = !active ? notesNudge(usedPct) : currentLevel === 'urge' ? urgeMessage(usedPct, cfg.backupStatusFile !== null) : warnMessage(usedPct, cfg.backupStatusFile !== null);
     emit(message, event);
   } catch {
     // Silent fail — a hook must never block or crash the session. Declared

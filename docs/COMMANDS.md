@@ -731,6 +731,7 @@ The knowledge lifecycle: quality-stamped context capsules in `<N>-CONTEXT.md` an
 | `scout` | Explorer subagents confirm or refute the capsule's facts against the codebase (`--phase <N>`); findings append as `## Scout corrections` |
 | `flush` | A calm knowledge checkpoint: update MASTER-CONTEXT, enrich the active capsule, record the session position |
 | `master` | Curate MASTER-CONTEXT back to its ~150-line bound |
+| `setup` | Decide where knowledge lives, what may leave this machine, and an optional backup to a private repository, proven by a restore. Looks first, and never adds a second system next to one that works. Works without `.planning/` |
 | `check` | Read-only: finds broken, old or risky notes in the agent's memory (`gsd-tools context health`), then offers a review for facts that are no longer true and a resume test. Works without `.planning/` |
 | `--text` | Plain-text numbered lists instead of TUI menus |
 

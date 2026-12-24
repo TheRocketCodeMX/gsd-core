@@ -97,6 +97,7 @@ module.exports = {
   "tests/external-job.test.cjs",
   "tests/failing-direction.test.cjs",
   "tests/feat-2483-review-claude-mds-guard.test.cjs",
+  "tests/feat-context-backup.test.cjs",
   "tests/feat-context-core.test.cjs",
   "tests/feat-context-router.test.cjs",
   "tests/feat-project-strategy-done.test.cjs",
