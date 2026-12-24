@@ -132,6 +132,15 @@ Drop `--apply` to preview what would be restored without writing anything.
 
 Files you placed outside GSD-managed directories — custom agents not prefixed with `gsd-`, custom commands outside `commands/gsd/`, your `CLAUDE.md` files, and custom hooks — are never touched by the installer.
 
+### Hook entries you changed in settings.json
+
+An update keeps two kinds of change to GSD's own hook entries:
+
+- **A direct node path.** `"<absolute node path>" "<hook>.js"` in a hook command, or in GSD's `statusLine`, stays as written while that node exists on this machine and is not tied to one version of a version manager. On Windows, Git Bash must also be installed. `--force-statusline` replaces the statusline anyway.
+- **A removed opt-in hook.** If you delete the entry for `gsd-graphify-update.sh`, `gsd-phase-boundary.sh`, `gsd-session-state.sh` or `gsd-validate-commit.sh`, the update does not add it back and prints a line saying so. To restore it, uninstall GSD and install it again.
+
+Any other GSD hook that is missing is registered again.
+
 ### GSD files you modified directly
 
 If you edited a file that GSD installed (for example, tweaking an agent's system prompt), the installer detects the modification via a hash comparison against its manifest, backs the file up to `gsd-local-patches/`, and then replaces it with the new version. After the update:
