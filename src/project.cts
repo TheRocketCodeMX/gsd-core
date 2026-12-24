@@ -27,6 +27,8 @@ const { listCodebaseMapFiles, REQUIRED_CODEBASE_MAP_FILES } = onboardProjection;
 import type { ProjectContext } from './project-context.cjs';
 import { platformWriteSync } from './shell-command-projection.cjs';
 import { splitLines } from './text-lines.cjs';
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- #150 CommonJS `export =` module
+import strategySources = require('./strategy-sources.cjs');
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -402,7 +404,24 @@ function cmdProjectStrategyDone(ctx: ProjectContext, step: string | undefined, r
   output({ found: true, step: target, status: 'done', changed }, raw, changed ? 'done' : 'already-done');
 }
 
+// ─── project.strategies, project.exposure (#150) ───────────────────────────────
+
+/** Which strategy files and decision logs this repository already has. `--brief` prints the paths for a planner's prompt. */
+function cmdProjectStrategies(ctx: ProjectContext, brief: boolean, raw: boolean): void {
+  const found = strategySources.findSources(ctx);
+  if (brief) { const text = strategySources.renderBrief(found, ctx.projectRoot); if (text) process.stdout.write(`${text}\n`); return; }
+  output(found, raw, String(found.strategies.length + found.decision_logs.length));
+}
+
+/** Would committing `.planning/` publish it? */
+function cmdProjectExposure(ctx: ProjectContext, raw: boolean): void {
+  const result = strategySources.planningExposure(ctx);
+  output(result, raw, String(result.warn));
+}
+
 export = {
+  cmdProjectStrategies,
+  cmdProjectExposure,
   cmdProjectMode,
   cmdProjectStrategyPlan,
   cmdProjectStrategySkipped,

@@ -198,6 +198,12 @@ Run from worktree root {ONBOARDING_ROOT}:
 Then rerun {handoff_commands.onboard} from the same worktree root.
 ```
 
+<!-- FORK:strategy BEGIN -->
+When `is_brownfield` is true, run `gsd_run project strategies` and add below it, in at most four lines:
+- the decision logs it found, if any: "This repository already records its decisions in {dir} ({count}). GSD will read them there."
+- "A full project is optional. One strategy can run on its own:" with the **one or two** that fit best and why, from what the map shows: no tests or a slow suite → `/gsd:testing-strategy`; login or personal data → `/gsd:security-strategy`; no pipeline or a costly one → `/gsd:cicd-strategy`; no clear structure → `/gsd:recommend-architecture`.
+<!-- FORK:strategy END -->
+
 Exit.
 
 ### `partial-planning`

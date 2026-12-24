@@ -97,6 +97,7 @@ tests/feat-context-backup.test.cjs	#143: copies, line endings, locks and Git res
 tests/feat-context-core.test.cjs	#6958: fork file: filesystem behaviour that needs a real macOS lane (FORK-DELTA, align-1.24.0)
 tests/feat-context-router.test.cjs	#6958: fork file: filesystem behaviour that needs a real macOS lane (FORK-DELTA, align-1.24.0)
 tests/feat-project-strategy-done.test.cjs	#6958: fork file: filesystem behaviour that needs a real macOS lane (FORK-DELTA, align-1.24.0)
+tests/feat-strategy-sources.test.cjs	#150: Git listings, ignore rules and path case behave differently on a real macOS filesystem
 tests/features-index-gate.test.cjs	baseline (#6551)
 tests/fixture-builder.test.cjs	baseline (#6551)
 tests/frontmatter.unit.test.cjs	baseline (#6551)

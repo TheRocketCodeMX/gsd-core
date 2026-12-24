@@ -27,7 +27,7 @@ ls "${PROJECT_DIR}/adr"/*.md >/dev/null 2>&1 && echo "HAS_ADR" || echo "NO_ADR"
 ls "${PROJECT_DIR}/FRONTEND-ARCHITECTURE.md" >/dev/null 2>&1 && echo "EXISTS" || echo "NEW"
 ```
 
-**If `NO_PROJECT`:** Stop — "No project found. Run /gsd:new-project first." Exit.
+**If `NO_PROJECT`:** read `@~/.claude/gsd-core/references/strategy-standalone.md` and follow it.
 
 **If `NO_ADR`:** unless recommend-architecture is a ledgered skip (`gsd_run query project strategy-skipped recommend-architecture --raw` = `true` → note once, don't re-offer), tell the user "No architecture decision found — I'll derive the FE shape from PROJECT.md/REQUIREMENTS directly. (Consider `/gsd:recommend-architecture` first — backend topology shapes the FE.)" Then proceed with the docs at hand (the ADR sharpens it; it is not required).
 
@@ -150,7 +150,7 @@ FRONTEND-ARCHITECTURE.md written — frontend architecture decided.
   Design system: [token layering + primitive vendor]; insulation: [on/deferred]
   Seam: FE branches on code, owns copy; trace context propagated
 
-Next: /gsd:testing-strategy   (test shape follows architecture) → plan-phase
+Next: /gsd:testing-strategy   (test shape follows architecture) → /gsd:roadmap
 ```
 
 **Auto-advance (chain):** after this skill, follow `@~/.claude/gsd-core/workflows/strategy-chain/modes/advance.md` with `CURRENT=frontend-architecture` — in `--auto` it dispatches the next `## Strategy Plan` step (honoring skips) onward to the build loop; interactive runs use the `Next:` pointer above.

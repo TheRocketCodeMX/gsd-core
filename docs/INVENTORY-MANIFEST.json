@@ -384,6 +384,7 @@
       "spidr-splitting.md",
       "strategy-chain.md",
       "strategy-flow.md",
+      "strategy-standalone.md",
       "tdd-gate-dispatch.md",
       "tdd.md",
       "teaching-pattern.md",
@@ -701,6 +702,7 @@
       "state-md-schema.cjs",
       "state-transition.cjs",
       "state.cjs",
+      "strategy-sources.cjs",
       "surface.cjs",
       "task-command-router.cjs",
       "task-content-resolution.cjs",
@@ -794,6 +796,7 @@
       "strategy-chain/modes/advance.md"
     ],
     "workflow_steps": [
+      "audit-milestone/steps/strategy-review.md",
       "autonomous/steps/converge-banner.md",
       "autonomous/steps/converge-dispatch-bg.md",
       "autonomous/steps/converge-dispatch-inline.md",

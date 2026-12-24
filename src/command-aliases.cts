@@ -743,6 +743,22 @@ export const PROJECT_COMMAND_ALIASES: CommandAlias[] = [
     ],
     "subcommand": "strategy-done",
     "mutation": true
+  },
+  {
+    "canonical": "project.strategies",
+    "aliases": [
+      "project strategies"
+    ],
+    "subcommand": "strategies",
+    "mutation": false
+  },
+  {
+    "canonical": "project.exposure",
+    "aliases": [
+      "project exposure"
+    ],
+    "subcommand": "exposure",
+    "mutation": false
   }
 ];
 // FORK:strategy END

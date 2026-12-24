@@ -190,6 +190,12 @@ Add to audit YAML: `nyquist: { compliant_phases, partial_phases, not_validated_p
 
 Discovery only — never auto-calls `/gsd:validate-phase`.
 
+<!-- FORK:strategy BEGIN -->
+## 5.7. Strategy review (advisory)
+
+Read and execute `gsd-core/workflows/audit-milestone/steps/strategy-review.md`: do the recorded strategy decisions still hold? It never changes the audit status.
+<!-- FORK:strategy END -->
+
 ## 6. Aggregate into v{version}-MILESTONE-AUDIT.md
 
 (`PLANNING_ROOT` is `$(gsd_run query planning.inspect ${GSD_WS:+--ws=${GSD_WS##* }} --pick generated_from.planning_root)`, the same scope root the phase globs above use, so a named-project or workstream audit lands beside its own phases.)

@@ -25,7 +25,7 @@ ls "${PROJECT_DIR}/DOMAIN-MODEL.md" >/dev/null 2>&1 && echo "HAS_DOMAIN_MODEL" |
 ls "${PROJECT_DIR}/adr/" 2>/dev/null | grep -cE '^[0-9]{4}-' || true
 ```
 
-**If `NO_PROJECT`:** Stop — "No project found. Run /gsd:new-project first." Exit.
+**If `NO_PROJECT`:** read `@~/.claude/gsd-core/references/strategy-standalone.md` and follow it.
 
 **If `RESPONSE_LANG` non-empty:** all user-facing text in that language; keep technical terms, code, rung names, and `Axis A/B` labels in English.
 
@@ -188,7 +188,7 @@ ADR-NNNN written — architecture decided.
   Fitness functions: [N] to enforce boundaries
   Promotion triggers: [N] recorded — re-check at /gsd:new-milestone
 
-Next: /gsd:security-strategy   (app-wide security posture — thin/scale-to-zero) → /gsd:frontend-architecture (if the project has a frontend) → /gsd:testing-strategy   (test shape follows this architecture) → plan-phase
+Next: /gsd:security-strategy   (app-wide security posture — thin/scale-to-zero) → /gsd:frontend-architecture (if the project has a frontend) → /gsd:testing-strategy   (test shape follows this architecture) → /gsd:roadmap
 ```
 
 **Auto-advance (chain):** after this skill, follow `@~/.claude/gsd-core/workflows/strategy-chain/modes/advance.md` with `CURRENT=recommend-architecture` — in `--auto` it dispatches the next `## Strategy Plan` step (honoring skips) onward to the build loop; interactive runs use the `Next:` pointer above.
@@ -213,5 +213,5 @@ Next: /gsd:security-strategy   (app-wide security posture — thin/scale-to-zero
 - Over-/under-engineering meta-tell applied
 - Recommendation presented with trade-offs/alternatives and user-approved
 - ADR written to `.planning/adr/NNNN-architecture.md` with fitness functions; committed when commit_docs is true
-- User directed to /gsd:plan-phase
+- User directed to /gsd:roadmap
 </success_criteria>

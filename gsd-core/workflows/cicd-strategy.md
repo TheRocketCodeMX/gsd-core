@@ -26,7 +26,7 @@ ls "${PROJECT_DIR}/INFRA-STRATEGY.md" >/dev/null 2>&1 && echo "HAS_INFRA_STRATEG
 ls "${PROJECT_DIR}/CICD-STRATEGY.md" >/dev/null 2>&1 && echo "EXISTS" || echo "NEW"
 ```
 
-**If `NO_PROJECT`:** Stop — "No project found. Run /gsd:new-project first." Exit.
+**If `NO_PROJECT`:** read `@~/.claude/gsd-core/references/strategy-standalone.md` and follow it.
 
 **If `RESPONSE_LANG` non-empty:** all user-facing text in that language; keep technical terms, code, rung labels (C0–C3 / D0–D5) and stage names (PR gate / post-merge, OIDC, `sub`) in English.
 

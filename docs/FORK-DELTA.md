@@ -101,6 +101,11 @@ Fork-owned wholesale — upstream has no version of these. During realignment, *
 - `gsd-core/workflows/testing-strategy/steps/suite-tune-up.md`
 - `capabilities/strategy/capability.json`
 - `src/project-command-router.cts`
+- `src/strategy-sources.cts` (#150: strategy files and existing decision logs, with or without PROJECT.md)
+- `gsd-core/references/strategy-standalone.md` (#150)
+- `gsd-core/workflows/audit-milestone/steps/strategy-review.md` (#150)
+- `docs/how-to/use-a-strategy-on-an-existing-project.md` (#150)
+- `tests/feat-strategy-sources.test.cjs`
 - `src/project.cts` (align-1.19.0, matrix119-A F9: `strategy-plan` validates each step name against `KNOWN_STRATEGY_STEPS` — the canonical spine plus `map-codebase` — flags others `invalid: true` and never makes them `next_recommended`; `advance.md`'s chain hop skips them too; align-1.20.1, matrix1201-B F3: a `map-codebase` row reads `done` once the codebase map is complete, because upstream's map-codebase never runs `strategy-done`)
 - `tests/feat-project-strategy-done.test.cjs`
 - `tests/mid-strategy-chain-route.test.cjs` (#87: `/gsd-next` mid-chain route in `smart-entry.md`)
@@ -281,6 +286,9 @@ Marker/anchor details live in [`FORK-PATCHES.json`](FORK-PATCHES.json) (one entr
 | `tests/spawn-timeout-below-backstop.test.cjs` | context-monitor | anchors-only | align-1.25.0: upstream #7148 lints the perf-317 suite as its motivating file; the fork deletes that suite |
 | `tests/roadmapper-numbering-mode-6709.test.cjs` | strategy | anchors-only | align-1.25.0: upstream reads the numbering mode in the new-milestone spawn prompt; the fork's spawn lives in the roadmap workflow |
 | `scripts/base64-scan.sh` | scan-speed | anchors-only | #133, owner-approved: skips lines with no base64 run before starting any process; same findings, 35 min → under 2 on a 900-file diff. Drop when upstream ships an equivalent |
+| `gsd-core/workflows/quick.md` | strategy | anchors-only | #150: the planner receives the strategy files and decision logs that apply |
+| `gsd-core/workflows/audit-milestone.md` | strategy | markers | #150: advisory step 5.7, do the strategy decisions still hold |
+| `gsd-core/workflows/onboard.md` | strategy | markers | #150: offers one or two strategies that can run on their own; #143: the optional knowledge setup |
 | `tests/install-runtime-artifacts.test.cjs` | win32-copy | anchors-only | #100: the partial-copy failure is also injected into the file-by-file copy Windows uses |
 | `tests/windows-tier-admission.tsv` | identity | anchors-only | align-1.25.0: upstream #6958 replaced the size baselines with one admission line per tier file; the fork adds its nine fence-running files and `non-ascii-config-path` (#100), and drops the deleted perf-317 suite |
 | `tests/macos-tier-admission.tsv` | identity | anchors-only | align-1.25.0: as above, the fork's five macOS-tier files and `non-ascii-config-path` (#100) |
