@@ -2,7 +2,7 @@
 
 **Date:** 2026-07-18
 **Status:** Approved design, pending implementation plan
-**Reference implementation:** viken v47 milestone (`~/Pivoty/Projects/trinity/apps/viken/.planning/`, phases 390–396) — a live production milestone hand-rolling this exact practice. GSD must be able to produce what viken hand-rolled.
+**Reference implementation:** an internal project's milestone — a live production milestone hand-rolling this exact practice. GSD must be able to produce what the reference project hand-rolled.
 
 ---
 
@@ -83,14 +83,14 @@ for "a seeded CONTEXT file".
 - Ledger integrity pack: evidence-backed verification flips, debug-session `resolved_by` +
   reconcile sweep, deferral prose-language gate, wave file-collision guard.
 - Executable acceptance requirements (`kind: measured` criteria + captured-output evidence
-  store). Viken dogfoods this manually; it comes later with field data.
+  store). The reference project dogfoods this manually; it comes later with field data.
 - Cost/token telemetry (rejected: no API-level instrumentation available across runtimes).
 
 ## 5. Artifact tier
 
 ### 5.1 `.planning/MASTER-CONTEXT.md`
 
-Bounded **index**, target ≤ ~150 lines. Sections (proven in viken):
+Bounded **index**, target ≤ ~150 lines. Sections (proven in the reference project):
 
 1. Header note: written-by, date, re-verify guidance ("re-verify anchors older than ~N commits").
 2. **Milestone thesis** — one paragraph.
@@ -309,7 +309,7 @@ Following the grounding precedent (capability owns its slice, moved atomically):
 
 ## 12. Testing & validation
 
-**CI contract tests (fixtures modeled on viken's real artifacts):**
+**CI contract tests (fixtures modeled on the reference project's real artifacts):**
 - `context_provenance` frontmatter parse (strict-YAML rules — respect the known
   YAML-description strict-parse trap for command registration).
 - Append-never-replace: discuss-phase flow on a seeded CONTEXT must append a
@@ -331,7 +331,7 @@ capsule (planner output cites capsule decisions) → `flush` → fresh session (
 compaction) → re-anchor procedure reproduces working context. Artifacts asserted at each
 stage. Full `test:unit` must EXIT 0 (checked via `$?`, never a tail-grep).
 
-**Dogfood:** user runs the viken v48 new-milestone opening on the RC build (user-driven, in
+**Dogfood:** user runs that project's next new-milestone opening on the RC build (user-driven, in
 parallel; not a release blocker per the CI-first decision, but informs fixes before
 `latest`).
 
@@ -380,4 +380,4 @@ manifest, help workflow entry, install-contract entries for all supported runtim
 1. **Ledger integrity:** evidence-backed verification flips, debug `resolved_by` +
    reconcile sweep, deferral prose-language gate, wave file-collision guard.
 2. **Executable acceptance:** `kind: measured` success criteria + captured-output evidence
-   store (viken dogfoods manually today; spec after field data).
+   store (the reference project dogfoods manually today; spec after field data).

@@ -1,126 +1,118 @@
 <div align="center">
 
-# GSD Core
+<img src="assets/rocket-code-gsd-banner.svg" alt="Rocket Code와 GSD Core" width="820">
 
-**Git. Ship. Done.**
+# GSD Core, Rocket Code 확장판
+
+**GSD Core의 모든 기능에, 코드를 작성하기 전에 내려야 할 엔지니어링 결정과 그 결정이 지켜지는지 확인하는 검사를 더했습니다.**
 
 [English](README.md) · [Português](README.pt-BR.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · **한국어**
 
-**Claude Code, OpenCode, Antigravity CLI, Kimi CLI, Kilo, Codex, Copilot, Cursor, Windsurf 등을 위한 경량 메타 프롬프팅, 컨텍스트 엔지니어링, 스펙 기반 개발 시스템.**
-
 [![npm version](https://img.shields.io/npm/v/%40therocketcode%2Fgsd-core?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/@therocketcode/gsd-core)
-[![npm downloads](https://img.shields.io/npm/dm/%40therocketcode%2Fgsd-core?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/@therocketcode/gsd-core)
 [![Tests](https://img.shields.io/github/actions/workflow/status/TheRocketCodeMX/gsd-core/test.yml?branch=main&style=for-the-badge&logo=github&label=Tests)](https://github.com/TheRocketCodeMX/gsd-core/actions/workflows/test.yml)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/mYgfVNfA2r)
-[![GitHub stars](https://img.shields.io/github/stars/TheRocketCodeMX/gsd-core?style=for-the-badge&logo=github&color=181717)](https://github.com/TheRocketCodeMX/gsd-core)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
 
 </div>
 
 ---
 
-## GSD Core란
+## 소개
 
-GSD Core는 컨텍스트 엔지니어링 및 스펙 기반 개발 프레임워크로, AI 코딩 에이전트(Claude Code, Codex, Antigravity CLI, Kimi CLI, Copilot, Cursor 등)를 엄격한 단계 루프로 운용합니다. AI가 컨텍스트 창을 채워 나가면서 발생하는 품질 저하인 [컨텍스트 rot](docs/ko-KR/explanation/context-engineering.md) 문제를 해결합니다. 무거운 리서치, 기획, 실행 작업은 새로운 컨텍스트의 서브에이전트에서 처리하고, 메인 세션은 가볍게 유지됩니다.
+[GSD Core](https://github.com/open-gsd/gsd-core)는 AI 코딩 에이전트가 논의, 계획, 실행, 검증, 출시라는 정해진 루프를 따르도록 안내합니다. 무거운 작업은 새 세션에서 실행되므로 대화가 길어져도 품질이 떨어지지 않습니다.
 
----
+**이 프로젝트는 GSD Core를 확장한 포크이며, [Rocket Code](https://github.com/TheRocketCodeMX)에서 관리합니다.** 업스트림 릴리스를 빠짐없이 병합한 다음, 프로덕션 소프트웨어를 만들고 유지보수하는 데 필요한 것을 추가합니다. 이 버전은 GSD Core **v1.25.0**을 기반으로 합니다. 독립적인 프로젝트이며 GSD Core 팀과 제휴 관계가 없습니다.
 
-## 작동 방식
+## 추가한 것
 
-각 마일스톤은 동일한 다섯 단계 루프를 반복합니다:
+| | GSD Core | 이 포크가 추가하는 것 |
+|---|---|---|
+| **코드 작성 전** | 질문, 조사, 요구 사항, 로드맵 | 제품, 도메인, 아키텍처, 보안, 프런트엔드, 테스트, 인프라, CI/CD에 관한 결정. 각각 프로젝트 규모에 맞춥니다 |
+| **로드맵** | 프로젝트를 시작할 때 작성 | 이러한 결정을 내린 뒤에 작성하므로 단계가 결정을 따릅니다 |
+| **계획** | 단계 목표에 맞는지 계획을 검사 | 계획은 결정도 인용해야 하며, 스크립트가 인용을 실제 파일과 대조합니다 |
+| **기존 코드** | 코드베이스 지도 | 어떤 전략이든 프로젝트를 먼저 설정하지 않고 단독으로 실행할 수 있습니다. 팀이 이미 작성한 결정을 읽고, 있던 자리에 그대로 둡니다. 재작성은 목록 정리부터 시작하므로 빠지는 기능이 없습니다 |
+| **리뷰** | 버그, 보안, 품질 | 리뷰어가 결정도 확인합니다. 주석 처리된 접근 검사나 비어 있을 때 접근을 허용하는 목록이 있으면 변경을 차단합니다 |
+| **검증** | 테스트와 사용자 인수 | 프로젝트에서 가능한 경우 에이전트가 사용자처럼 기능을 직접 사용해 보고 증거를 기록합니다 |
+| **테스트와 CI** | – | 각 변경에 실제로 드는 비용과, 테스트가 끝나기 전에 변경이 병합되는지를 측정합니다. 테스트 스위트가 끝없이 커지지 않게 하는 규칙도 있습니다 |
+| **지식** | 프로젝트 및 단계 파일 | 사실을 그 출처인 코드에 연결하고, 변경되었는지 다시 확인합니다. 저장하라고 차분히 알려 주는 알림, 오래된 노트를 찾는 검사, 선택 사항인 비공개 백업이 있습니다 |
+| **학습** | – | `/gsd-learn`이 결정의 바탕이 되는 엔지니어링 개념을 설명합니다 |
 
-1. **논의(Discuss)** — 기획 전에 구현 결정 사항을 미리 정리
-2. **기획(Plan)** — 리서치, 분해, 그리고 플랜이 새 컨텍스트 창에 맞는지 검증
-3. **실행(Execute)** — 병렬 웨이브로 플랜 실행; 각 실행기는 20만 토큰의 깨끗한 컨텍스트로 시작
-4. **검증(Verify)** — 구현 결과를 검토하고, 완료 선언 전 문제 진단 및 수정
-5. **출시(Ship)** — PR 생성, 단계 아카이브, 다음 단계 반복
+**이 모든 것의 바탕이 되는 원칙은 엔지니어링이 지나치지도 모자라지도 않게 하는 것입니다.** 각 전략은 단순한 기본값에서 시작하고, 구체적인 이유가 있을 때만 단계를 높이며, 그 이유를 기록합니다.
 
----
+## 전략
 
-## 빠른 시작
+프로젝트에 필요한 전략만 실행하면 됩니다. 작은 도구라면 대부분을 건너뜁니다. 건너뛴 단계는 기록되므로 같은 질문을 다시 받지 않습니다.
+
+| 명령어 | 결정하는 것 | 작성하는 것 |
+|---|---|---|
+| `/gsd-discover-product` | 무엇을, 누구를 위해, 왜 만드는지 | `PRODUCT-BRIEF.md` |
+| `/gsd-model-domain` | 공통 용어, 실제로 복잡한 부분이 어디인지 | `DOMAIN-MODEL.md` |
+| `/gsd-recommend-architecture` | 코드를 어떻게 구성할지, 서비스로 나눌지 | ADR |
+| `/gsd-security-strategy` | 데이터 민감도, 권한, 필요한 통제 | `SECURITY-STRATEGY.md` |
+| `/gsd-frontend-architecture` | 구조, 상태, 렌더링, 디자인 시스템 | `FRONTEND-ARCHITECTURE.md` |
+| `/gsd-testing-strategy` | 무엇을 어느 수준에서 테스트하고, 무엇을 테스트하지 않을지 | `TEST-STRATEGY.md` |
+| `/gsd-infrastructure-strategy` | 어디에서 실행하고 비용은 얼마가 적당한지 | `INFRA-STRATEGY.md` |
+| `/gsd-cicd-strategy` | 충분한 수준의 가장 작은 파이프라인 | `CICD-STRATEGY.md` |
+
+오래된 시스템을 교체할 때는 `/gsd-legacy-inventory`를 먼저 실행합니다. `/gsd-roadmap`은 결정을 단계로 바꿉니다. 각 마일스톤이 끝날 때마다 GSD는 결정이 여전히 유효한지 확인합니다.
+
+**이미 문제가 생겼다면:**
+
+| 상황 | 실행할 명령어 |
+|---|---|
+| 파이프라인이 느리거나, 실패하거나, 비용이 많이 듦 | `/gsd-cicd-strategy --diagnose`가 원인이 되는 결정을 찾습니다 |
+| 열려 있을지 모르는 라우트가 있음 | `/gsd-security-strategy`가 접근 가능한 대상과 보호 방법을 나열합니다 |
+| 에이전트가 잊어버리거나 같은 일을 반복함 | `/gsd-context check`가 새 세션이 에이전트의 노트만으로 작업을 이어 갈 수 있는지 테스트합니다 |
+| 아무도 사용하지 않는 프로젝트가 있음 | `/gsd-infrastructure-strategy --retire`가 안전한 종료를 계획합니다. GSD는 어떤 것도 직접 삭제하지 않습니다 |
+
+## 시작하기
+
+Node.js 22 이상이 필요합니다.
 
 ```bash
-npx @therocketcode/gsd-core@latest
+npx -y @therocketcode/gsd-core@latest
 ```
 
-설치 프로그램이 런타임(Claude Code, OpenCode, Antigravity CLI, Kimi CLI, Kilo, Codex, Copilot, Cursor, Windsurf 등)과 전역/로컬 설치 여부를 묻습니다. 크로스 런타임 호환성을 위해 설치 프로그램을 사용해야 합니다 — `agents/` 또는 `commands/`에서 파일을 직접 복사하지 마세요.
+설치 프로그램은 어떤 도구를 사용하는지, 한 프로젝트에 설치할지 모든 프로젝트에 설치할지 묻습니다.
 
-다른 런타임이나 Node.js가 없는 환경은 [런타임에 설치하기](docs/ko-KR/how-to/install-on-your-runtime.md)를 참조하세요.
+**새 프로젝트**
 
-설치 후 새 프로젝트를 시작하거나 기존 저장소를 온보딩합니다:
-
-```bash
-/gsd-new-project   # 그린필드 프로젝트
-/gsd-onboard       # 기존 코드베이스
+```
+/gsd-new-project
 ```
 
-처음 사용하시나요? [첫 번째 프로젝트](docs/ko-KR/tutorials/your-first-project.md)를 따라 설치부터 첫 단계 출시까지 안내받으세요. 기존 저장소라면 [기존 코드베이스 온보딩](docs/ko-KR/tutorials/onboarding-an-existing-codebase.md)을 참고하세요.
+아이디어에 관해 질문하고, 실행할 만한 전략을 추천한 다음, 로드맵을 만듭니다.
 
----
+**기존 프로젝트**
+
+```
+/gsd-onboard
+```
+
+코드를 파악해 지도로 정리하고 이미 있는 문서를 가져옵니다. 한 가지 결정만 필요하다면 `/gsd-testing-strategy`처럼 해당 전략을 바로 실행하세요. 나머지 없이도 작동합니다.
+
+그런 다음 단계마다 `/gsd-discuss-phase`, `/gsd-plan-phase`, `/gsd-execute-phase`, `/gsd-verify-work`, `/gsd-ship`을 반복합니다. 다음에 무엇을 해야 할지 모르겠다면 `/gsd-next`를 실행하세요.
+
+## GSD Core를 사용하고 있었다면
+
+위의 설치 명령어를 한 번 실행하세요. GSD 파일이 이 포크의 버전으로 바뀌고, 그 뒤로 `/gsd-update`는 이 포크를 따릅니다. `.planning/` 폴더는 계속 그대로 사용할 수 있습니다.
+
+## 알아 두면 좋은 점
+
+- **지원 도구:** 설치 프로그램은 Claude Code, Codex, Copilot, Cursor, OpenCode, Windsurf를 포함해 19개 도구를 지원합니다. 저희가 가장 많이 사용하는 도구는 Claude Code이며, 컨텍스트 알림 같은 일부 기능은 각 도구가 허용하는 범위에 따라 달라집니다.
+- **노트는 언제나 사용자의 것입니다.** 백업은 선택 사항이고, 비공개 저장소에만 저장되며, 파일에 비밀 정보가 들어 있을 가능성이 있으면 중단됩니다.
+- **전략은 추천할 뿐, 결정은 사용자가 합니다.** 어떤 전략이든 바꾸거나 건너뛸 수 있습니다.
 
 ## 문서
 
-**튜토리얼** — 직접 해보며 배우기:
-- [첫 번째 프로젝트](docs/ko-KR/tutorials/your-first-project.md)
-- [기존 코드베이스 온보딩](docs/ko-KR/tutorials/onboarding-an-existing-codebase.md)
+- [첫 프로젝트](docs/tutorials/your-first-project.md)
+- [기존 코드베이스에 도입하기](docs/tutorials/onboarding-an-existing-codebase.md)
+- [기존 프로젝트에서 전략 사용하기](docs/how-to/use-a-strategy-on-an-existing-project.md)
+- [모든 명령어](docs/COMMANDS.md) · [설정](docs/CONFIGURATION.md) · [작동 방식](docs/explanation/the-phase-loop.md)
+- [버전별 변경 사항](CHANGELOG.md)
+- [이 포크가 변경한 내용, 파일별 정리](docs/FORK-DELTA.md)
 
-**How-to 가이드** — 작업별 레시피:
-- [런타임에 설치하기](docs/ko-KR/how-to/install-on-your-runtime.md)
-- [단계 기획하기](docs/ko-KR/how-to/plan-a-phase.md)
-- [검증 및 출시](docs/ko-KR/how-to/verify-and-ship.md)
-- … [모든 how-to 가이드 보기](docs/ko-KR/README.md#how-to-guides)
+## 크레딧과 라이선스
 
-**레퍼런스** — 권위 있는 사실:
-- [명령어](docs/ko-KR/COMMANDS.md)
-- [설정](docs/ko-KR/CONFIGURATION.md)
-- [CLI 도구](docs/ko-KR/CLI-TOOLS.md)
+[GSD Core](https://github.com/open-gsd/gsd-core)의 메인테이너와 기여자들이 만든 결과물을 기반으로 합니다. 위의 추가 기능이 필요하지 않다면 원본을 사용하세요.
 
-**설명** — 개념 및 설계 결정:
-- [컨텍스트 엔지니어링](docs/ko-KR/explanation/context-engineering.md)
-- [단계 루프](docs/ko-KR/explanation/the-phase-loop.md)
-- [아키텍처](docs/ko-KR/ARCHITECTURE.md)
-
-전체 색인: [docs/ko-KR/README.md](docs/ko-KR/README.md). 다른 언어: [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Português](README.pt-BR.md) · [简体中文](README.zh-CN.md).
-
----
-
-## 왜 효과적인가
-
-대부분의 AI 코딩 환경은 규모가 커지면 실패합니다. 컨텍스트 비대화로 출력 품질이 조용히 저하되고, 세션 간 공유 메모리가 없으며, 코드가 실제로 동작하는지 검증하는 것이 없기 때문입니다. GSD Core는 이 세 가지를 모두 해결합니다. 무거운 작업은 새 서브에이전트에서 실행되고, `STATE.md`와 `CONTEXT.md` 같은 구조화된 아티팩트가 세션 경계를 넘어 유지되며, 검증 단계가 구현 결과를 검토하고 단계 완료 선언 전 수정 계획을 생성합니다. 자세한 내용은 [docs/ko-KR/explanation/context-engineering.md](docs/ko-KR/explanation/context-engineering.md)를 참조하세요.
-
-문제가 발생했나요? [docs/ko-KR/how-to/recover-and-troubleshoot.md](docs/ko-KR/how-to/recover-and-troubleshoot.md)를 확인하세요.
-
----
-
-## 커뮤니티
-
-| 프로젝트 | 플랫폼 |
-|---------|----------|
-| [gsd-opencode](https://github.com/rokicool/gsd-opencode) | 최초 OpenCode 포트 |
-| [Discord](https://discord.gg/mYgfVNfA2r) | 커뮤니티 지원 |
-
----
-
-## 스타 히스토리
-
-<a href="https://star-history.com/#TheRocketCodeMX/gsd-core&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=TheRocketCodeMX/gsd-core&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=TheRocketCodeMX/gsd-core&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=TheRocketCodeMX/gsd-core&type=Date" />
- </picture>
-</a>
-
----
-
-## 라이선스
-
-MIT 라이선스. 자세한 내용은 [LICENSE](LICENSE)를 참조하세요.
-
----
-
-<div align="center">
-
-**Claude Code는 강력합니다. GSD Core가 그걸 신뢰할 수 있게 만듭니다.**
-
-</div>
+MIT License. [LICENSE](LICENSE)를 참고하세요.

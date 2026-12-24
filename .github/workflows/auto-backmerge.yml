@@ -203,6 +203,8 @@ jobs:
           BR: ${{ steps.branch.outputs.branch }}
           NEEDS_REVIEW: ${{ steps.branch.outputs.needs_review }}
           DROPPED_ONELINE: ${{ steps.branch.outputs.dropped_oneline }}
+          # FORK (backmerge-by-hand): GitHub Actions may not open pull requests in this repository, on purpose.
+          HAS_ADMIN_TOKEN: ${{ secrets.GSD_BOT_PR_TOKEN != '' }}
         run: |
           set -euo pipefail
           SHORT_SHA=$(git rev-parse --short origin/main)
@@ -227,6 +229,23 @@ jobs:
           EOF
           )
           PR=$(gh pr list --base next --head "$BR" --state open --json number --jq '.[0].number // empty' 2>/dev/null || echo "")
+          # FORK (backmerge-by-hand): without the bot's token the branch is ready and a maintainer opens the PR. That is the
+          # expected end here, so it is said clearly instead of failing on every release until nobody reads it.
+          if [ -z "$PR" ] && [ "$HAS_ADMIN_TOKEN" != "true" ]; then
+            {
+              echo "## One step left for a maintainer"
+              echo ""
+              echo "The branch \`$BR\` is complete, version included. Run, as a repository admin:"
+              echo ""
+              echo '```bash'
+              echo "gh pr create --base next --head $BR --title 'chore: back-merge main into next ($SHORT_SHA)' --body 'Release back-merge. Merge commit only.'"
+              echo "node scripts/merge-commit-pr.cjs <PR number>"
+              echo '```'
+              if [ -n "$REVIEW_NOTE" ]; then echo "$REVIEW_NOTE"; fi
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Back-merge waits for a maintainer::Branch $BR is ready. Open its pull request and merge it with scripts/merge-commit-pr.cjs; the commands are in this run's summary."
+            exit 0
+          fi
           if [ -z "$PR" ]; then
             PR_URL=$(gh pr create \
               --base next \
@@ -248,7 +267,7 @@ jobs:
       - name: Merge the back-merge PR as a merge commit
         # Skip auto-merge when the back-merge dropped main-only changes — a human
         # must review those before this lands.
-        if: steps.check.outputs.next_exists == 'true' && steps.branch.outputs.needs_review != 'true'
+        if: steps.check.outputs.next_exists == 'true' && steps.branch.outputs.needs_review != 'true' && steps.openpr.outputs.pr != ''
         env:
           GH_TOKEN: ${{ secrets.GSD_BOT_PR_TOKEN || secrets.GITHUB_TOKEN }}
           PR: ${{ steps.openpr.outputs.pr }}
