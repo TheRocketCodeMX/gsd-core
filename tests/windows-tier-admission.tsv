@@ -115,6 +115,7 @@ tests/feat-context-append.test.cjs	#6958: fork file: runs fork shell fences or p
 tests/feat-context-router.test.cjs	#6958: fork file: runs fork shell fences or path handling that needs a real Windows lane (FORK-DELTA, align-1.24.0)
 tests/features-index-gate.test.cjs	baseline (#6551)
 tests/fixture-builder.test.cjs	baseline (#6551)
+tests/fork-readme-identity.test.cjs	#134: runs scripts/sync-upstream.sh under a real bash
 tests/fork-scoped-fences.test.cjs	#6958: fork file: runs fork shell fences or path handling that needs a real Windows lane (FORK-DELTA, align-1.24.0)
 tests/gate-contained-path-symlinked-planning.test.cjs	baseline (#6551)
 tests/gate-decision-coverage-verify-stderr.test.cjs	baseline (#6551)

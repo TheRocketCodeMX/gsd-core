@@ -48,11 +48,10 @@
   {
    "path": "README.md",
    "feature": "identity",
-   "mode": "markers",
-   "markers": 2,
+   "mode": "whole-file",
    "anchors": [
-    "@therocketcode/gsd-core",
-    "What this fork adds"
+    "# GSD Core, enhanced by Rocket Code",
+    "not affiliated with the GSD Core team"
    ]
   },
   {

@@ -36,7 +36,8 @@ rebrand() {
 # docs/research/ holds upstream's own evidence documents: measurements of open-gsd/gsd-core
 # (npm dist-tags, PR/issue numbers, branch protection, Actions spend). Rewriting their
 # coordinates made them state upstream's facts as the fork's. They stay upstream-identical.
-ATTRIBUTION_KEEP_RE='^(\./)?docs/research/'
+# #134: README.md and the fork guide are fork-written and must name upstream ("this is a fork of ...").
+ATTRIBUTION_KEEP_RE='^(\./)?(docs/research/|README\.md$|docs/MAINTAINING-FORK\.md$)'
 keep_attribution() {
   local f
   for f in "$@"; do

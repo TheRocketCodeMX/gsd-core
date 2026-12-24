@@ -116,6 +116,7 @@ module.exports = {
   "tests/feat-context-router.test.cjs",
   "tests/features-index-gate.test.cjs",
   "tests/fixture-builder.test.cjs",
+  "tests/fork-readme-identity.test.cjs",
   "tests/fork-scoped-fences.test.cjs",
   "tests/gate-contained-path-symlinked-planning.test.cjs",
   "tests/gate-decision-coverage-verify-stderr.test.cjs",
