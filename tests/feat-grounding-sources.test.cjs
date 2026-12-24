@@ -12,6 +12,7 @@ const { cleanup } = require('./helpers.cjs');
 const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 const ROOT = path.resolve(__dirname, '..');
 const g = require(path.join(ROOT, 'gsd-core', 'bin', 'lib', 'grounding.cjs'));
+const { resolveProjectContext } = require(path.join(ROOT, 'gsd-core', 'bin', 'lib', 'project-context.cjs'));
 const TOOLS = path.join(ROOT, 'gsd-core', 'bin', 'gsd-tools.cjs');
 
 describe('grounding — ## Sources registry', () => {
@@ -20,7 +21,7 @@ describe('grounding — ## Sources registry', () => {
     fs.mkdirSync(path.join(dir, '.planning'), { recursive: true });
     fs.writeFileSync(path.join(dir, '.planning', 'PROJECT.md'),
       '## Sources\n\n- design · design/checkout.export.html — Stitch export\n- legacy · ../old-app/src\n- context-app · ../ref-app — pricing reference\n\n## Strategy Plan\n');
-    const r = g.resolveRequiredSources(dir);
+    const r = g.resolveRequiredSources(resolveProjectContext(dir, { explicit: dir }));
     assert.equal(r.sources.length, 3);
     assert.deepEqual(r.sources[0], { kind: 'design', path: 'design/checkout.export.html', note: 'Stitch export' });
     assert.equal(r.sources[1].kind, 'legacy');

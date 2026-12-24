@@ -31,6 +31,8 @@ const MANAGED_HOOKS = [
   'gsd-graphify-update.sh',
   'gsd-grounding-index-refresh.js',
   'gsd-path-export.js',
+  'gsd-pause-hook.js',
+  'gsd-resume-hook.js',
   // #3662: portable node resolver (helper staged in hooks/; managed JS hook
   // commands route through it under --portable-hooks).
   'gsd-node-runner.sh',

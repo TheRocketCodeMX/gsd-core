@@ -40,21 +40,26 @@
 import { PROJECT_SUBCOMMANDS } from './command-aliases.cjs';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import cjsCommandRouterAdapter = require('./cjs-command-router-adapter.cjs');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+import type projectMod = require('./project.cjs');
 
 const { routeHubCommandFamily } = cjsCommandRouterAdapter;
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
+/** The resolved ProjectContext (ADR-4908), typed from the module that consumes it: lint forbids importing project-context in a router. */
+type ProjectCtx = Parameters<typeof projectMod.cmdProjectMode>[0];
+
 interface ProjectModule {
-  cmdProjectMode(cwd: string, raw: boolean): void;
-  cmdProjectStrategyPlan(cwd: string, raw: boolean): void;
-  cmdProjectStrategySkipped(cwd: string, skill: string | undefined, raw: boolean): void;
-  cmdProjectStrategyDone(cwd: string, step: string | undefined, raw: boolean): void;
+  cmdProjectMode(ctx: ProjectCtx, raw: boolean): void;
+  cmdProjectStrategyPlan(ctx: ProjectCtx, raw: boolean): void;
+  cmdProjectStrategySkipped(ctx: ProjectCtx, skill: string | undefined, raw: boolean): void;
+  cmdProjectStrategyDone(ctx: ProjectCtx, step: string | undefined, raw: boolean): void;
 }
 
 interface RouteProjectCommandOptions {
   args: string[];
-  cwd: string;
+  ctx: ProjectCtx;
   raw: boolean;
   error: (message: string, reason?: string) => void;
   /** Test seam: inject a mock project module. Defaults to the real module. */
@@ -63,7 +68,7 @@ interface RouteProjectCommandOptions {
 
 // ─── Router ───────────────────────────────────────────────────────────────────
 
-function routeProjectCommand({ args, cwd, raw, error, _project }: RouteProjectCommandOptions): void {
+function routeProjectCommand({ args, raw, error, ctx, _project }: RouteProjectCommandOptions): void {
   // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-assignment
   const project: ProjectModule = _project ?? require('./project.cjs');
 
@@ -74,13 +79,13 @@ function routeProjectCommand({ args, cwd, raw, error, _project }: RouteProjectCo
     unsupported: {},
     unknownMessage: (_subcommand: string, available: string[]) => `Unknown project subcommand. Available: ${available.join(', ')}`,
     handlers: {
-      'mode': () => project.cmdProjectMode(cwd, raw),
-      'strategy-plan': () => project.cmdProjectStrategyPlan(cwd, raw),
-      'strategy-skipped': () => project.cmdProjectStrategySkipped(cwd, args[2], raw),
-      'strategy-done': () => project.cmdProjectStrategyDone(cwd, args[2], raw),
+      'mode': () => project.cmdProjectMode(ctx, raw),
+      'strategy-plan': () => project.cmdProjectStrategyPlan(ctx, raw),
+      'strategy-skipped': () => project.cmdProjectStrategySkipped(ctx, args[2], raw),
+      'strategy-done': () => project.cmdProjectStrategyDone(ctx, args[2], raw),
     },
     error,
-    cwd,
+    cwd: ctx.projectRoot,
     raw,
   });
 }

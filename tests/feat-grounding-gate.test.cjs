@@ -3,6 +3,7 @@ const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const g = require(path.resolve(__dirname, '..', 'gsd-core', 'bin', 'lib', 'grounding.cjs'));
+const { resolveProjectContext } = require(path.resolve(__dirname, '..', 'gsd-core', 'bin', 'lib', 'project-context.cjs'));
 
 const ADR = '### Axis A\n| Subdomain | Type | Rung | Why |\n|---|---|---|---|\n| pricing | Core | Domain Model + Hexagonal | second adapter |\n';
 
@@ -165,7 +166,7 @@ describe('resolveRequiredSources: recommended-row grounding hole (Task 15, issue
     fs.writeFileSync(path.join(dir, '.planning', 'DOMAIN-MODEL.md'), '## Subdomains\n| Subdomain | Type |\n|---|---|\n| pricing | Core |\n');
     // testing-strategy stays recommended but TEST-STRATEGY.md is never written — missing artifact.
 
-    const result = g.resolveRequiredSources(dir);
+    const result = g.resolveRequiredSources(resolveProjectContext(dir, { explicit: dir }));
     const domainModel = result.required.find((r) => r.artifact === 'DOMAIN-MODEL');
     assert.ok(domainModel, 'existing-but-unflipped DOMAIN-MODEL must be required, not just a warning');
     assert.match(domainModel.notes || '', /strategy-done/, 'the required entry must note the strategy-done flip');

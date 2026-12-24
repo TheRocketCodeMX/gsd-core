@@ -10,11 +10,11 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 
 | Surface | Items | Documented | Fully documented | Missing items | Missing options |
 |---------|------:|-----------:|-----------------:|--------------:|----------------:|
-| [Slash commands](#slash-commands) | 84 | 84 | 84 | 0 | 0 |
+| [Slash commands](#slash-commands) | 85 | 85 | 85 | 0 | 0 |
 | [`gsd-tools` verbs](#gsd-tools-verbs) | 106 | 106 | 106 | 0 | 0 |
-| [Config keys](#config-keys) | 139 | 139 | 139 | 0 | 0 |
+| [Config keys](#config-keys) | 141 | 141 | 141 | 0 | 0 |
 | [Agents](#agents) | 36 | 36 | 36 | 0 | 0 |
-| [Hooks](#hooks) | 31 | 31 | 31 | 0 | 0 |
+| [Hooks](#hooks) | 33 | 33 | 33 | 0 | 0 |
 | [Templates](#templates) | 52 | 52 | 52 | 0 | 0 |
 | [Installer flags](#installer-flags) | 37 | 37 | 37 | 0 | 0 |
 
@@ -32,6 +32,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `/gsd-audit-milestone` | [COMMANDS.md#gsd-audit-milestone](../COMMANDS.md#gsd-audit-milestone) | Reference | n/a | — |
 | `/gsd-audit-uat` | [COMMANDS.md#gsd-audit-uat](../COMMANDS.md#gsd-audit-uat) | Reference | n/a | — |
 | `/gsd-autonomous` | [COMMANDS.md#gsd-autonomous](../COMMANDS.md#gsd-autonomous) | Reference | 5/5 | — |
+| `/gsd-autopause` | [COMMANDS.md#gsd-autopause](../COMMANDS.md#gsd-autopause) | Reference | n/a | — |
 | `/gsd-capture` | [COMMANDS.md#gsd-capture](../COMMANDS.md#gsd-capture) | Reference | 9/9 | — |
 | `/gsd-cicd-strategy` | [COMMANDS.md#gsd-cicd-strategy](../COMMANDS.md#gsd-cicd-strategy) | Reference | 2/2 | — |
 | `/gsd-cleanup` | [COMMANDS.md#gsd-cleanup](../COMMANDS.md#gsd-cleanup) | Reference | n/a | — |
@@ -73,8 +74,8 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `/gsd-new-project` | [COMMANDS.md#gsd-new-project](../COMMANDS.md#gsd-new-project) | Reference | 1/1 | — |
 | `/gsd-next` | [COMMANDS.md#gsd-next](../COMMANDS.md#gsd-next) | Reference | n/a | — |
 | `/gsd-onboard` | [COMMANDS.md#gsd-onboard](../COMMANDS.md#gsd-onboard) | Reference | 2/2 | — |
-| `/gsd-pause-work` | [COMMANDS.md#gsd-pause-work](../COMMANDS.md#gsd-pause-work) | Reference | 2/2 | — |
-| `/gsd-phase` | [COMMANDS.md#gsd-phase](../COMMANDS.md#gsd-phase) | Reference | 3/3 | — |
+| `/gsd-pause-work` | [COMMANDS.md#gsd-pause-work](../COMMANDS.md#gsd-pause-work) | Reference | 4/4 | — |
+| `/gsd-phase` | [COMMANDS.md#gsd-phase](../COMMANDS.md#gsd-phase) | Reference | 4/4 | — |
 | `/gsd-plan-phase` | [COMMANDS.md#gsd-plan-phase](../COMMANDS.md#gsd-plan-phase) | Reference | 21/21 | — |
 | `/gsd-plan-review-convergence` | [COMMANDS.md#gsd-plan-review-convergence](../COMMANDS.md#gsd-plan-review-convergence) | Reference | 17/17 | — |
 | `/gsd-pr-branch` | [COMMANDS.md#gsd-pr-branch](../COMMANDS.md#gsd-pr-branch) | Reference | n/a | — |
@@ -271,6 +272,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `git.allow_default_branch_commits` | [CONFIGURATION.md#git-branching](../CONFIGURATION.md#git-branching) (table) | Reference | 3/3 | — |
 | `git.base_branch` | [CONFIGURATION.md#git-branching](../CONFIGURATION.md#git-branching) (table) | Reference | 3/3 | — |
 | `git.branching_strategy` | [CONFIGURATION.md#git-branching](../CONFIGURATION.md#git-branching) (table) | Reference | 3/3 | — |
+| `git.commit_timeout_ms` | [CONFIGURATION.md#git-branching](../CONFIGURATION.md#git-branching) (table) | Reference | 3/3 | — |
 | `git.create_tag` | [CONFIGURATION.md#git-branching](../CONFIGURATION.md#git-branching) (table) | Reference | 3/3 | — |
 | `git.milestone_branch_template` | [CONFIGURATION.md#git-branching](../CONFIGURATION.md#git-branching) (table) | Reference | 3/3 | — |
 | `git.phase_branch_template` | [CONFIGURATION.md#git-branching](../CONFIGURATION.md#git-branching) (table) | Reference | 3/3 | — |
@@ -334,6 +336,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `statusline.show_state_freshness` | [CONFIGURATION.md#hook-settings](../CONFIGURATION.md#hook-settings) (table) | Reference | 3/3 | — |
 | `statusline.state_format` | [CONFIGURATION.md#hook-settings](../CONFIGURATION.md#hook-settings) (table) | Reference | 3/3 | — |
 | `tavily_search` | [CONFIGURATION.md#core-settings](../CONFIGURATION.md#core-settings) (table) | Reference | 3/3 | — |
+| `webrouter_search` | [CONFIGURATION.md#core-settings](../CONFIGURATION.md#core-settings) (table) | Reference | 3/3 | — |
 | `workflow.agent_hint_routing` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
 | `workflow.auto_advance` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
 | `workflow.auto_prune_state` | [CONFIGURATION.md#workflow-toggles](../CONFIGURATION.md#workflow-toggles) (table) | Reference | 3/3 | — |
@@ -443,10 +446,12 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `gsd-grounding-index-refresh.js` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |
 | `gsd-node-runner.sh` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |
 | `gsd-path-export.js` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |
+| `gsd-pause-hook.js` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |
 | `gsd-phase-boundary.sh` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |
 | `gsd-prompt-guard.js` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |
 | `gsd-read-guard.js` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |
 | `gsd-read-injection-scanner.js` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |
+| `gsd-resume-hook.js` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |
 | `gsd-secret-read-guard.js` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |
 | `gsd-session-state.sh` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |
 | `gsd-statusline.js` | [INVENTORY.md#hooks](../INVENTORY.md#hooks) | Reference | 1/1 | — |

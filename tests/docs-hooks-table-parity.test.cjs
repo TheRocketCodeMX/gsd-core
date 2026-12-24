@@ -66,10 +66,12 @@ const EXPECTED_SURFACE_HOOKS = [
   // rostered in the docs hook tables; upstream's pin does not know it.
   'gsd-grounding-index-refresh.js',
   'gsd-path-export.js',
+  'gsd-pause-hook.js',
   'gsd-phase-boundary.sh',
   'gsd-prompt-guard.js',
   'gsd-read-guard.js',
   'gsd-read-injection-scanner.js',
+  'gsd-resume-hook.js',
   'gsd-secret-read-guard.js',
   'gsd-session-state.sh',
   'gsd-validate-commit.sh',

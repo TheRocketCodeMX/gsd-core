@@ -58,7 +58,9 @@ process.stdin.on('end', () => {
     let summary;
     try {
       const g = require(path.join(__dirname, '..', 'gsd-core', 'bin', 'lib', 'grounding.cjs'));
-      const r = g.resolveRequiredSources(cwd);
+      const { resolveProjectContext } = require('../gsd-core/bin/lib/project-context.cjs');
+      // The hook's cwd IS the root it filters on above, so it is passed as explicit (never walked up).
+      const r = g.resolveRequiredSources(resolveProjectContext(cwd, { explicit: cwd }));
       const items = [
         ...r.required.map((s) => `${s.artifact} (${path.relative(cwd, s.path)})`),
         ...r.sources.map((s) => `${s.kind} source: ${s.path}`),

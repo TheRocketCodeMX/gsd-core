@@ -42,13 +42,18 @@
 import io = require('./io.cjs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import cjsCommandRouterAdapter = require('./cjs-command-router-adapter.cjs');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+import type groundingMod = require('./grounding.cjs');
 
 const { routeHubCommandFamily } = cjsCommandRouterAdapter;
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
+/** The resolved ProjectContext (ADR-4908), typed from the module that consumes it: lint forbids importing project-context in a router. */
+type GroundingCtx = Parameters<typeof groundingMod.resolveRequiredSources>[0];
+
 interface GroundingModule {
-  resolveRequiredSources(cwd: string): unknown;
+  resolveRequiredSources(ctx: GroundingCtx): unknown;
 }
 
 interface CoreModule {
@@ -57,7 +62,7 @@ interface CoreModule {
 
 interface RouteGroundingCommandOptions {
   args: string[];
-  cwd: string;
+  ctx: GroundingCtx;
   raw: boolean;
   error: (message: string, reason?: string) => void;
   /** Test seam: inject a mock grounding module. Defaults to the real module. */
@@ -71,7 +76,7 @@ const _defaultCore: CoreModule = { output: io.output };
 
 // ─── Implementation ───────────────────────────────────────────────────────────
 
-function routeGroundingCommand({ args, cwd, raw, error, _grounding, _core }: RouteGroundingCommandOptions): void {
+function routeGroundingCommand({ args, raw, error, ctx, _grounding, _core }: RouteGroundingCommandOptions): void {
   // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-assignment
   const grounding: GroundingModule = _grounding ?? require('./grounding.cjs');
   const c: CoreModule = _core ?? _defaultCore;
@@ -82,13 +87,13 @@ function routeGroundingCommand({ args, cwd, raw, error, _grounding, _core }: Rou
     subcommands: ['required'],
     handlers: {
       required: () => {
-        c.output(grounding.resolveRequiredSources(cwd), raw);
+        c.output(grounding.resolveRequiredSources(ctx), raw);
       },
     },
     unknownMessage: (_subcommand: string, available: string[]) =>
       `Unknown grounding subcommand. Available: ${available.join(', ')}`,
     error,
-    cwd,
+    cwd: ctx.projectRoot,
     raw,
   });
 }

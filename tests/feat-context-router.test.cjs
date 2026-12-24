@@ -7,10 +7,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { cleanup } = require('./helpers.cjs');
 const { routeContextCommand } = require(path.resolve(__dirname, '..', 'gsd-core', 'bin', 'lib', 'context-command-router.cjs'));
+const { resolveProjectContext } = require(path.resolve(__dirname, '..', 'gsd-core', 'bin', 'lib', 'project-context.cjs'));
 
 function run(args, cwd) {
   const out = []; const errs = [];
-  routeContextCommand({ args, cwd, raw: true, error: (m) => errs.push(m), _core: { output: (v) => out.push(v) } });
+  routeContextCommand({ args, cwd, ctx: resolveProjectContext(cwd, { explicit: cwd }), raw: true, error: (m) => errs.push(m), _core: { output: (v) => out.push(v) } });
   return { out, errs };
 }
 
