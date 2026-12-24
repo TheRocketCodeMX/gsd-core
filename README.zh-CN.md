@@ -1,126 +1,118 @@
 <div align="center">
 
-# GSD Core
+<img src="assets/rocket-code-gsd-banner.svg" alt="Rocket Code 与 GSD Core" width="820">
 
-**Git. Ship. Done.**
+# GSD Core，Rocket Code 增强版
 
-[English](README.md) · [Português](README.pt-BR.md) · **简体中文** · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
+**包含 GSD Core 的全部功能，并补上写代码之前的工程决策，以及确保这些决策得到落实的检查。**
 
-**一套轻量级的元提示、上下文工程与规范驱动开发系统，适用于 Claude Code、OpenCode、Antigravity CLI、Kimi CLI、Kilo、Codex、Copilot、Cursor、Windsurf 等 AI 编程工具。**
+[English](README.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · **简体中文** · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
 [![npm version](https://img.shields.io/npm/v/%40therocketcode%2Fgsd-core?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/@therocketcode/gsd-core)
-[![npm downloads](https://img.shields.io/npm/dm/%40therocketcode%2Fgsd-core?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/@therocketcode/gsd-core)
 [![Tests](https://img.shields.io/github/actions/workflow/status/TheRocketCodeMX/gsd-core/test.yml?branch=main&style=for-the-badge&logo=github&label=Tests)](https://github.com/TheRocketCodeMX/gsd-core/actions/workflows/test.yml)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/mYgfVNfA2r)
-[![GitHub stars](https://img.shields.io/github/stars/TheRocketCodeMX/gsd-core?style=for-the-badge&logo=github&color=181717)](https://github.com/TheRocketCodeMX/gsd-core)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
 
 </div>
 
 ---
 
-## 什么是 GSD Core
+## 这是什么
 
-GSD Core 是一套上下文工程与规范驱动开发框架，能够引导 AI 编程智能体（Claude Code、Codex、Antigravity CLI、Kimi CLI、Copilot、Cursor 等）按照严格的阶段循环推进工作。它解决了[上下文腐化](docs/zh-CN/explanation/context-engineering.md)问题——即随着 AI 填满上下文窗口而逐渐累积的质量下降——通过在全新上下文的子智能体中运行所有繁重的研究、规划和执行工作，同时保持主会话的精简。
+[GSD Core](https://github.com/open-gsd/gsd-core) 引导 AI 编程代理按固定的循环工作：讨论、规划、执行、验证、交付。繁重的工作在全新的会话中运行，因此质量不会随着对话变长而下降。
 
----
+**这是它的一个增强版 fork，由 [Rocket Code](https://github.com/TheRocketCodeMX) 维护。** 我们完整合并上游的各个版本，再加入我们构建和维护生产软件所需的功能。当前版本基于 GSD Core **v1.25.0**。这是一个独立项目，与 GSD Core 团队没有隶属关系。
 
-## 工作原理
+## 我们增加了什么
 
-每个里程碑重复相同的五步循环，每次推进一个阶段：
+| | GSD Core | 本 fork 增加的内容 |
+|---|---|---|
+| **写代码之前** | 提问、调研、需求、路线图 | 产品、领域、架构、安全、前端、测试、基础设施和 CI/CD 决策，每一项都与项目规模相称 |
+| **路线图** | 在项目启动时编写 | 在这些决策之后编写，让各阶段以决策为依据 |
+| **规划** | 对照阶段目标检查计划 | 计划还必须引用你的决策；由脚本对照实际文件检查这些引用 |
+| **已有代码** | 一份代码库地图 | 任何策略都可以单独运行，无需先建立项目。它会读取团队已经写下的决策，并让它们留在原处。重写从盘点开始，因此不会遗漏任何功能 |
+| **审查** | 缺陷、安全和质量 | 审查者还会检查你的决策。如果访问检查被注释掉，或者某个列表为空时会放行，该变更就会被阻止 |
+| **验证** | 测试和用户验收 | 在项目允许的情况下，代理还会像用户一样试用功能，并记录证据 |
+| **测试与 CI** | – | 衡量每次变更的实际成本，以及是否有变更在测试完成前就被合并。用规则防止测试套件无限增长 |
+| **知识** | 项目文件和阶段文件 | 事实与其来源代码相关联，并会重新检查是否有变化。温和地提醒你保存，检查并找出过时的笔记，还可选择进行私有备份 |
+| **学习** | – | `/gsd-learn` 讲解这些决策背后的工程理念 |
 
-1. **讨论（Discuss）** — 在规划任何内容之前，先捕获实现决策
-2. **规划（Plan）** — 研究、分解，并验证计划能够适配全新的上下文窗口
-3. **执行（Execute）** — 以并行波次运行计划；每个执行器以干净的 20 万 token 上下文启动
-4. **验证（Verify）** — 检查已构建的内容；在宣告完成前诊断并修复问题
-5. **交付（Ship）** — 创建 PR，归档阶段，对下一个阶段重复上述流程
+**这一切背后的原则：工程投入既不过度，也不不足。** 每个策略都从简单的默认方案开始，只有存在具体理由时才会升级，并把理由写下来。
 
----
+## 策略
 
-## 快速开始
+只运行项目需要的策略。小工具可以跳过其中大部分；跳过的步骤会被记录下来，不会再次询问你。
+
+| 命令 | 决定什么 | 产出 |
+|---|---|---|
+| `/gsd-discover-product` | 做什么、为谁做、为什么做 | `PRODUCT-BRIEF.md` |
+| `/gsd-model-domain` | 共同的术语；真正的复杂性在哪里 | `DOMAIN-MODEL.md` |
+| `/gsd-recommend-architecture` | 如何组织代码，以及是否要拆分为服务 | 一份 ADR |
+| `/gsd-security-strategy` | 数据敏感程度、权限、必需的控制措施 | `SECURITY-STRATEGY.md` |
+| `/gsd-frontend-architecture` | 结构、状态、渲染、设计系统 | `FRONTEND-ARCHITECTURE.md` |
+| `/gsd-testing-strategy` | 测什么、在哪个层级测，以及不测什么 | `TEST-STRATEGY.md` |
+| `/gsd-infrastructure-strategy` | 在哪里运行，以及应当花多少钱 | `INFRA-STRATEGY.md` |
+| `/gsd-cicd-strategy` | 够用的最小流水线 | `CICD-STRATEGY.md` |
+
+如果要替换旧系统，请先运行 `/gsd-legacy-inventory`。`/gsd-roadmap` 把决策转化为阶段。每个里程碑结束时，GSD 会检查这些决策是否仍然成立。
+
+**当问题已经出现时：**
+
+| 你遇到的情况 | 运行 |
+|---|---|
+| 流水线缓慢、失败或昂贵 | `/gsd-cicd-strategy --diagnose` 找出造成问题的决策 |
+| 有些路由可能是开放的 | `/gsd-security-strategy` 列出哪些内容可以被访问，以及如何保护 |
+| 代理会遗忘或重复工作 | `/gsd-context check` 测试新会话能否根据它的笔记继续工作 |
+| 项目已无人使用 | `/gsd-infrastructure-strategy --retire` 规划如何安全下线。GSD 自身绝不会删除任何内容 |
+
+## 开始使用
+
+需要 Node.js 22 或更高版本。
 
 ```bash
-npx @therocketcode/gsd-core@latest
+npx -y @therocketcode/gsd-core@latest
 ```
 
-安装程序会提示选择运行时（Claude Code、OpenCode、Antigravity CLI、Kimi CLI、Kilo、Codex、Copilot、Cursor、Windsurf 等）以及是全局安装还是本地安装。跨运行时兼容性需要使用安装程序——请勿直接从 `agents/` 或 `commands/` 目录复制文件。
+安装程序会询问你使用哪个工具，以及要为单个项目还是所有项目安装。
 
-使用其他运行时或没有 Node.js？请参阅[在你的运行时上安装](docs/zh-CN/how-to/install-on-your-runtime.md)。
+**新项目**
 
-安装完成后，启动一个新项目或接入现有仓库：
-
-```bash
-/gsd-new-project   # 新建项目
-/gsd-onboard       # 现有代码库
+```
+/gsd-new-project
 ```
 
-初次使用？请按照[你的第一个项目](docs/zh-CN/tutorials/your-first-project.md)进行引导式操作，从安装到完成第一个交付阶段。对于现有仓库，请参阅[接入现有代码库](docs/zh-CN/tutorials/onboarding-an-existing-codebase.md)。
+它会询问你的想法，推荐值得运行的策略，然后制定路线图。
 
----
+**已有项目**
+
+```
+/gsd-onboard
+```
+
+它会梳理代码，并导入你已有的文档。如果只需要做一项决策，直接运行对应的策略即可，例如 `/gsd-testing-strategy`：它不依赖其他部分。
+
+然后在每个阶段重复：`/gsd-discuss-phase`、`/gsd-plan-phase`、`/gsd-execute-phase`、`/gsd-verify-work`、`/gsd-ship`。如果不确定下一步做什么，运行 `/gsd-next`。
+
+## 从 GSD Core 迁移
+
+运行一次上面的安装命令。它会把 GSD 文件替换为本 fork 的版本，此后 `/gsd-update` 会跟随本 fork 更新。你的 `.planning/` 文件夹可以继续使用。
+
+## 须知
+
+- **支持的工具：** 安装程序支持 19 种工具，包括 Claude Code、Codex、Copilot、Cursor、OpenCode 和 Windsurf。我们用得最多的是 Claude Code；上下文提醒等部分功能取决于各工具允许的范围。
+- **你的笔记始终属于你。** 备份是可选的，只会存入私有仓库；如果某个文件可能含有机密信息，备份就会停止。
+- **策略只提建议，由你决定。** 你可以修改或跳过其中任何一项。
 
 ## 文档
 
-**教程** — 边做边学：
-- [你的第一个项目](docs/zh-CN/tutorials/your-first-project.md)
-- [接入现有代码库](docs/zh-CN/tutorials/onboarding-an-existing-codebase.md)
+- [你的第一个项目](docs/tutorials/your-first-project.md)
+- [接入已有代码库](docs/tutorials/onboarding-an-existing-codebase.md)
+- [在已有项目上使用策略](docs/how-to/use-a-strategy-on-an-existing-project.md)
+- [所有命令](docs/COMMANDS.md) · [配置](docs/CONFIGURATION.md) · [工作原理](docs/explanation/the-phase-loop.md)
+- [各版本的变更](CHANGELOG.md)
+- [本 fork 的具体改动，逐个文件列出](docs/FORK-DELTA.md)
 
-**操作指南** — 面向任务的实用方法：
-- [在你的运行时上安装](docs/zh-CN/how-to/install-on-your-runtime.md)
-- [规划一个阶段](docs/zh-CN/how-to/plan-a-phase.md)
-- [验证与交付](docs/zh-CN/how-to/verify-and-ship.md)
-- … [查看所有操作指南](docs/zh-CN/README.md#how-to-guides)
+## 致谢与许可证
 
-**参考文档** — 权威信息：
-- [命令](docs/zh-CN/COMMANDS.md)
-- [配置](docs/zh-CN/CONFIGURATION.md)
-- [CLI 工具](docs/zh-CN/CLI-TOOLS.md)
+本项目基于 [GSD Core](https://github.com/open-gsd/gsd-core) 构建，感谢其维护者和贡献者。如果你不需要上述新增功能，请使用原版。
 
-**概念说明** — 设计理念与决策：
-- [上下文工程](docs/zh-CN/explanation/context-engineering.md)
-- [阶段循环](docs/zh-CN/explanation/the-phase-loop.md)
-- [架构](docs/zh-CN/ARCHITECTURE.md)
-
-完整索引：[docs/zh-CN/README.md](docs/zh-CN/README.md)。其他语言：[日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Português](README.pt-BR.md) · [English](README.md)。
-
----
-
-## 为什么有效
-
-大多数 AI 编程方案在规模化时都会失败，原因在于上下文膨胀会悄无声息地降低输出质量，各会话之间没有共享记忆，也没有任何机制来验证代码是否真正可用。GSD Core 解决了这三个问题：繁重的工作在全新的子智能体中运行，`STATE.md` 和 `CONTEXT.md` 等结构化工件能够跨越会话边界保持存续，验证步骤会检查已构建的内容并在宣告阶段完成前生成修复计划。完整的设计思路请参阅 [docs/zh-CN/explanation/context-engineering.md](docs/zh-CN/explanation/context-engineering.md)。
-
-遇到问题？请参阅 [docs/zh-CN/how-to/recover-and-troubleshoot.md](docs/zh-CN/how-to/recover-and-troubleshoot.md)。
-
----
-
-## 社区
-
-| 项目 | 平台 |
-|---------|----------|
-| [gsd-opencode](https://github.com/rokicool/gsd-opencode) | 原始 OpenCode 移植版 |
-| [Discord](https://discord.gg/mYgfVNfA2r) | 社区支持 |
-
----
-
-## Star History
-
-<a href="https://star-history.com/#TheRocketCodeMX/gsd-core&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=TheRocketCodeMX/gsd-core&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=TheRocketCodeMX/gsd-core&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=TheRocketCodeMX/gsd-core&type=Date" />
- </picture>
-</a>
-
----
-
-## 许可证
-
-MIT 许可证。详情请参阅 [LICENSE](LICENSE)。
-
----
-
-<div align="center">
-
-**Claude Code 功能强大。GSD Core 让它更可靠。**
-
-</div>
+MIT License。详见 [LICENSE](LICENSE)。

@@ -2463,6 +2463,24 @@
     "One strategy can run on its own",
     "gsd:context setup"
    ]
+  },
+  {
+   "path": ".github/workflows/auto-backmerge.yml",
+   "feature": "backmerge-by-hand",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(backmerge-by-hand\\)",
+    "Back-merge waits for a maintainer",
+    "steps\\.openpr\\.outputs\\.pr != ''"
+   ]
+  },
+  {
+   "path": "scripts/run-tests.cjs",
+   "feature": "chunk-diagnostics",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(chunk-diagnostics #20\\)"
+   ]
   }
  ]
 }

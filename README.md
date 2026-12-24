@@ -6,7 +6,7 @@
 
 **Everything in GSD Core, plus the engineering decisions that come before the code and the checks that make them stick.**
 
-**English** · [Português](README.pt-BR.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
+**English** · [Español](README.es.md) · [Português](README.pt-BR.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
 [![npm version](https://img.shields.io/npm/v/%40therocketcode%2Fgsd-core?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/@therocketcode/gsd-core)
 [![Tests](https://img.shields.io/github/actions/workflow/status/TheRocketCodeMX/gsd-core/test.yml?branch=main&style=for-the-badge&logo=github&label=Tests)](https://github.com/TheRocketCodeMX/gsd-core/actions/workflows/test.yml)
@@ -29,9 +29,11 @@
 | **Before the code** | Questions, research, requirements, roadmap | Product, domain, architecture, security, frontend, testing, infrastructure and CI/CD decisions, each sized to your project |
 | **Roadmap** | Written when the project starts | Written after those decisions, so phases follow them |
 | **Planning** | Plans checked against the phase goal | Plans must also cite your decisions; a script checks the citations against the real files |
-| **Existing code** | A map of the codebase | Every strategy starts from what exists and proposes a gradual path. Rewrites start with an inventory, so no feature is lost |
+| **Existing code** | A map of the codebase | Any strategy runs on its own, without setting up a project first. It reads the decisions your team already wrote and leaves them where they are. Rewrites start with an inventory, so no feature is lost |
+| **Review** | Bugs, security and quality | The reviewer also checks your decisions. A commented-out access check, or a list that allows when it is empty, blocks the change |
 | **Verification** | Tests and user acceptance | The agent also tries the feature as a user would, where the project allows it, and records the evidence |
-| **Knowledge** | Project and phase files | Facts linked to the code they came from, rechecked for changes, with calm reminders to save them |
+| **Tests and CI** | – | Measures what each change really costs, and whether changes are merged before their tests finish. Rules that keep the suite from growing without limit |
+| **Knowledge** | Project and phase files | Facts linked to the code they came from and rechecked for changes. Calm reminders to save them, a check that finds outdated notes, and an optional private backup |
 | **Learning** | – | `/gsd-learn` explains the engineering ideas behind the decisions |
 
 **The principle behind all of it: neither too much nor too little engineering.** Each strategy starts from a simple default and moves up only for a concrete reason, which it writes down.
@@ -51,7 +53,16 @@ Run the ones your project needs. A small tool skips most of them, and skipped st
 | `/gsd-infrastructure-strategy` | Where it runs and what it should cost | `INFRA-STRATEGY.md` |
 | `/gsd-cicd-strategy` | The smallest pipeline that is enough | `CICD-STRATEGY.md` |
 
-`/gsd-legacy-inventory` comes first when you are replacing an old system. `/gsd-roadmap` turns the decisions into phases.
+`/gsd-legacy-inventory` comes first when you are replacing an old system. `/gsd-roadmap` turns the decisions into phases. At the end of each milestone, GSD checks whether the decisions still hold.
+
+**When something is already wrong:**
+
+| You have | Run |
+|---|---|
+| A slow, red or expensive pipeline | `/gsd-cicd-strategy --diagnose` finds the decision that causes it |
+| Routes that may be open | `/gsd-security-strategy` lists what can be reached, and how to protect it |
+| An agent that forgets or repeats itself | `/gsd-context check` tests whether a new session could continue from its notes |
+| A project nobody uses | `/gsd-infrastructure-strategy --retire` plans a safe end. GSD never deletes anything itself |
 
 ## Get started
 
@@ -77,7 +88,7 @@ It asks about your idea, recommends which strategies are worth running, and then
 /gsd-onboard
 ```
 
-It maps the code and brings in the documents you already have. The strategies then assess what exists before recommending changes.
+It maps the code and brings in the documents you already have. If you only need one decision, run that strategy directly, for example `/gsd-testing-strategy`: it works without the rest.
 
 Then repeat for each phase: `/gsd-discuss-phase`, `/gsd-plan-phase`, `/gsd-execute-phase`, `/gsd-verify-work`, `/gsd-ship`. If you're not sure what comes next, run `/gsd-next`.
 
@@ -88,13 +99,14 @@ Run the install command above once. It replaces the GSD files with this fork's v
 ## Good to know
 
 - **Supported tools:** the installer covers 19, including Claude Code, Codex, Copilot, Cursor, OpenCode and Windsurf. Claude Code is where we use it most, and some features, such as the context reminders, depend on what each tool allows.
-- **Strategies need a project first.** They read `PROJECT.md`, so start with `/gsd-new-project` or `/gsd-onboard`.
+- **Your notes stay yours.** Backups are optional, go only to a private repository, and stop if a file may hold a secret.
 - **They recommend; you decide.** You can change or skip any of them.
 
 ## Documentation
 
 - [Your first project](docs/tutorials/your-first-project.md)
 - [Onboarding an existing codebase](docs/tutorials/onboarding-an-existing-codebase.md)
+- [Using a strategy on an existing project](docs/how-to/use-a-strategy-on-an-existing-project.md)
 - [All commands](docs/COMMANDS.md) · [Configuration](docs/CONFIGURATION.md) · [How it works](docs/explanation/the-phase-loop.md)
 - [What changed in each version](CHANGELOG.md)
 - [Exactly what this fork changes, file by file](docs/FORK-DELTA.md)
