@@ -1,6 +1,6 @@
 ---
 type: Changed
-pr: 0
+pr: 132
 ---
 
 **The fork is realigned onto upstream open-gsd v1.25.0.** That is 133 upstream commits, merged with 279 conflicts resolved (most of them one launcher line embedded in every workflow). It is the thirteenth merge-anchored realignment.
