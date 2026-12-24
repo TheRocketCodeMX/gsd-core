@@ -2476,11 +2476,14 @@ async function main() {
     }
     if (!result.timedOut) {
       console.error(
-        `run-tests: chunk ${i + 1}/${chunks.length} failed after ${elapsedMs.toFixed(0)}ms`,
+        `run-tests: chunk ${i + 1}/${chunks.length} failed after ${elapsedMs.toFixed(0)}ms` +
+          // FORK (chunk-diagnostics #20): how it ended, so that a silent death can be told from a failed test.
+          ` (${result.signal ? `signal ${result.signal}` : result.error ? `not started: ${result.error.code || result.error.message}` : `exit code ${result.code ?? 'unknown'}`})`,
       );
       // #3889: a chunk that did not finish on its own (killed from outside, or
-      // the child never ran) still names the file(s) in flight.
-      if (result.signal || result.error) {
+      // the child never ran) still names the file(s) in flight. FORK #20: so does one that exited without
+      // finishing a file, whatever its exit code.
+      {
         const { files: inFlightFiles } = analyzeChunkEvents(chunkEventsPath);
         if (inFlightFiles.length > 0) {
           console.error(

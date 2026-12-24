@@ -108,7 +108,7 @@ blocked: [N]
   `certification: agentic (CERT-1) — {summary}` ·
   `certification: pending (CERT-2 — brief handed over {date})` ·
   `certification: human (CERT-0)` ·
-  `certification: N/A — no user-facing change` ·
+  `certification: N/A — no user-facing change` · `certification: N/A — no user-facing surface` ·
   `certification: skipped (declined — {short reason})` ·
   `certification: off (posture)`
 - Each test: OVERWRITE result field when user responds

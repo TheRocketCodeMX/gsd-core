@@ -145,7 +145,9 @@ Decide and record in the ADR (one short "Service contract & telemetry floor" sub
 
 ## Step 6: Present recommendation & write the ADR
 
-**Recommend, don't dictate.** Present, via `AskUserQuestion` (header "Architecture"):
+**`--auto`:** do not ask. Take your recommended option, write the ADR with Status `Accepted (auto — review)`, and list the open questions in it. The user reviews it afterwards.
+
+**Otherwise: recommend, don't dictate.** Present, via `AskUserQuestion` (header "Architecture"):
 - Your recommended option in one paragraph (the Axis-A rungs per subdomain + the Axis-B topology), how it compares to the default baseline (modular monolith + Domain Model in the complex core + Transaction Script elsewhere + ADRs + fitness functions), and 1–2 alternatives with trade-offs.
 - options: "Accept the recommendation", "Adjust (I'll tell you what)", "Show me the alternatives in detail"
 

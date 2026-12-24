@@ -40,7 +40,12 @@ describe('context core', () => {
   test('returns null when no provenance (plain discuss-phase CONTEXT)', () => {
     assert.equal(ctx.parseContextProvenance('# Phase 3 Context\n\nplain'), null);
   });
-  test('extracts anchors only from Verified Facts sections', () => {
+  test('#47: anchors in appended layers are checked too; decisions are still not scanned', () => {
+    const layers = ['Scout corrections', 'Seed refresh (2026-08-01)', 'Curation', 'Curated facts', 'Flush 2026-08-02'];
+    const text = `## Verified Facts\n- a [anchor: a.ts "one"]\n\n${layers.map((l, i) => `## ${l}\n- x [anchor: l${i}.ts "two"]\n`).join('\n')}\n## Locked Decisions\n- d [anchor: d.ts "no"]\n\n## Deferred Ideas\n- e [anchor: e.ts "no"]\n`;
+    assert.deepEqual(ctx.extractAnchors(text).map((x) => x.path), ['a.ts', 'l0.ts', 'l1.ts', 'l2.ts', 'l3.ts', 'l4.ts']);
+  });
+  test('extracts anchors only from fact sections', () => {
     const a = ctx.extractAnchors(CAPSULE);
     assert.equal(a.length, 4);
     assert.deepEqual(a.map((x) => x.path), ['src/app.js', 'ext:orbit/src/x.ts', 'src/app.js', 'src/nope.js']);
