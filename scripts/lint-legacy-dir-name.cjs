@@ -19,7 +19,7 @@
  *   - CHANGELOG.md (historical record; reviewed manually)
  *   - .changeset/ (ephemeral release-note fragments; consumed into CHANGELOG on
  *     release — like CHANGELOG, not swept by rename PRs)
- *   - Translated READMEs: README.ja-JP.md, README.ko-KR.md, README.pt-BR.md, README.zh-CN.md
+ *   - Translated READMEs: README.ja-JP.md, README.ko-KR.md, README.pt-BR.md, README.es.md, README.zh-CN.md
  *   - Locale-specific docs dirs: docs/ja-JP/, docs/ko-KR/, docs/pt-BR/, docs/zh-CN/
  *   - Lines containing the marker `gsd-allow-legacy-name` (intentional uses)
  *   - Binary files (detected by NUL byte scan)
@@ -52,6 +52,7 @@ const ALLOWLIST_FILES = new Set([
   'README.ja-JP.md',
   'README.ko-KR.md',
   'README.pt-BR.md',
+  'README.es.md',
   'README.zh-CN.md',
 ]);
 

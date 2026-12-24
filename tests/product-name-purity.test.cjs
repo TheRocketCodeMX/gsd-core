@@ -33,6 +33,7 @@ const README_FILES = [
   'README.ja-JP.md',
   'README.zh-CN.md',
   'README.pt-BR.md',
+  'README.es.md',
   'docs/zh-CN/README.md',
   'docs/ko-KR/README.md',
   'docs/ja-JP/README.md',
