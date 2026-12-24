@@ -61,7 +61,7 @@ Non-`rich` capsules are **never** treated as pre-answered questions. A hollow ca
 
 ## Re-anchor procedure
 
-The standing first act after any context reset / compaction (also `resume-project` step 0, and the PreCompact hook message):
+The standing first act after any context reset / compaction (also `resume-project` step 0, and the hook message Claude Code shows after a compaction):
 
 1. Read `.planning/MASTER-CONTEXT.md` if present (the bounded knowledge index).
 2. Read the active phase capsule (`<N>-CONTEXT.md`) + the last phase `SUMMARY.md`.
@@ -107,7 +107,8 @@ The knowledge-flush nudge and the re-anchor reminder ship differently per runtim
 
 | Runtime | Flush nudge | Re-anchor |
 |---|---|---|
-| Claude Code, Antigravity | calm hook nudge at the configured thresholds + a PreCompact flush reminder | injected by the PreCompact hook message |
+| Claude Code | calm hook nudge at the configured thresholds, silent once knowledge was saved | injected at session start after a compaction; PreCompact tells the summary what to keep |
+| Antigravity | a PreCompact flush reminder where the host declares that event | in the same reminder |
 | All other runtimes | no hook — run `/gsd:context flush` manually at a natural break | the re-anchor procedure (above) as documented ambient practice, carried in the generated instruction files (AGENTS.md et al.) |
 
 The nudge is calm by contract — a knowledge checkpoint, never a panic save. No urgency language.

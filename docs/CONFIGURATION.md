@@ -729,7 +729,7 @@ With `autopause.enabled` off the Stop hook prints nothing and writes nothing. Wi
 1. **Clear stage.** When the session's own role-keyed handoff pair (`HANDOFF.latest.<role>.json` and `.continue-here.latest.<role>.md`) was written after the Claude Code process started and is unchanged across two reads one second apart, the hook creates `.planning/autopause/pending.<host_pid>.json` exclusively and starts `clear_command` detached, once per pause. A `keep-session` request (`/gsd-pause-work --keep-session`) skips this stage and is consumed.
 2. **Request stage.** When the statusline bridge reading is fresh and context used is at or above `threshold_used_pct` (or a `request-now` request exists), it answers `decision: block` with a reason asking the session to run `/gsd-pause-work` unattended, at most once per `request_interval_minutes`. A non-zero exit from `guard_command` skips the request.
 
-This fork's context monitor does not change its text while autopause is on: it keeps its calm knowledge-flush nudge (at 90 and 95 % used by default), and the Stop hook alone asks for the pause (75 % by default), so the pause normally comes first.
+This fork's context monitor does not change its text while autopause is on, but it speaks earlier: 5 points before `autopause.threshold_used_pct` (70 % by default), so knowledge is saved before the Stop hook asks for the pause.
 
 ### What the resume hook does
 
@@ -1012,6 +1012,8 @@ These keys are declared by the fork's first-party `context`, `grounding` and `st
 | `context_lifecycle.hook_enabled` | boolean | `true` | Enable the calm context-pressure flush messages from the context-monitor hook (main session only). |
 | `context_lifecycle.hook_warn_pct` | number | `90` | used_pct threshold for the first calm flush suggestion. |
 | `context_lifecycle.hook_urge_pct` | number | `95` | used_pct threshold for the single firmer repeat. |
+| `context_lifecycle.backup_status_file` | string | `""` | Path of a small JSON file that your own memory backup writes (`last_success` and `last_error`, ISO dates). When set, a failed or overdue backup is reported at session start. Absolute, `~/` or relative to the project; empty means there is no backup to watch. |
+| `context_lifecycle.backup_max_age_hours` | number | `24` | Hours after which the last successful memory backup counts as overdue. |
 | `context_lifecycle.verify_max_age_commits` | number | `50` | Capsule age (commits since provenance date) beyond which plan-phase runs context verify before consuming it and scout is offered pre-discussion. |
 | `context_lifecycle.discussion_logs` | boolean | `true` | Append elicitation Q&A to PROJECT-DISCUSSION-LOG.md / <N>-DISCUSSION-LOG.md. |
 | `workflow.grounding_gate` | boolean | `true` | Enable the plan-phase grounding gate. When enabled, plan-phase blocks planning unless the plan's ## Grounding block cites (and correctly quotes) every required source resolved by `gsd-tools grounding required` from the project's ## Strategy Plan. Absent or true = enforced; false = the gate is skipped (the check.grounding-plan handler reports skipped/pass). |

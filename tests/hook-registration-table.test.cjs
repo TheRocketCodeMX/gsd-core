@@ -83,8 +83,9 @@ describe('settings-json hook registration table', () => {
     for (const row of SETTINGS_JSON_HOOK_ROWS) {
       assert.match(row.file, /^gsd-[a-z-]+\.(js|sh)$/);
       assert.ok(events.has(row.event), `${row.file}: unknown event ${row.event}`);
-      assert.ok(!seen.has(row.file), `${row.file}: duplicate row`);
-      seen.add(row.file);
+      // FORK (context #138): one row per file AND event; the monitor also runs on Claude Code's SessionStart.
+      assert.ok(!seen.has(`${row.file}@${row.event}`), `${row.file}: duplicate row`);
+      seen.add(`${row.file}@${row.event}`);
       assert.equal(typeof row.configuredMessage, 'string');
       assert.equal(typeof row.skipLabel, 'string');
       assert.ok(row.command && (row.command.opts || row.command.build), `${row.file}: no command source`);

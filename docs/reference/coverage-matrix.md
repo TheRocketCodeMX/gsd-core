@@ -12,7 +12,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 |---------|------:|-----------:|-----------------:|--------------:|----------------:|
 | [Slash commands](#slash-commands) | 85 | 85 | 85 | 0 | 0 |
 | [`gsd-tools` verbs](#gsd-tools-verbs) | 106 | 106 | 106 | 0 | 0 |
-| [Config keys](#config-keys) | 141 | 141 | 141 | 0 | 0 |
+| [Config keys](#config-keys) | 143 | 143 | 143 | 0 | 0 |
 | [Agents](#agents) | 36 | 36 | 36 | 0 | 0 |
 | [Hooks](#hooks) | 33 | 33 | 33 | 0 | 0 |
 | [Templates](#templates) | 52 | 52 | 52 | 0 | 0 |
@@ -249,6 +249,8 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `code_quality.fallow.scope` | [CONFIGURATION.md#code-quality-settings](../CONFIGURATION.md#code-quality-settings) (table) | Reference | 3/3 | — |
 | `commit_docs` | [CONFIGURATION.md#core-settings](../CONFIGURATION.md#core-settings) (table) | Reference | 3/3 | — |
 | `context` | [CONFIGURATION.md#core-settings](../CONFIGURATION.md#core-settings) (table) | Reference | 3/3 | — |
+| `context_lifecycle.backup_max_age_hours` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
+| `context_lifecycle.backup_status_file` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
 | `context_lifecycle.curation` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
 | `context_lifecycle.discussion_logs` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
 | `context_lifecycle.enabled` | [CONFIGURATION.md#context-grounding-and-certification-settings-fork](../CONFIGURATION.md#context-grounding-and-certification-settings-fork) (table) | Reference | 3/3 | — |
