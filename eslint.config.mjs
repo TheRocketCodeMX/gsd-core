@@ -506,6 +506,8 @@ export default tseslint.config(
       'gsd-core/bin/lib/context-command-router.cjs',
       'gsd-core/bin/lib/context-health.cjs',
       'gsd-core/bin/lib/strategy-sources.cjs',
+      'gsd-core/bin/lib/access-guards.cjs',
+      'gsd-core/bin/lib/ci-health.cjs',
       'gsd-core/bin/lib/context-backup.cjs',
       // ADR-2143: tsc-generated runtime artifact — lint the src/markdown-table.cts source.
       'gsd-core/bin/lib/markdown-table.cjs',

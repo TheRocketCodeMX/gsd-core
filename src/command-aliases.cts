@@ -759,6 +759,22 @@ export const PROJECT_COMMAND_ALIASES: CommandAlias[] = [
     ],
     "subcommand": "exposure",
     "mutation": false
+  },
+  {
+    "canonical": "project.guards",
+    "aliases": [
+      "project guards"
+    ],
+    "subcommand": "guards",
+    "mutation": false
+  },
+  {
+    "canonical": "project.ci-health",
+    "aliases": [
+      "project ci-health"
+    ],
+    "subcommand": "ci-health",
+    "mutation": false
   }
 ];
 // FORK:strategy END

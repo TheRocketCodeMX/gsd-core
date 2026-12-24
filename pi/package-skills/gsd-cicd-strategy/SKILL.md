@@ -40,6 +40,7 @@ Decide WHERE CI runs, HOW it authenticates to the cloud, WHAT automation runs an
 
 <context>
 **Flags:**
+- `--diagnose [symptom]` — Start from a problem (slow, expensive, red releases) instead of writing a strategy: measure it, find the decision that causes it, which may be in another strategy, and propose the smallest change. Writes no strategy.
 - `--auto` — Skip interactive questions; synthesize the strategy from TEST-STRATEGY / INFRA-STRATEGY / SECURITY-STRATEGY using the consensus defaults (GHA, pinned-`sub` OIDC, ≤10-min PR gate, and **C0/D0 unless a measured trigger fires**).
 - `--text` — Use plain-text numbered lists instead of TUI menus (required for `/rc` remote sessions).
 

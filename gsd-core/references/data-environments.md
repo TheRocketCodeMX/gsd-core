@@ -49,6 +49,8 @@ Reference for `/gsd:infrastructure-strategy` (data-layer step): Postgres hosting
 - **Destructive steps (drop column/table) go in a separate, later deploy** than the code that stops using them.
 - **Lint migrations** in CI: strong_migrations (Rails) or squawk (any stack, SQL-level) — catches unsafe locks; always set `lock_timeout`/`statement_timeout` (one unguarded FK's AccessExclusive lock has caused real outages).
 - **Run the forward migration on every preview branch** — validates it against prod-shaped schema before it ever touches prod.
+- **One user per application.** Two services that share a user cannot be told apart in the logs, and replacing a leaked key becomes guesswork (`access-rules.md`).
+- **Development never points to production**, not even read-only: its configuration cannot reach the production address, instead of a rule asking people not to.
 - **Separate roles:** migrator (DDL) ≠ app (DML-only) ≠ admin. The app user never holds DROP/TRUNCATE — and **never superuser** (managed providers refuse true superuser anyway; code assuming it breaks in prod).
 
 ## Secrets — the floor for any team (~$0–15/mo)

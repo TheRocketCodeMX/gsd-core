@@ -6,6 +6,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.18.0] - 2026-12-24
+
+### Added
+
+- **Access control is decided once, tested on every route and enforced in review (#154).** The security strategy now records where the login check sits, the short list of public routes with a reason each, and the test that visits every route. The code reviewer reads every strategy that applies to a change, not only the architecture and frontend ones, and blocks a commented-out guard, a route outside the protected group, an empty list that allows, and a record served without checking its owner. `gsd-tools project guards` finds access checks that were commented out or left as a TODO. Findings say who can reach the problem and under which switch. The infrastructure strategy adds database backups that were restored at least once, log retention as a decided number, and one database user per application. (#156)
+- **One place to decide async work and real time (#157).** Four questions choose the step, from work inside the request to a queue in your own database, a queue service or events, and from refreshing a screen to WebSockets. Polling is accepted when it has an interval, a reason and a stop, and flagged when it does not. Every background job must be safe to run twice, stop retrying and show its failures to an owner. The architecture strategy records one line per flow, and the plan check and code review enforce it. The share of tests that a normal change affects is now a trigger to review module boundaries. (#161)
+- **`/gsd-infrastructure-strategy --retire` closes a project on purpose, in an order that leaves no door open (#158).** It first asks whether the project should end, from its real use, changes, cost, exposure and owner. Then it lists everything that belongs to it, not only the code, and plans eight steps: the copy is restored before anything is deleted, deployments stop before servers, and internet names go before addresses are given back. GSD deletes nothing: a person runs each irreversible step. (#161)
+- **From a slow, red or expensive pipeline to the decision that causes it (#155).** `gsd-tools project ci-health` measures, from GitHub's own records, whether changes are merged before their checks finish, how many minutes each change costs and in which step, and how many runs repeat the same change. `/gsd-cicd-strategy --diagnose` starts from that and may end in another strategy. The test strategy explains why suites grow and how to stop it: extend before adding, never test every combination, give characterisation tests an end date, remove only with proof, and run what is affected with everything on the main branch. The CI/CD strategy adds one full run per change, a budget per repository with several people alerted, and GitHub's current allowance, which is now an amount of money. (#161)
+
 ## [2.17.0] - 2026-12-24
 
 ### Added

@@ -17,7 +17,7 @@ Pick the level from risk (data sensitivity × blast radius × regulatory exposur
 ## The data-protection floor (every app, no trigger)
 
 1. **No secrets in code or build artifacts** — pre-commit + repo scanning.
-2. **Authorization enforced server-side, deny-by-default**, through one reusable decision point (OWASP Top 10 A01 = #1 risk).
+2. **Authorization enforced server-side, deny-by-default**, through one reusable decision point (OWASP Top 10 A01 = #1 risk). **How to build and prove it: `access-rules.md`** — the check on the route group, a short list of public routes, one test that visits every route.
 3. **Input validation (shape) + output encoding** (A03 Injection).
 4. **TLS everywhere** (≥1.2, default 1.3).
 5. **At-rest encryption on** (platform default, AES-256).
@@ -64,7 +64,7 @@ For an L1 app the posture resolves in one screen → a half-page `SECURITY-STRAT
 
 ## Anti-patterns (both directions)
 
-- **Under-engineering:** ASVS left at the static default for a real app; no data classification; per-phase threat models with no parent; client-side access control; long-lived JWT sessions; secrets in env/code; missing per-endpoint BOLA checks (the #1 real breach).
+- **Under-engineering:** ASVS left at the static default for a real app; no data classification; per-phase threat models with no parent; client-side access control; long-lived JWT sessions; secrets in env/code; missing per-endpoint BOLA checks (the #1 real breach); login checked route by route with no test that visits them all; an empty list or a failed read that allows.
 - **Over-engineering:** a heavyweight security *phase* / PDP service / Vault / HSM / ReBAC store / dual-control key ceremony for a low-sensitivity internal tool; SLSA/SBOM program for a solo app; a 6-tier classification nobody applies.
 
 ## Consumes / produces

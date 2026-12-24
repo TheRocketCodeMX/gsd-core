@@ -69,6 +69,12 @@ gsd_run query config-set workflow.security_asvs_level "$ASVS_LEVEL" ${GSD_WS:+--
 
 From DOMAIN-MODEL's actors/roles (or ask): record the authz model — **RBAC** (few stable roles) → **+ABAC** (context/attribute decisions, role explosion) → **+ReBAC** (relationship-derived: sharing/nesting/multi-tenant hierarchy) — and the **auth method** (opaque-cookie session default for first-party web; short-lived JWT for OAuth/service/stateless APIs — never as a long-lived web session; OIDC for SSO; API keys for M2M). When the choice hinges on a current best-maintained IdP/authz library, runtime-verify it (WebSearch) and record dated. The FE-side CORS/CSRF defaults belong in the seam (`fe-be-seam.md`) — point, don't restate.
 
+## Step 5.5: How access is built and proven
+
+**Read `@~/.claude/gsd-core/references/access-rules.md` now.** Decide and record: the one place where the login check sits (the route group), the **public routes with a reason each**, the test that visits every route, how ownership is checked, and what production does when a protection's setting is missing (it refuses to start).
+
+**Existing code:** make the inventory first (its section "list first, then judge") and run `gsd_run project guards`. Each gap is a decision card that says who can reach it, in which environment, under which switch and what data is behind it. Something that looks open in a live system is told to the user **now**, before the rest of the strategy, and stays out of public issues and commits.
+
 ## Step 6: Threat-model parent + secrets + DoD
 
 - **App-wide trust boundaries + data-flow + top-level STRIDE** — the *parent* per-phase threat models inherit (the framework's planner→security-auditor→secure-phase flow refines it per phase; a pure refactor inherits-and-attests).

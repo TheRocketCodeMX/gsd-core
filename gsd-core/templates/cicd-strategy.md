@@ -44,7 +44,9 @@
      SLA in the row. "It's more thorough" is not a trigger. TEST-STRATEGY's "Not a pipeline
      tier" line (certification) is never a row here — it is not a tier and C1 does not apply. -->
 
-- **Concurrency:** [`cancel-in-progress: true` on the PR ref]
+- **Concurrency:** [cancel older runs on the PR only; never on `main`]
+- **Who fixes a red main branch:** [name or role, how soon]
+- **Full run:** [every push | once, when the change is ready: required check fails on drafts]
 - **Matrix:** [none — no supported-platform promise / OR: legs = the exact supported set, promise = [where it's documented]]
 - **Merge queue:** [off — trigger: ~tens of merges/day / stale-base failures routine]
 
@@ -83,7 +85,9 @@ Never: `pull_request_target` + untrusted checkout · self-hosted runners on publ
 
 ## Cost guardrails
 
-- **Est. monthly minutes:** [stages × matrix legs × merges/week × duration] vs [plan allowance: Free 2,000 / Pro-Team 3,000]
+- **Measured on [DATE] (`gsd-tools project ci-health`):** merged green [N] · while running [N] · red [N] · minutes per change [N] · repeats [N %] · biggest step [name, N %]
+- **Est. monthly spend:** [minutes per change × changes/month × price] vs [the organization's allowance: Free $12 / Pro-Team $18, shared by all its repositories]
+- **Budget:** [$N for this repository] · alerts to [two or more people] · at the limit: [how an urgent fix is deployed, who raises it]
 - **Artifact + cache storage:** [GB] vs [included 500 MB artifacts / 10 GB cache on Free]
 
 ## Anti-patterns acknowledged

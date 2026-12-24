@@ -32,6 +32,8 @@ ls "${PROJECT_DIR}/INFRA-STRATEGY.md" >/dev/null 2>&1 && echo "EXISTS" || echo "
 
 **Text mode** (`--text` OR `workflow.text_mode: true`): replace every `AskUserQuestion` with a plain-text numbered list.
 
+**If `--retire`:** read `@~/.claude/gsd-core/references/retiring-a-project.md` and follow it instead of the steps below, then **EXIT**. It plans and checks; it never deletes, stops or changes a system itself, and `--auto` does not answer for the user here.
+
 **If `EXISTS` and not `--auto`:** ask Update / View / Skip (header "Infra"). On Skip: exit ("Existing INFRA-STRATEGY.md preserved."). On View: show then Update/Skip.
 
 ## Step 2: Load context
@@ -99,7 +101,8 @@ Recommend defaults, then confirm in one round (AskUserQuestion, header "Floors",
 - **Environments:** dev (scale-to-zero, $0-idle where the cloud allows) → prod. **Staging only for a D5 trigger** of `cicd-strategy.md`: a risky migration to rehearse, or a contractual/regulatory requirement for a pre-production environment. Preview-per-PR only if the platform makes it free-ish (Cloud Run/ACA revisions do).
 - **Observability floor (day one, ~$0–26/mo):** structured JSON logs to stdout; error tracking (Sentry free tier); an external uptime check; one golden-signals dashboard from platform metrics (rate, errors, p50/p95/p99, instances); **3–5 alerts max including a billing budget alert** — the most important alert a small team sets. FE↔BE trace correlation is part of this floor when there is a frontend (`application-telemetry.md`). Defer the heavy tracing backend and SLO machinery until **real intra-backend fan-out**, or the first "which service caused this?" incident.
 - **IaC floor:** one small Terraform/OpenTofu root module (~100–200 lines, remote state in a bucket) OR honest scripted CLI deploys checked into the repo — both acceptable; **Terraform earns its keep at the second environment or second service**. Secrets in the cloud secret manager, never in tfvars. No premature modules.
-- **Day-one non-negotiables:** max-instances cap (the cost ceiling), billing alert, structured logs, uptime check, the IaC floor.
+- **Backups (ask, never assume):** "How much data can you afford to lose, and how long can it be down?" Record both, and the date of the last restore test. Existing system without one → a decision card, first in the list.
+- **Day-one non-negotiables:** max-instances cap (the cost ceiling), billing alert, structured logs, uptime check, the IaC floor, backups restored once, log retention chosen.
 
 ## Step 7: Over-/under-engineering check (the meta-tell, both directions)
 
