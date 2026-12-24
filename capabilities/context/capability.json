@@ -1,7 +1,7 @@
 {
   "id": "context",
   "role": "feature",
-  "version": "2.15.1",
+  "version": "2.16.0",
   "title": "Context lifecycle — durable project knowledge",
   "description": "The knowledge lifecycle: MASTER-CONTEXT index, quality-stamped phase capsules inside <N>-CONTEXT.md, append-only layers, deterministic anchor verification (gsd-tools context verify), the calm context-pressure flush hook, and the re-anchor procedure. Doctrine: plans are perishable; context is durable.",
   "tier": "full",
@@ -48,6 +48,16 @@
       "type": "number",
       "default": 95,
       "description": "used_pct threshold for the single firmer repeat."
+    },
+    "context_lifecycle.backup_status_file": {
+      "type": "string",
+      "default": "",
+      "description": "Path of a small JSON file that your own memory backup writes ({\"last_success\": ISO date, \"last_error\": ISO date}). When set, a failed or overdue backup is reported at session start. Absolute, ~/ or relative to the project; empty = no backup to watch."
+    },
+    "context_lifecycle.backup_max_age_hours": {
+      "type": "number",
+      "default": 24,
+      "description": "Hours after which the last successful memory backup counts as overdue."
     },
     "context_lifecycle.verify_max_age_commits": {
       "type": "number",

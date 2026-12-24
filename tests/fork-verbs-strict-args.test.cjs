@@ -86,6 +86,8 @@ describe('fork gsd-tools invocations survive strict argument parsing', () => {
     // capabilities/context + workflows/context.md, resume-project.md, execute-phase.md
     ['context', 'verify', '--phase', '1'],
     ['context', 'verify', '--milestone'],
+    ['context', 'setup', '--backup', 'local', '--reminders', 'on'],
+    ['context', 'health', '--json', '--memory-dir', '.planning'],
     ['context', 'verify', '--file', '.planning/phases/01-foundation/01-CONTEXT.md'],
     ['context', 'provenance', '--file', '.planning/phases/01-foundation/01-CONTEXT.md'],
     // capabilities/grounding + workflows/plan-phase.md
@@ -180,7 +182,7 @@ describe('the documentation coverage matrix gates the fork verbs and capability 
   }
 
   test('the shipped docs leave no gap and the matrix lists every fork verb and key', () => {
-    assert.equal(FORK_KEYS.length, 10);
+    assert.equal(FORK_KEYS.length, 12);
     assert.deepEqual(gapsWith({}), []);
     for (const verb of FORK_UNDECLARED_VERBS) assert.ok(inputs.verbs.some((v) => v.verb === verb), `${verb} is in the matrix`);
     for (const key of FORK_KEYS) assert.ok(inputs.configKeys.includes(key), `${key} is in the matrix`);

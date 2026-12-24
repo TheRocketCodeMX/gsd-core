@@ -2464,7 +2464,25 @@ gsd-tools context verify --milestone
 
 # Parse a capsule's `context_provenance` frontmatter
 gsd-tools context provenance --file <path>
+
+# Read-only decay check of the agent's memory folder: structure, expiry, possible secrets (place only), backup.
+# At most ten findings; --json returns all. --memory-dir checks another folder.
+gsd-tools context health [--json] [--memory-dir <folder>]
+
+# What was decided for this project's notes; with --backup, record a decision
+gsd-tools context setup
+gsd-tools context setup --backup none|local [--reminders on|off]
+gsd-tools context setup --backup existing [--status-file <json>]   # keep the backup you already run
+gsd-tools context setup --backup private-repo --repo <clone> --name <folder> [--account <gh account>]
+
+# Copy the notes to the private repository, or bring the remote copy into an empty folder and compare it
+gsd-tools context backup [--restore-to <empty folder>]
+
+# An untouched copy of the notes on this machine
+gsd-tools context archive
 ```
+
+`backup` copies nothing when a file may hold a secret or cannot be scanned, or when there are no notes, and pushes nothing unless GitHub confirms that the remote is private. It exits non-zero and names the file, never the value. `setup` stores its choice beside Claude Code's transcripts, not in the project.
 
 `verify` resolves `--phase` through the phase locator (any phase-ID convention, workstream-aware) and `--milestone` reads `MASTER-CONTEXT.md` beside `PROJECT.md` plus every capsule under the active planning root. A target that matches no file is a usage error.
 

@@ -61,12 +61,20 @@ Non-`rich` capsules are **never** treated as pre-answered questions. A hollow ca
 
 ## Re-anchor procedure
 
-The standing first act after any context reset / compaction (also `resume-project` step 0, and the PreCompact hook message):
+The standing first act after any context reset / compaction (also `resume-project` step 0, and the hook message Claude Code shows after a compaction):
 
 1. Read `.planning/MASTER-CONTEXT.md` if present (the bounded knowledge index).
 2. Read the active phase capsule (`<N>-CONTEXT.md`) + the last phase `SUMMARY.md`.
 3. Run `gsd_run context verify --phase <N>` and spot-check any `[STALE]`-flagged anchors against the live tree.
 4. Resume work from the re-verified picture — not from half-remembered session state.
+
+## Record a decision before acting on it
+
+A reminder near the end of the context comes too late for a decision taken early in it. When the user approves, rejects or decides something, record it first (the capsule, STATE.md, or the agent's own memory), then do the work it allows. An interruption between the two loses the decision, and a new session repeats the question or, worse, guesses.
+
+## Is it still sound?
+
+`/gsd:context check` looks at the agent's own memory. A script finds broken links, old state, dead paths, possible secrets and a missing backup. It cannot tell whether a fact is still true or whether two notes contradict each other, so a review and a resume test are offered: a fresh session answers, from the notes alone, what is next and what it may do.
 
 ## Discussion logs
 
@@ -107,7 +115,8 @@ The knowledge-flush nudge and the re-anchor reminder ship differently per runtim
 
 | Runtime | Flush nudge | Re-anchor |
 |---|---|---|
-| Claude Code, Antigravity | calm hook nudge at the configured thresholds + a PreCompact flush reminder | injected by the PreCompact hook message |
+| Claude Code | calm hook nudge at the configured thresholds, silent once knowledge was saved | injected at session start after a compaction; PreCompact tells the summary what to keep |
+| Antigravity | a PreCompact flush reminder where the host declares that event | in the same reminder |
 | All other runtimes | no hook — run `/gsd:context flush` manually at a natural break | the re-anchor procedure (above) as documented ambient practice, carried in the generated instruction files (AGENTS.md et al.) |
 
 The nudge is calm by contract — a knowledge checkpoint, never a panic save. No urgency language.

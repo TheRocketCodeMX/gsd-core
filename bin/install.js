@@ -14827,6 +14827,8 @@ function install(isGlobal, runtime = DEFAULT_RUNTIME, options = {}) {
     groundingRefreshCommand,
     pauseHookCommand,
     resumeHookCommand,
+    // FORK (context #138): only where upstream's resume hook also injects SessionStart context; elsewhere it is unverified.
+    knowledgeSessionCommand: resumeHookCommand ? contextMonitorCommand : undefined,
     hookOpts,
     localCmd,
     localShellCmd,

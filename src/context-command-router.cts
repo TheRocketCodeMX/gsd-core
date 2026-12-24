@@ -33,6 +33,8 @@
 import fs = require('node:fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import path = require('node:path');
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- #143 CommonJS import
+import os = require('node:os');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import io = require('./io.cjs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -45,6 +47,10 @@ import planningWorkspace = require('./planning-workspace.cjs');
 import phaseLocator = require('./phase-locator.cjs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import phaseId = require('./phase-id.cjs');
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- #142 CommonJS `export =` module
+import contextHealthModule = require('./context-health.cjs');
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- #143 CommonJS `export =` module
+import contextBackup = require('./context-backup.cjs');
 
 const { ERROR_REASON } = io;
 const { makeInvalidArgs } = commandRoutingHub;
@@ -135,7 +141,7 @@ function routeContextCommand({ args, cwd, raw, error, ctx, _context, _core }: Ro
   routeHubCommandFamily({
     family: 'context',
     args,
-    subcommands: ['verify', 'provenance'],
+    subcommands: ['verify', 'provenance', 'health', 'setup', 'backup', 'archive'],
     handlers: {
       verify: () => {
         const today = new Date().toISOString().slice(0, 10);
@@ -149,6 +155,47 @@ function routeContextCommand({ args, cwd, raw, error, ctx, _context, _core }: Ro
         if (files.length === 0) return makeInvalidArgs('target', 'no matching CONTEXT file found', ERROR_REASON.USAGE);
         const reports = files.map((f) => context.verifyContextFile(cwd, f, today));
         c.output(reports.length === 1 ? reports[0] : reports, raw);
+      },
+      // #142: read-only decay check of the agent's memory. `--json` for every finding, else a short readable report.
+      health: () => {
+        const at = args.indexOf('--memory-dir');
+        if (at !== -1 && (!args[at + 1] || args[at + 1].startsWith('--'))) return makeInvalidArgs('memory-dir', 'context health --memory-dir requires a folder', ERROR_REASON.USAGE);
+        let backupStatusFile: string | undefined;
+        try { backupStatusFile = contextBackup.readSetup(ctx)?.backup.status_file; } catch { /* `context setup` reports it */ }
+        const report = contextHealthModule.contextHealth(ctx, { backupStatusFile, ...(at === -1 ? {} : { memoryDir: args[at + 1] }) });
+        if (args.includes('--json')) c.output(report, false);
+        else process.stdout.write(`${contextHealthModule.renderHealth(report)}\n`);
+      },
+      // #143: with no flags, what was decided (null = nothing yet). With --backup, record a decision.
+      setup: () => {
+        const flag = (name: string): string | undefined => { const i = args.indexOf(name); const v = i === -1 ? undefined : args[i + 1]; return v && !v.startsWith('--') ? v : undefined; };
+        for (const name of ['--backup', '--repo', '--name', '--account', '--status-file', '--reminders']) if (args.includes(name) && flag(name) === undefined) return makeInvalidArgs(name.slice(2), `context setup ${name} requires a value`, ERROR_REASON.USAGE);
+        const choice = flag('--backup');
+        if (choice === undefined) {
+          let setup: ReturnType<typeof contextBackup.readSetup> = null;
+          let problem: string | null = null;
+          try { setup = contextBackup.readSetup(ctx); } catch (err) { problem = (err as Error).message; process.exitCode = 1; }
+          c.output({ setup, problem, file: contextBackup.setupFile(ctx, os.homedir()), schedule_command: setup?.backup.choice === 'private-repo' ? contextBackup.scheduleCommand(ctx) : null }, false);
+          return;
+        }
+        const reminders = flag('--reminders');
+        if (reminders !== undefined && reminders !== 'on' && reminders !== 'off') return makeInvalidArgs('reminders', 'context setup --reminders takes on or off', ERROR_REASON.USAGE);
+        const result = contextBackup.configure(ctx, { choice, repo: flag('--repo'), name: flag('--name'), account: flag('--account'), statusFile: flag('--status-file'), ...(reminders ? { reminders: reminders === 'on' } : {}) });
+        if (!result.ok) return makeInvalidArgs('backup', `context setup: ${result.detail}`, ERROR_REASON.USAGE);
+        c.output(result, false);
+      },
+      // #143: run the backup, or with --restore-to bring the remote copy into an empty folder and compare it.
+      backup: () => {
+        const at = args.indexOf('--restore-to');
+        if (at !== -1 && (!args[at + 1] || args[at + 1].startsWith('--'))) return makeInvalidArgs('restore-to', 'context backup --restore-to requires an empty folder', ERROR_REASON.USAGE);
+        const result = at === -1 ? contextBackup.runBackup(ctx) : contextBackup.restore(ctx, args[at + 1]);
+        if (!result.ok) process.exitCode = 1;
+        c.output(result, false);
+      },
+      archive: () => {
+        const result = contextBackup.archive(ctx);
+        if (!result.ok) process.exitCode = 1;
+        c.output(result, false);
       },
       provenance: () => {
         const fileFlag = args.indexOf('--file');

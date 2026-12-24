@@ -346,7 +346,7 @@ Every command below is also a live `/gsd-*` slash command, grouped by purpose.
 
 ### Knowledge & Context
 
-- **`/gsd:context [seed|scout|flush|master] [--milestone] [--phase <N>] [--text]`** — Durable project knowledge: `seed` writes quality-stamped phase context capsules (+ MASTER-CONTEXT), `scout` confirms/refutes capsule facts against live code, `flush` is a calm knowledge checkpoint, `master` curates MASTER-CONTEXT to its ~150-line bound.
+- **`/gsd:context [seed|scout|flush|master|check|setup] [--milestone] [--phase <N>] [--text]`** — Durable project knowledge: `seed` writes quality-stamped phase context capsules (+ MASTER-CONTEXT), `scout` confirms/refutes capsule facts against live code, `flush` is a calm knowledge checkpoint, `master` curates MASTER-CONTEXT to its ~150-line bound.
 - **`/gsd:graphify [build|query <term>|status|diff]`** — Builds/queries/inspects the project knowledge graph in `.planning/graphs/`.
 - **`/gsd:mempalace-recall`** — Recalls prior decisions/patterns/surprises from MemPalace before planning.
 - **`/gsd:mempalace-capture [artifact-type]`** — Files a phase artifact into MemPalace, mirrors decisions into its temporal KG.

@@ -50,6 +50,7 @@ Hook text that reaches the model (advisories and block reasons) has control char
 | `gsd-phase-boundary.sh` | PostToolUse | bridged: `tool_result` for `write`, `edit` (opt-in `hooks.community`) |
 | `gsd-graphify-update.sh` | PostToolUse | bridged: `tool_result` for `bash` (opt-in `graphify.auto_update`, off under `CI`) |
 | `gsd-context-monitor.js` | PreCompact | bridged: `session_before_compact` |
+| `gsd-context-monitor.js` | SessionStart | unsupported: the reread after a compaction is registered for Claude Code only; Pi's session-start output is not verified |
 | `gsd-context-monitor.js` | PostToolUse, SubagentStop, Stop | unsupported: it reads context metrics the Claude statusline writes; Pi has no statusline to produce them |
 | `gsd-agent-isolation-guard.js` | PreToolUse | unsupported: it guards the isolation argument of Claude's `Agent` call; `gsd_dispatch` has no such parameter |
 | `gsd-config-reload.js` | FileChanged | unsupported: Pi 1.3.0 has no file-change event for extensions |

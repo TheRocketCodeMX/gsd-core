@@ -1132,6 +1132,7 @@ NEXT_STRATEGY=$(gsd_run query project strategy-plan --raw 2>/dev/null)   # the f
 **Also available:**
 - /gsd:roadmap — skip strategy and start building directly (creates the roadmap now, then points to discuss-phase)
   (declining a recommended step records a skip-ledger entry; the build loop honors whatever artifacts exist)
+- /gsd:context setup — decide where this project's knowledge lives and whether it is backed up (optional)
 
 ---
 ```
@@ -1150,6 +1151,8 @@ No strategy chain carries this transition and no ROADMAP.md exists yet, so the n
 /clear then:
 
 /gsd:roadmap — generate the roadmap, then start building
+
+Also available: /gsd:context setup — where this project's knowledge lives, and whether it is backed up (optional)
 
 ---
 ```

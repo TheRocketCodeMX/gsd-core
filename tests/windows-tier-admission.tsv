@@ -112,6 +112,7 @@ tests/fallow-runner.test.cjs	baseline (#6551)
 tests/faulty-deps.test.cjs	baseline (#6551)
 tests/feat-2483-review-claude-mds-guard.test.cjs	baseline (#6551)
 tests/feat-context-append.test.cjs	#6958: fork file: runs fork shell fences or path handling that needs a real Windows lane (FORK-DELTA, align-1.24.0)
+tests/feat-context-backup.test.cjs	#143: copies, line endings, locks and Git restores behave differently on a real Windows filesystem
 tests/feat-context-router.test.cjs	#6958: fork file: runs fork shell fences or path handling that needs a real Windows lane (FORK-DELTA, align-1.24.0)
 tests/features-index-gate.test.cjs	baseline (#6551)
 tests/fixture-builder.test.cjs	baseline (#6551)

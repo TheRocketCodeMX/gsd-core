@@ -15,6 +15,8 @@ Three keys in the `context_lifecycle` slice control the nudge. The two threshold
 | `context_lifecycle.hook_enabled` | `true` | `false` silences the flush messages (the PreCompact reminder included) |
 | `context_lifecycle.hook_warn_pct` | `90` | At or above this, one calm flush suggestion |
 | `context_lifecycle.hook_urge_pct` | `95` | At or above this, a single firmer repeat |
+| `context_lifecycle.backup_status_file` | none | A failed or overdue memory backup is reported at session start |
+| `context_lifecycle.backup_max_age_hours` | `24` | How old the last good backup may be |
 
 `context_lifecycle.enabled` is the master switch of the whole context capability: `false` silences the hook too. So does upstream's off switch `hooks.context_warnings: false`, read from the same scope. A non-numeric threshold falls back to its default.
 

@@ -155,6 +155,12 @@ Upstream-absorbed (shipped natively by upstream v1.6.1 — no longer fork-owned;
 - `gsd-core/templates/master-context.md`
 - `gsd-core/templates/milestone-capsule.md`
 - `gsd-core/workflows/context.md`
+- `gsd-core/workflows/context/modes/check.md` (#142)
+- `gsd-core/workflows/context/modes/setup.md` (#143)
+- `src/context-backup.cts` (#143: setup choices, backup, restore and archive of the agent's memory)
+- `tests/feat-context-backup.test.cjs`
+- `src/context-health.cts` (#142: read-only decay check of the agent's memory)
+- `tests/feat-context-health.test.cjs`
 - `src/context.cts`
 - `src/context-command-router.cts`
 - `tests/feat-context-append.test.cjs`
@@ -278,6 +284,14 @@ Marker/anchor details live in [`FORK-PATCHES.json`](FORK-PATCHES.json) (one entr
 | `tests/install-runtime-artifacts.test.cjs` | win32-copy | anchors-only | #100: the partial-copy failure is also injected into the file-by-file copy Windows uses |
 | `tests/windows-tier-admission.tsv` | identity | anchors-only | align-1.25.0: upstream #6958 replaced the size baselines with one admission line per tier file; the fork adds its nine fence-running files and `non-ascii-config-path` (#100), and drops the deleted perf-317 suite |
 | `tests/macos-tier-admission.tsv` | identity | anchors-only | align-1.25.0: as above, the fork's five macOS-tier files and `non-ascii-config-path` (#100) |
+| `tests/fixtures/hook-registration/run-scenarios.cjs` | context | anchors-only | #138: `gsd-context-monitor.js` also runs on Claude Code's SessionStart (reread after a compaction, backup status) |
+| `docs/reference/pi-hook-parity.md` | context | anchors-only | #138: `gsd-context-monitor.js` also runs on Claude Code's SessionStart (reread after a compaction, backup status) |
+| `hooks/hooks.json` | context | anchors-only | #138: `gsd-context-monitor.js` also runs on Claude Code's SessionStart (reread after a compaction, backup status) |
+| `bin/install.js` | context | anchors-only | #138: `gsd-context-monitor.js` also runs on Claude Code's SessionStart (reread after a compaction, backup status) |
+| `src/runtime-hooks-surface.cts` | context | anchors-only | #138: `gsd-context-monitor.js` also runs on Claude Code's SessionStart (reread after a compaction, backup status) |
+| `tests/hook-registration-table.test.cjs` | context | anchors-only | #138: rows are unique per file and event, not per file |
+| `pi/gsd.cjs` | context | anchors-only | #138: Pi disposition of the SessionStart registration |
+| `docs/reference/pi-parity-matrix.md` | context | anchors-only | #138: Pi disposition of the SessionStart registration |
 | `docs/reference/capability-manifest.md` | strategy | anchors-only | align-1.25.0: upstream's contract checks the role counts against the registry; the fork has 29 feature capabilities |
 | `tests/config.platform.test.cjs` | identity | anchors-only | align-1.16.0: the fork's #21 P1-3 'fresh config-new-project output is warning-free' test moved here from tests/config.test.cjs — upstream #5074's platform-split invariant forbids the USERPROFILE (windows-env-var) signal in the base file |
 | `scripts/docs-guard-registry.cjs` | identity | anchors-only | fork docs-guard readers registered (align-1.13.0 docs-guard registration), re-placed on upstream's list |

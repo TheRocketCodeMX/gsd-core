@@ -113,6 +113,7 @@ module.exports = {
   "tests/faulty-deps.test.cjs",
   "tests/feat-2483-review-claude-mds-guard.test.cjs",
   "tests/feat-context-append.test.cjs",
+  "tests/feat-context-backup.test.cjs",
   "tests/feat-context-router.test.cjs",
   "tests/features-index-gate.test.cjs",
   "tests/fixture-builder.test.cjs",

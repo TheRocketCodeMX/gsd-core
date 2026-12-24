@@ -16,16 +16,22 @@
 // 1. The statusline hook writes metrics to {os.tmpdir()}/claude-ctx-{session_id}.json
 // 2. This hook (PostToolUse) reads those metrics and, when used_pct crosses a
 //    threshold, injects a calm flush suggestion as additionalContext.
-// 3. On PreCompact it always emits a final flush + re-anchor reminder.
+// 3. On PreCompact, Claude Code hands this hook's stdout to the summary as instructions; the agent
+//    gets no turn (#138). So it says what the summary must keep. Other hosts keep the old reminder.
+// 3b. On SessionStart (Claude Code) after a compaction it tells the agent to reread its state, and
+//    on any start it reports a memory backup that failed or is overdue. Otherwise it is silent.
 // 4. Stop / SubagentStop are silent. A subagent (an input carrying agent_id,
 //    #6360) is silent on every event and touches no session file.
 //
 // Gates: only fires when GSD is active (a STATE.md at the .planning root, in the
 // active scope, or in any named project or workstream) and the context-lifecycle
-// hook is enabled in the active scope's config (resolveScope below).
+// hook is enabled in the active scope's config (resolveScope below); or when `context setup` (#143) turned the
+// reminders on for this project, which needs no .planning/.
 //
 // Debounce: DEBOUNCE_CALLS tool uses between warn messages to avoid spam;
 // severity escalation (warn -> urge) bypasses the debounce and fires once.
+// Once the handoff or knowledge files changed after a nudge, the climb is done: silent until the
+// next one (a compaction, or usage falling well below the threshold, starts it).
 //
 // Safety: this hook must NEVER crash the session. Every fs op is guarded; any
 // error results in a silent exit 0. It never spawns child processes (it never
@@ -49,7 +55,9 @@ const STALE_SECONDS = 60;    // ignore metrics older than 60s
 const DEBOUNCE_CALLS = 5;    // min tool uses between warn messages
 
 // Config defaults (overridable via .planning/config.json context_lifecycle.*).
-const DEFAULTS = { enabled: true, warnPct: 90, urgePct: 95 };
+const DEFAULTS = { enabled: true, warnPct: 90, urgePct: 95, backupStatusFile: null, backupMaxAgeHours: 24 };
+const AUTOPAUSE_LEAD_PCT = 5;   // with autopause on, nudge this far before its threshold
+const CLIMB_RESET_PCT = 10;     // usage this far below the threshold means a new climb
 
 // matrix1230-A K1: the active planning scope, resolved by upstream's own owners
 // (planning-workspace: GSD_PROJECT, then GSD_WORKSTREAM or the session/shared
@@ -137,7 +145,11 @@ function readConfig(cwd, scope) {
     const hookOn = (hookEnabled === undefined) ? DEFAULTS.enabled : Boolean(hookEnabled);
     const warn = get('context_lifecycle.hook_warn_pct', 'hook_warn_pct');
     const urge = get('context_lifecycle.hook_urge_pct', 'hook_urge_pct');
+    const backupFile = get('context_lifecycle.backup_status_file', 'backup_status_file');
+    const backupAge = get('context_lifecycle.backup_max_age_hours', 'backup_max_age_hours');
     return {
+      backupStatusFile: (typeof backupFile === 'string' && backupFile.trim() !== '') ? backupFile.trim() : null,
+      backupMaxAgeHours: (typeof backupAge === 'number' && backupAge > 0) ? backupAge : DEFAULTS.backupMaxAgeHours,
       enabled: masterOn && hookOn && hooksWarnings() !== false,
       warnPct: (typeof warn === 'number') ? warn : DEFAULTS.warnPct,
       urgePct: (typeof urge === 'number') ? urge : DEFAULTS.urgePct,
@@ -147,14 +159,15 @@ function readConfig(cwd, scope) {
   }
 }
 
-function warnMessage(usedPct) {
-  return `Context is ${usedPct}% used. Good moment for a knowledge checkpoint: ` +
-    `run /gsd:context flush — update MASTER-CONTEXT.md (supersede stale entries), ` +
-    `enrich the current phase capsule, and record position in STATE.md. Then carry on.`;
+function warnMessage(usedPct, hasBackup) {
+  return `Context is ${usedPct}% used. Good moment for a knowledge checkpoint: run /gsd:context flush — ` +
+    'update your own memory notes and MASTER-CONTEXT.md (supersede stale entries), enrich the current phase ' +
+    'capsule, and refresh the handoff: position in STATE.md, open actions, next step.' +
+    `${hasBackup ? ' Then run the memory backup.' : ''} Then carry on.`;
 }
 
-function urgeMessage(usedPct) {
-  return `${warnMessage(usedPct)} If you haven't flushed yet this session, do it now — ` +
+function urgeMessage(usedPct, hasBackup) {
+  return `${warnMessage(usedPct, hasBackup)} If you haven't flushed yet this session, do it now — ` +
     `knowledge not written down will not survive compaction.`;
 }
 
@@ -163,6 +176,81 @@ const PRECOMPACT_MESSAGE =
   'discoveries to the current phase capsule and MASTER-CONTEXT.md (run /gsd:context flush). ' +
   'After compaction, the first act is re-anchoring: read MASTER-CONTEXT.md + the phase ' +
   'capsule + the last SUMMARY, then run gsd-tools context verify.';
+
+// #138: Claude Code passes PreCompact stdout to the summary as instructions, so this speaks to the summary.
+const SUMMARY_INSTRUCTIONS =
+  'In the summary, always keep: decisions taken and the reason for each; what the user approved or rejected, in ' +
+  'their words; open actions and anything still running; the exact next step; and the paths of files being worked ' +
+  'on. Mark what was verified and what was only assumed.';
+
+const REREAD_MESSAGE =
+  'The conversation was just compacted. Before continuing, reread your state: MASTER-CONTEXT.md, the active phase ' +
+  'capsule, the last SUMMARY and STATE.md, and your memory index if you keep one. Then run gsd-tools context verify, ' +
+  're-check anything that may have changed since, and carry on from the recorded next step.';
+
+// The newest change to what a flush writes: STATE.md, MASTER-CONTEXT.md, handoffs, phase capsules, and the
+// agent's own memory folder (Claude Code keeps it beside the transcript). Names and times only, bounded.
+function newestKnowledgeChange(cwd, scope, transcriptPath) {
+  const root = path.join(cwd, '.planning');
+  let newest = 0;
+  const see = (file) => { try { const t = fs.statSync(file).mtimeMs; if (t > newest) newest = t; } catch { /* absent */ } };
+  const list = (dir) => { try { return fs.readdirSync(dir).slice(0, 512); } catch { return []; } };
+  for (const dir of new Set([root, scope.dir])) {
+    for (const name of list(dir)) if (/^(STATE|MASTER-CONTEXT)\.md$|^HANDOFF.*\.json$|^\.continue-here.*\.md$/.test(name)) see(path.join(dir, name));
+    for (const phase of list(path.join(dir, 'phases'))) {
+      for (const name of list(path.join(dir, 'phases', phase))) if (/CONTEXT\.md$/.test(name)) see(path.join(dir, 'phases', phase, name));
+    }
+  }
+  if (typeof transcriptPath === 'string' && path.isAbsolute(transcriptPath)) {
+    const memory = path.join(path.dirname(transcriptPath), 'memory');
+    for (const name of list(memory)) if (name.endsWith('.md')) see(path.join(memory, name));
+  }
+  return newest;
+}
+
+// With autopause on, its Stop hook asks for the pause at its own threshold; knowledge is saved before that.
+function effectiveWarnPct(cwd, warnPct) {
+  try {
+    const autopause = require('./lib/autopause-shared.js').autopauseConfig({ cwd });
+    if (autopause.enabled === true) return Math.min(warnPct, Math.max(1, autopause.threshold_used_pct - AUTOPAUSE_LEAD_PCT));
+  } catch { /* unreadable → the plain threshold */ }
+  return warnPct;
+}
+
+// The status file is data from outside this hook: only two dates are read from it, and only parsed dates are printed.
+function backupWarning(cwd, cfg) {
+  if (!cfg.backupStatusFile) return null;
+  const file = path.resolve(cwd, cfg.backupStatusFile.replace(/^~(?=[\\/]|$)/, os.homedir()));
+  const status = require('./lib/autopause-shared.js').readSmallJson(file);
+  const time = (value) => { const t = typeof value === 'string' ? Date.parse(value) : NaN; return Number.isFinite(t) ? t : null; };
+  const success = status && time(status.last_success);
+  const failure = status && time(status.last_error);
+  const at = (t) => `${new Date(t).toISOString().slice(0, 16)}Z`;
+  const ask = ' Tell the user, and check the backup before relying on it.';
+  if (failure && (!success || failure > success)) return `The memory backup failed at ${at(failure)}${success ? ` (last good one: ${at(success)})` : ''}.${ask}`;
+  if (!success) return `No successful memory backup is recorded.${ask}`;
+  if (Date.now() - success > cfg.backupMaxAgeHours * 3600 * 1000) return `The last memory backup is from ${at(success)}, older than expected.${ask}`;
+  return null;
+}
+
+// #143: a project without `.planning/` can opt in through `gsd-tools context setup`, which records the choice beside the
+// transcripts. Bounded read; anything unexpected counts as "not set up".
+function knowledgeSetup(transcriptPath) {
+  if (typeof transcriptPath !== 'string' || !path.isAbsolute(transcriptPath)) return null;
+  try {
+    const setup = require('./lib/autopause-shared.js').readSmallJson(path.join(path.dirname(transcriptPath), 'gsd-context.json'));
+    return setup && setup.version === 1 ? setup : null;
+  } catch { return null; }
+}
+
+const NOTES_REREAD_MESSAGE =
+  'The conversation was just compacted. Before continuing, reread your memory index and the note on the current state, ' +
+  're-check anything that may have changed since, and carry on from the recorded next step.';
+
+function notesNudge(usedPct) {
+  return `Context is ${usedPct}% used. Good moment to save what this conversation knows: update your memory notes ` +
+    '(decisions and approvals, the current state, the next step, and the index). Knowledge not written down will not survive compaction.';
+}
 
 let input = '';
 // Timeout guard: if stdin never closes (pipe issues on Windows/Git Bash), exit
@@ -194,14 +282,30 @@ process.stdin.on('end', () => {
 
     // GSD-active gate: no STATE.md in any planning scope under cwd → stay silent (all events).
     const scope = resolveScope(cwd);
-    if (!gsdActive(cwd, scope)) return;
+    const active = gsdActive(cwd, scope);
+    const setup = knowledgeSetup(data.transcript_path);
+    if (!active && !(setup && setup.reminders === true)) return;
 
     const cfg = readConfig(cwd, scope);
     if (!cfg.enabled) return;
+    if (!cfg.backupStatusFile && setup && setup.backup && typeof setup.backup.status_file === 'string') cfg.backupStatusFile = setup.backup.status_file;
 
-    // PreCompact always emits (regardless of metrics/thresholds).
+    // PreCompact always emits (regardless of metrics/thresholds). CLAUDE_PROJECT_DIR is set by Claude Code for its hooks.
     if (event === 'PreCompact') {
-      emit(PRECOMPACT_MESSAGE, event);
+      if (process.env.CLAUDE_PROJECT_DIR) process.stdout.write(SUMMARY_INSTRUCTIONS);
+      else emit(PRECOMPACT_MESSAGE, event);
+      return;
+    }
+
+    if (event === 'SessionStart') {
+      const compacted = data.source === 'compact';
+      if (compacted && data.session_id) {
+        try { fs.unlinkSync(path.join(os.tmpdir(), `claude-ctx-${data.session_id}-warned.json`)); } catch { /* none */ }
+      }
+      let backup = null;
+      try { backup = backupWarning(cwd, cfg); } catch { /* unreadable → nothing to report */ }
+      const parts = [compacted ? (active ? REREAD_MESSAGE : NOTES_REREAD_MESSAGE) : null, backup].filter(Boolean);
+      if (parts.length > 0) emit(parts.join('\n\n'), event);
       return;
     }
 
@@ -233,8 +337,14 @@ process.stdin.on('end', () => {
     const usedPct = metrics.used_pct;
     if (typeof usedPct !== 'number') return;
 
-    // Below the warn threshold → nothing to suggest.
-    if (usedPct < cfg.warnPct) return;
+    // Below the warn threshold → nothing to suggest. Well below it, the next climb starts afresh.
+    const warnPct = effectiveWarnPct(cwd, cfg.warnPct);
+    if (usedPct < warnPct) {
+      if (usedPct < warnPct - CLIMB_RESET_PCT) {
+        try { fs.unlinkSync(path.join(tmpDir, `claude-ctx-${sessionId}-warned.json`)); } catch { /* none */ }
+      }
+      return;
+    }
 
     const currentLevel = (usedPct >= cfg.urgePct) ? 'urge' : 'warn';
 
@@ -252,6 +362,12 @@ process.stdin.on('end', () => {
     }
     warnData.callsSinceWarn = (warnData.callsSinceWarn || 0) + 1;
 
+    // Knowledge was saved after the last nudge of this climb: nothing more to ask for.
+    if (!firstWarn && warnData.lastNudgeAt > 0 && newestKnowledgeChange(cwd, scope, data.transcript_path) > warnData.lastNudgeAt) {
+      try { fs.writeFileSync(warnPath, JSON.stringify(warnData)); } catch { /* ignore */ }
+      return;
+    }
+
     // Escalation (warn -> urge) bypasses the debounce and fires once.
     const escalated = currentLevel === 'urge' && warnData.lastLevel === 'warn';
 
@@ -264,9 +380,10 @@ process.stdin.on('end', () => {
     // Fire: reset debounce counter and record the level.
     warnData.callsSinceWarn = 0;
     warnData.lastLevel = currentLevel;
+    warnData.lastNudgeAt = Date.now();
     try { fs.writeFileSync(warnPath, JSON.stringify(warnData)); } catch { /* ignore */ }
 
-    const message = currentLevel === 'urge' ? urgeMessage(usedPct) : warnMessage(usedPct);
+    const message = !active ? notesNudge(usedPct) : currentLevel === 'urge' ? urgeMessage(usedPct, cfg.backupStatusFile !== null) : warnMessage(usedPct, cfg.backupStatusFile !== null);
     emit(message, event);
   } catch {
     // Silent fail — a hook must never block or crash the session. Declared

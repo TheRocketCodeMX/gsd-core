@@ -383,7 +383,7 @@ describe('feat: context-monitor calm knowledge-flush hook', () => {
 
   // align-1.25.0: upstream #7029 rewrites ITS monitor's warnings while autopause is on. The fork's nudge asks for a
   // knowledge flush, not a pause, so autopause changes nothing here; the Stop hook alone asks for the pause.
-  test('autopause on: the calm nudge is byte-identical to autopause off', () => {
+  test('autopause on: the calm nudge itself is byte-identical to autopause off', () => {
     const messages = [true, false].map((enabled) => {
       const sid = uniqueSession();
       const dir = makeProject({ config: { autopause: { enabled } } });
@@ -396,5 +396,135 @@ describe('feat: context-monitor calm knowledge-flush hook', () => {
     });
     assert.equal(messages[0], messages[1]);
     assert.match(messages[0], /context flush/);
+  });
+
+  // #138 ------------------------------------------------------------------------------------------
+  const inHook = (opts, fn) => {
+    const sid = uniqueSession();
+    const dir = makeProject(opts);
+    try { return fn(sid, dir); } finally { purge(sid, dir); }
+  };
+  const says = (out) => { const p = parse(out); return p ? p.additionalContext : ''; };
+  const later = (file, ms = 5000) => { const at = new Date(Date.now() + ms); fs.utimesSync(file, at, at); };
+
+  test('#138: the nudge covers memory and the handoff, and names the backup only when one is configured', () => {
+    inHook({}, (sid, dir) => {
+      writeMetrics(sid, 91);
+      const msg = says(runHook({ sid, cwd: dir }));
+      assert.match(msg, /memory notes/); assert.match(msg, /handoff/); assert.doesNotMatch(msg, /backup/);
+    });
+    inHook({ config: { context_lifecycle: { backup_status_file: 'status.json' } } }, (sid, dir) => {
+      writeMetrics(sid, 91);
+      assert.match(says(runHook({ sid, cwd: dir })), /run the memory backup/);
+    });
+  });
+
+  test('#138: once knowledge was saved after the nudge, the climb is silent, urge included', () => {
+    for (const where of ['state', 'memory']) {
+      inHook({}, (sid, dir) => {
+        const transcript = path.join(dir, 'transcripts', 't.jsonl');
+        const note = path.join(dir, 'transcripts', 'memory', 'fact.md');
+        fs.mkdirSync(path.dirname(note), { recursive: true }); fs.writeFileSync(note, 'x');
+        const extra = { transcript_path: transcript };
+        writeMetrics(sid, 91);
+        assert.ok(says(runHook({ sid, cwd: dir, extra })), 'the first nudge');
+        later(where === 'state' ? path.join(dir, '.planning', 'STATE.md') : note);
+        for (let n = 0; n < 7; n += 1) assert.equal(parse(runHook({ sid, cwd: dir, extra })), null, `${where}: call ${n}`);
+        writeMetrics(sid, 96);
+        assert.equal(parse(runHook({ sid, cwd: dir, extra })), null, `${where}: urge`);
+      });
+    }
+  });
+
+  test('#138: a compaction, or usage falling well below the threshold, starts a new climb', () => {
+    for (const how of ['compact', 'fall']) {
+      inHook({}, (sid, dir) => {
+        writeMetrics(sid, 91);
+        assert.ok(says(runHook({ sid, cwd: dir })));
+        later(path.join(dir, '.planning', 'STATE.md'), 1);
+        if (how === 'compact') runHook({ sid, cwd: dir, event: 'SessionStart', extra: { source: 'compact' } });
+        else { writeMetrics(sid, 40); runHook({ sid, cwd: dir }); }
+        assert.equal(fs.existsSync(warnedPath(sid)), false, `${how}: the climb is forgotten`);
+        writeMetrics(sid, 91);
+        assert.ok(says(runHook({ sid, cwd: dir })), `${how}: nudged again`);
+      });
+    }
+  });
+
+  test('#138: on Claude Code PreCompact speaks to the summary in plain text; other hosts keep the envelope', () => {
+    inHook({}, (sid, dir) => {
+      const claude = runHook({ sid, cwd: dir, event: 'PreCompact', env: { CLAUDE_PROJECT_DIR: dir } });
+      assert.match(claude, /^In the summary, always keep/); assert.match(claude, /next step/); assert.match(claude, /approved or rejected/);
+      const other = parse(runHook({ sid, cwd: dir, event: 'PreCompact', env: { CLAUDE_PROJECT_DIR: '' } }));
+      assert.equal(other.hookEventName, 'PreCompact');
+    });
+  });
+
+  test('#138: SessionStart asks for a reread only after a compaction', () => {
+    inHook({}, (sid, dir) => {
+      const msg = parse(runHook({ sid, cwd: dir, event: 'SessionStart', extra: { source: 'compact' } }));
+      assert.equal(msg.hookEventName, 'SessionStart'); assert.match(msg.additionalContext, /reread your state/);
+      for (const source of ['startup', 'resume', 'clear']) assert.equal(runHook({ sid, cwd: dir, event: 'SessionStart', extra: { source } }), '', source);
+    });
+    inHook({ gsdActive: false }, (sid, dir) => assert.equal(runHook({ sid, cwd: dir, event: 'SessionStart', extra: { source: 'compact' } }), ''));
+    inHook({ config: { hooks: { context_warnings: false } } }, (sid, dir) => assert.equal(runHook({ sid, cwd: dir, event: 'SessionStart', extra: { source: 'compact' } }), ''));
+    inHook({}, (sid, dir) => assert.equal(runHook({ sid, cwd: dir, event: 'SessionStart', extra: { source: 'compact', agent_id: 'a1' } }), ''));
+  });
+
+  test('#138: a failed, overdue or missing backup is reported at session start; a good one is silent', () => {
+    const ago = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString();
+    const cases = [
+      [{ last_success: ago(1) }, ''],
+      [{ last_success: ago(1), last_error: ago(5) }, ''],
+      [{ last_success: ago(5), last_error: ago(1) }, /failed at/],
+      [{ last_error: ago(1) }, /failed at/],
+      [{ last_success: ago(30) }, /older than expected/],
+      ['not json', /No successful memory backup/],
+      [null, /No successful memory backup/],
+      [{ last_success: 'text that is not a date' }, /No successful memory backup/],
+    ];
+    for (const [status, want] of cases) {
+      inHook({ config: { context_lifecycle: { backup_status_file: 'status.json' } } }, (sid, dir) => {
+        if (status !== null) fs.writeFileSync(path.join(dir, 'status.json'), typeof status === 'string' ? status : JSON.stringify(status));
+        const msg = says(runHook({ sid, cwd: dir, event: 'SessionStart', extra: { source: 'startup' } }));
+        if (want === '') assert.equal(msg, '', JSON.stringify(status)); else assert.match(msg, want, JSON.stringify(status));
+        assert.doesNotMatch(msg, /text that is not a date/, 'file content is never echoed');
+      });
+    }
+  });
+
+  test('#138: with autopause on, the nudge comes before its threshold', () => {
+    inHook({ config: { autopause: { enabled: true, threshold_used_pct: 75 } } }, (sid, dir) => {
+      writeMetrics(sid, 69); assert.equal(parse(runHook({ sid, cwd: dir })), null);
+      writeMetrics(sid, 70); assert.ok(says(runHook({ sid, cwd: dir })));
+    });
+    inHook({ config: { autopause: { enabled: false, threshold_used_pct: 75 } } }, (sid, dir) => {
+      writeMetrics(sid, 80); assert.equal(parse(runHook({ sid, cwd: dir })), null);
+    });
+  });
+
+  test('#138: every new message keeps the calm tone', () => {
+    inHook({ config: { context_lifecycle: { backup_status_file: 'none.json' } } }, (sid, dir) => {
+      writeMetrics(sid, 96);
+      const all = [runHook({ sid, cwd: dir }), runHook({ sid, cwd: dir, event: 'SessionStart', extra: { source: 'compact' } }), runHook({ sid, cwd: dir, event: 'PreCompact', env: { CLAUDE_PROJECT_DIR: dir } })];
+      for (const m of all) { assert.ok(m); assert.doesNotMatch(m, /CRITICAL|URGENT|immediately|\bSTOP\b/); }
+    });
+  });
+
+  test('#143: without .planning/, the recorded setup switches the reminders on, and off means silent', () => {
+    inHook({ gsdActive: false }, (sid, dir) => {
+      const extra = { transcript_path: path.join(dir, 't.jsonl') };
+      const setup = (v) => fs.writeFileSync(path.join(dir, 'gsd-context.json'), typeof v === 'string' ? v : JSON.stringify(v));
+      const nudge = () => { writeMetrics(sid, 92); return runHook({ sid, cwd: dir, event: 'PostToolUse', extra }); };
+      assert.equal(parse(nudge()), null);
+      for (const off of ['{', { version: 2, reminders: true }, { version: 1, reminders: false }]) { setup(off); assert.equal(parse(nudge()), null, JSON.stringify(off)); }
+      setup({ version: 1, reminders: true, backup: { choice: 'private-repo', status_file: path.join(dir, 'absent.json') } });
+      const said = says(nudge());
+      assert.match(said, /update your memory notes/);
+      assert.doesNotMatch(said, /gsd:context flush|STATE\.md/, 'nothing that needs .planning/');
+      const start = says(runHook({ sid, cwd: dir, event: 'SessionStart', extra: { ...extra, source: 'compact' } }));
+      assert.match(start, /reread your memory index/);
+      assert.match(start, /No successful memory backup/);
+    });
   });
 });
