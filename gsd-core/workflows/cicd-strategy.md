@@ -32,6 +32,8 @@ ls "${PROJECT_DIR}/CICD-STRATEGY.md" >/dev/null 2>&1 && echo "EXISTS" || echo "N
 
 **Text mode** (`--text` OR `workflow.text_mode: true`): replace every `AskUserQuestion` with a plain-text numbered list.
 
+**If `--diagnose`:** read `@~/.claude/gsd-core/references/symptom-to-cause.md`, follow it from the stated symptom, then **EXIT** without writing a strategy.
+
 **If `EXISTS` and not `--auto`:** ask Update / View / Skip (header "Strategy"). On Skip: exit ("Existing CICD-STRATEGY.md preserved."). On View: show then Update/Skip.
 
 ## Step 2: Load context
@@ -79,6 +81,7 @@ The number that decides the pipeline's shape is the **suite wall clock** — and
 **MEASURE — run the command, don't ask:**
 
 - **Suite wall clock** *(the C1 trigger)* — read the **last row** of TEST-STRATEGY.md's `## Suite health` table and use it (append-only, so last-in-file is newest; same-date ties break by file order — `transition.md`'s one baseline-selection rule; `wall_clock` is **integer ms**; a legacy `wall_clock (s)` row or bare small integer is seconds — ×1000, as `transition.md` does); run `time <test command>` **only when** no measured row exists — never re-time a recorded number or mint a second dated value for one fact. If the repo has no code yet (greenfield at strategy time), record `unmeasured — assume under budget; re-measure at the first milestone with a real suite` and **default to C0**.
+- **Gate, minutes per change, repeats** *(the C1-c trigger)* — `gsd_run project ci-health`; record its numbers. No gate → that is the first card, before any rung.
 - **Merges/week** *(the C3 trigger)* — `MERGES_90D` ÷ 13. **Contributors** *(the trunk-based 15-vs-16 threshold)* — `CONTRIBUTORS_90D`.
 - **Existing CI surface** *(brownfield input)* — the `.github/workflows` listing plus the `schedule:` / `matrix:` greps from Step 2; each one found needs a forcing fact or a rung-down card.
 - **Flake evidence** *(the C2-a trigger)* — ask the CI platform, not the user: `gh run list --status failure --limit 50` re-run patterns, or an existing quarantine/skip list in the test config.
@@ -100,7 +103,7 @@ The number that decides the pipeline's shape is the **suite wall clock** — and
 
 **The reverse holds too:** if the user has a genuine VPC/regulatory constraint and you were about to recommend GHA hosted runners, the cloud-native exception (or self-hosted runners in their VPC behind GHA) is the right call — don't dogmatically default.
 
-Pricing context if cost comes up: GHA Linux $0.006/min 2-core ($0.002 1-core; 2,000–3,000 free min/mo), Cloud Build $0.006/min + 2,500 free min/mo, Azure $40/parallel-job unlimited minutes. Stay on hosted runners until the bill clears the free tier plus low-hundreds $/mo; then managed third-party runners before DIY self-hosted; never self-hosted on public repos.
+Pricing: the reference's *Pricing anchors*. Stay on hosted runners until the bill passes low hundreds $/mo; never self-hosted on public repos.
 
 ## Step 4: Auth + secrets
 
@@ -134,7 +137,7 @@ Use the reference's **CI rung ladder**. The rungs are **independently triggered,
 
 > **Solo or 2–3 people · no production users yet · full suite under ten minutes → Rung C0 + Rung D0. One workflow file. One job.**
 >
-> `on: [pull_request, push:main]` → lint · typecheck · the whole test suite · build. Plus `concurrency: cancel-in-progress`, `retention-days: 7`, a branch ruleset making that check required on `main`, and the six free supply-chain settings. Deploy is one command with one-command rollback.
+> `on: [pull_request, push:main]` → lint · typecheck · the whole test suite · build. Plus cancelling older PR runs (never on `main`), `retention-days: 7`, a branch ruleset making that check required on `main`, and the six free supply-chain settings. Deploy is one command with one-command rollback.
 >
 > **No nightly. No matrix. No merge queue. No staging. No canary. No preview environments.**
 >
@@ -163,7 +166,7 @@ Never present the floor apologetically. "We'll start small and grow into the rea
 
 **A matrix is justified only by a promise you have made to someone:** you publish a library/CLI and support N runtime versions or M OSes (matrix **exactly the supported set** — the support policy defines the legs, not curiosity) · users run your software on OSes you don't develop on · a documented compatibility requirement in `PROJECT.md` / the README. **Not justified by** "good practice", "we might support Windows later", "the template had it."
 
-**State the cost:** each combination is a separately billed job and each rounds partial minutes up **independently** — a 6-leg matrix on a 40-second job bills ~6 minutes, not ~4, against a 2,000-minute (Free) allowance.
+**State the cost:** each combination is a separate job that rounds up **on its own** — six legs of 40 seconds bill 6 minutes, not 4.
 
 **Rung-down check (brownfield):** a matrix with no supported-platform promise behind it gets cut to one leg — record "restore leg X when we promise to support X."
 
@@ -298,7 +301,7 @@ Next: /gsd:roadmap   (regen the roadmap; the build loop plans against this strat
 - Pipeline map filled: PR gate ≤10 min (unit + fast medium + 3–7 smoke e2e); a second stage present only with its named C1 trigger; flaky quarantine policy + merge-queue trigger recorded
 - **Every scheduled job has a named owner and a triage SLA**, or there are no scheduled jobs; **a matrix is justified by a supported-platform promise, or absent**
 - Delivery rung matched to production-user exposure + blast radius; staging/canary pushbacks applied; promotion triggers recorded
-- The free-six supply-chain table stakes recommended plus explicit artifact retention and `concurrency: cancel-in-progress`; SLSA/cosign/SBOM ceremony deferred with triggers
+- The free-six supply-chain table stakes recommended plus explicit artifact retention and cancelling older PR runs; SLSA/cosign/SBOM ceremony deferred with triggers
 - Meta-tell check passed in both directions (every ON capability has a forcing fact; no ignored requirement; no CI theatre)
 - CICD-STRATEGY.md written and committed (when commit_docs is true)
 - User directed to /gsd:roadmap

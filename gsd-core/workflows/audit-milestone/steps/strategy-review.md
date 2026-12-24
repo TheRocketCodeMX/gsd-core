@@ -7,7 +7,7 @@ _GSD_SHIM_NAME="gsd-tools.cjs"; _GSD_RUNTIME_ROOT="${RUNTIME_DIR:-$(git rev-pars
 gsd_run project strategies
 ```
 
-No `strategies` and no `decision_logs` → print nothing and go back to the audit.
+When a CI/CD strategy exists, also run `gsd_run project ci-health` and compare it with the numbers recorded there. No `strategies` and no `decision_logs` → print nothing and go back to the audit.
 
 For each strategy file, read only its recorded triggers, assumptions and deferred items, and compare each one with something you can **observe**: the code and its configuration, Git history, CI runs, the platform's own numbers when a read-only command shows them. Examples: a component past its stated load, a second team or deployer, first real users, a new kind of data, a CI bill above the estimate, a new frontend.
 

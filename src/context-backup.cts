@@ -144,8 +144,18 @@ function githubVisibility(slug: string, account?: string): string | null {
 /** owner/repo when every push goes to exactly one github.com address, else null. */
 function pushSlug(repo: string): string | null {
   const urls = git(repo, ['remote', 'get-url', '--push', '--all', 'origin']);
-  if (!urls.ok || urls.out.split('\n').length !== 1) return null;
-  const m = urls.out.match(/^(?:https:\/\/(?:[^@/]+@)?github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/);
+  return urls.ok ? githubSlug(urls.out) : null;
+}
+
+/** owner/repo this clone reads from (#155). For questions only: a push asks `pushSlug`. */
+function fetchSlug(repo: string): string | null {
+  const url = git(repo, ['remote', 'get-url', 'origin']);
+  return url.ok ? githubSlug(url.out) : null;
+}
+
+/** Exactly one github.com address, else null. */
+function githubSlug(url: string): string | null {
+  const m = url.match(/^(?:https:\/\/(?:[^@/]+@)?github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/);
   return m ? m[1] : null;
 }
 
@@ -310,4 +320,4 @@ function scheduleCommand(ctx: ProjectContext): string {
   return [process.execPath, resolveGsdToolsPath(), '--cwd', rootOf(ctx), 'context', 'backup'].map(shellSingleQuote).join(' ');
 }
 
-export = { scheduleCommand, gitRemote, confirmRemote, configure, readSetup, runBackup, restore, archive, setupFile, pushSlug };
+export = { fetchSlug, scheduleCommand, gitRemote, confirmRemote, configure, readSetup, runBackup, restore, archive, setupFile, pushSlug };

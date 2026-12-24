@@ -564,6 +564,7 @@ export const FORK_UNDECLARED_VERBS: readonly string[] = deepFreeze([
   'grounding',
   'learn',
   'project',
+  'project.ci-health',
   'project.exposure',
   'project.guards',
   'project.mode',

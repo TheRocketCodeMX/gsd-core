@@ -101,6 +101,9 @@ Fork-owned wholesale — upstream has no version of these. During realignment, *
 - `gsd-core/workflows/testing-strategy/steps/suite-tune-up.md`
 - `capabilities/strategy/capability.json`
 - `src/project-command-router.cts`
+- `src/ci-health.cts` (#155: gate, minutes and repeats from GitHub's records)
+- `gsd-core/references/symptom-to-cause.md` (#155)
+- `tests/feat-ci-health.test.cjs`
 - `src/access-guards.cts` (#154: access checks commented out or postponed)
 - `gsd-core/references/access-rules.md` (#154)
 - `tests/feat-access-guards.test.cjs`

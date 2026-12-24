@@ -1401,6 +1401,7 @@
     "grounding",
     "learn",
     "project",
+    "project.ci-health",
     "project.exposure",
     "project.guards",
     "project.mode",

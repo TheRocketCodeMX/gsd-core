@@ -20,7 +20,7 @@
  *
  * Arg indexing (preserved exactly from the original case):
  *   args[0] = 'project'     (family — matched by dispatchCapabilityCommand)
- *   args[1] = subcommand    (mode | strategy-plan | strategy-skipped | strategy-done | strategies | exposure | guards)
+ *   args[1] = subcommand    (mode | strategy-plan | strategy-skipped | strategy-done | strategies | exposure | guards | ci-health)
  *   args[2] = skill (strategy-skipped) | step (strategy-done)
  *
  * Subcommand roster comes from PROJECT_SUBCOMMANDS (derived from
@@ -57,6 +57,7 @@ interface ProjectModule {
   cmdProjectStrategyDone(ctx: ProjectCtx, step: string | undefined, raw: boolean): void;
   cmdProjectStrategies(ctx: ProjectCtx, brief: boolean, raw: boolean): void;
   cmdProjectExposure(ctx: ProjectCtx, raw: boolean): void;
+  cmdProjectCiHealth(ctx: ProjectCtx, slug: string | undefined, raw: boolean): void;
   cmdProjectGuards(ctx: ProjectCtx, files: string[], raw: boolean): void;
 }
 
@@ -88,6 +89,7 @@ function routeProjectCommand({ args, raw, error, ctx, _project }: RouteProjectCo
       'strategy-done': () => project.cmdProjectStrategyDone(ctx, args[2], raw),
       'strategies': () => project.cmdProjectStrategies(ctx, args.includes('--brief'), raw),
       'exposure': () => project.cmdProjectExposure(ctx, raw),
+      'ci-health': () => project.cmdProjectCiHealth(ctx, args[2] && !args[2].startsWith('--') ? args[2] : undefined, raw),
       'guards': () => project.cmdProjectGuards(ctx, args.slice(2).filter((a) => !a.startsWith('--')), raw),
     },
     error,

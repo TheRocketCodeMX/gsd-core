@@ -33,6 +33,30 @@ Pure, dependency-light, logic-dense code: **money/currency (integer minor units 
 - Don't test framework/library code, trivial accessors, or **mock behavior** (testing a mock means you violated behavior-testing).
 - Don't chase a coverage % as a goal; chase behavior coverage + mutation score on critical modules.
 
+## Smarter, not more — why suites grow, and what stops it
+
+Every step of a project can add tests: TDD, gap filling, escaped bugs, characterisation, coverage. If only the tune-up removes any, the suite grows with the calendar, not with the behaviour. The rules:
+
+1. **Look before you add.** Search for the test that already covers the behaviour, and extend it: a row in its table, an assertion, a stronger input. A new test needs a **new behaviour**; a new file needs a new subject. Say in the summary which one it was.
+2. **Never multiply the inputs.** Roles × states × types × dates is what grows exponentially: five roles, six states and four types are 120 tests that prove one rule. Instead: the rule as a **decision table** (one row per outcome, not per combination); a **property test** for what must always hold; **pairs** of values when several options interact; plus one example for each fault you have really seen.
+3. **Characterisation tests have an end date.** They pin old behaviour, bugs included, so that a change is safe. When the new code passes them and is live, move the behaviours that must last to normal tests at the right level, and delete the rest. Record the date when you write them. Kept for ever, they freeze the bugs.
+4. **Two tests that catch the same faults are one test.** Removing a test needs proof: with the mutation tool or a few faults planted by hand, what the suite catches must not drop. A person agrees. Never "because it is slow".
+5. **Check the fact, not the sentence.** A test that compares the exact text a person reads breaks with every wording change, and teaches the team to ignore red. Compare the code, the number, the state.
+6. **Count the preparation.** A 10-second test that needs three minutes of build and containers costs three minutes. Move it down a level, or let more tests share what it starts.
+7. **Having tests is not having a gate.** Ask: *what happens when this suite is red?* If the answer is "we merge anyway" or "nobody looks", more tests add cost and no safety. Fix the gate first (`cicd-strategy.md`).
+
+### Running only what is affected
+
+Not a default: **while the whole suite fits the budget, run all of it.** When it no longer does:
+
+- **While coding:** the tests related to the change (`vitest related`, `jest --findRelatedTests`, `pytest --testmon`, `nx affected`, `turbo --filter`; check the current name in the tool's docs).
+- **On the change:** affected tests **plus a fixed set that always runs**: smoke, access to every route, contracts.
+- **On the main branch:** everything. This is what catches the wrong guess.
+- **When in doubt, everything:** configuration, lockfile, shared fixtures, build files, a migration, or a tool that cannot tell.
+- **Watch what escapes.** A failure on the main branch that the affected set missed is a hole in the selection: add the case to "when in doubt".
+
+**Read the share as architecture.** If a normal change affects more than about half of the suites (our heuristic), selecting tests saves little: the code is coupled. Take that number to `/gsd:recommend-architecture` instead of buying machines.
+
 ## TDD — honestly
 
 The defensible mandate is **always strong, INDEPENDENT tests** — not "always TDD, even for simple." The evidence is clear that what drives the quality benefit is **granularity + test existence + independence**, not test-first *ordering* (controlled studies found test-first vs test-after didn't differ; granularity did; the design-improvement claim for ordering is contested, not established). So **mandate: behavior-level tests + small increments + a regression floor.** Keep the **RED step** (watch a test fail) so tests actually test something.
@@ -78,6 +102,7 @@ Measured per milestone against the `## Suite health` baseline table in TEST-STRA
 | **T2 — ms/test trend** | cost-per-test >~25 % above the milestone baseline **and** the absolute wall-clock delta ≥ 250 ms (the noise floor that keeps millisecond precision from flapping on tiny suites) — a *structural* regression (config, setup, cache, accidental serialization) | Tune-up scheduled at milestone close |
 | **T3 — container churn** | containers-started growing faster than suite count | Tune-up scheduled at milestone close |
 | **T4 — backstop** | suite grew >~40 % since the last tune-up and none happened | Tune-up scheduled at milestone close |
+| **T5 — paid minutes** | machine minutes per change (`gsd_run project ci-health`) rose >~25 % since the last row while the behaviours did not | Diagnose first (`symptom-to-cause.md`): sharding hides this one, because the wait stays flat while the bill grows |
 
 **Volume vs regression — the distinction that picks the remedy:** flat ms/test with a rising total is **volume, not a regression** — the suite is healthy and simply bigger, and the remedy is tiering/sharding (the CI ladder's C1), not tuning. **Sharding shortens the wait, not the bill:** every shard is billed on its own and rounds up, so when minutes are the problem (C1-c) move a tier off the PR or remove duplicate coverage instead. A **mix shift concentrated in newly-added tiers or files** (a new, heavier tier the strategy prescribes, with nothing pre-existing decayed) is **also volume, not tuning** — GSD's own heuristic: attribute the rise to the files added this phase before scheduling a tune-up. Only a rise in files that already existed is the structural regression the tune-up exists for.
 

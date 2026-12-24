@@ -531,6 +531,7 @@ Fork-owned references (`docs/FORK-DELTA.md` — `strategy`, `fidelity`, `groundi
 | `strategy-flow.md` | The selection policy over `strategy-chain.md` — archetype → recommended path, `## Strategy Plan` + skip-ledger semantics. |
 | `strategy-standalone.md` | Fork (`strategy` capability): how a strategy runs on its own in an existing repository without PROJECT.md, and how it respects the decisions already recorded there (#150). |
 | `access-rules.md` | Fork (`strategy` capability): how "deny by default" is built, proven and reviewed: route group, public list, every-route test, ownership, fail closed, files, leaked keys (#154). |
+| `symptom-to-cause.md` | Fork (`strategy` capability): from one measured symptom to the strategy decision that causes it, and what each strategy measures and can reopen (#155). |
 | `product-discovery.md` | Reference for `/gsd-discover-product` — real demand vs interest, the narrowest wedge, outcome-framed success, the four product risks. |
 | `domain-modeling.md` | Reference for `/gsd-model-domain` — lightweight strategic DDD: shared language, subdomain distillation, optional bounded contexts. |
 | `architecture-decision.md` | Reference for `/gsd-recommend-architecture` — two-axis, complexity-matched architecture recommendation captured as an ADR. |
@@ -897,6 +898,7 @@ Full listing: `gsd-core/bin/lib/*.cjs`.
 | `learn.cjs` | Fork (`learn` capability): `/gsd-learn` core — `learn-catalog.md` concept-graph parsing, prerequisite chains, per-project learning progress read/update, and the next-concept query (`parseCatalog`, `prereqChain`, `cmdCatalog`, `cmdNode`, `cmdProgressRead`, `cmdProgressUpdate`, `cmdNext`); compiled from `src/learn.cts`, gitignored |
 | `project-command-router.cjs` | Fork (`strategy` capability): manifest-backed `gsd-tools project.*` subcommand router — PROJECT.md `## Mode` and `## Strategy Plan` lifecycle queries; compiled from `src/project-command-router.cts`, gitignored |
 | `access-guards.cjs` | Fork (`strategy` capability): finds access checks that were commented out or postponed, skips tests, and says what it cannot prove (#154) |
+| `ci-health.cjs` | Fork (`strategy` capability): measures from GitHub's records the state of the checks at each merge, minutes per change and per step, repeats and red streaks (#155) |
 | `strategy-sources.cjs` | Fork (`strategy` capability): finds strategy files, existing decision logs, documents and rules files, with or without PROJECT.md; tells whether committing `.planning/` would publish it (#150) |
 | `project.cjs` | Fork (`strategy` capability): structured, placeholder-aware reads of PROJECT.md's `## Mode` (origin / design-input / code-quality, `has_provided_design`) and `## Strategy Plan` (recommended steps + skip-ledger) sections; compiled from `src/project.cts`, gitignored |
 

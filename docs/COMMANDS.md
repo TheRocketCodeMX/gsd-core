@@ -702,6 +702,8 @@ Decide where the system runs: the cloud, the compute rung per component (serverl
 
 ### `/gsd-cicd-strategy`
 
+> `--diagnose [symptom]` starts from a problem instead of writing a strategy; see [Diagnose a slow or expensive pipeline](how-to/diagnose-a-slow-or-expensive-pipeline.md).
+
 Decide where CI runs, how it authenticates to the cloud, the CI rung and the delivery rung, each rung above the floor justified by a measured fact. Writes `CICD-STRATEGY.md`.
 
 | Flag | Description |
