@@ -734,12 +734,12 @@ describe('spawn-timeout-below-backstop: the shipped baseline', () => {
     assert.ok(baselineFile['tests/helpers/git-fixture.cjs'] >= 1);
   });
 
+  // FORK (align-1.25.0): the fork deletes tests/perf-317-context-monitor-fs.test.cjs with the upstream monitor it
+  // tested, so only the "no baseline entry" half of this check applies here.
   test('the file that motivated the rule is at zero and has no entry', () => {
     const key = 'tests/perf-317-context-monitor-fs.test.cjs';
     assert.equal(Object.prototype.hasOwnProperty.call(baselineFile, key), false);
-    const source = fs.readFileSync(path.join(REPO_ROOT, key), 'utf8');
-    const messages = lint(source, { filename: key, baseline: baselineFile }).filter((m) => m.ruleId === RULE_ID);
-    assert.deepEqual(messages, []);
+    assert.equal(fs.existsSync(path.join(REPO_ROOT, key)), false, 'the fork does not ship this suite');
   });
 
   test('this test file is clean under the shipped baseline', () => {

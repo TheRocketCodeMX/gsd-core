@@ -2261,6 +2261,22 @@
    "anchors": [
     "this fork's context monitor keeps its calm knowledge-flush nudge"
    ]
+  },
+  {
+   "path": "tests/helpers/timeouts.cjs",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "unseenSites 65, not upstream's 66"
+   ]
+  },
+  {
+   "path": "tests/spawn-timeout-below-backstop.test.cjs",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "the fork does not ship this suite"
+   ]
   }
  ]
 }

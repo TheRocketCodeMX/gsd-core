@@ -267,6 +267,8 @@ Marker/anchor details live in [`FORK-PATCHES.json`](FORK-PATCHES.json) (one entr
 | `docs/features/hook-system.md` | context-monitor | anchors-only | align-1.25.0: upstream #7029 changes its monitor's warnings under autopause; the fork's calm nudge does not change, and the page says so |
 | `docs/features/autopause.md` | context-monitor | anchors-only | align-1.25.0: upstream #7029 changes its monitor's warnings under autopause; the fork's calm nudge does not change, and the page says so |
 | `docs/CONFIGURATION.md` | context-monitor | anchors-only | align-1.25.0: upstream #7029 changes its monitor's warnings under autopause; the fork's calm nudge does not change, and the page says so |
+| `tests/helpers/timeouts.cjs` | context-monitor | anchors-only | align-1.25.0: `PROBE_TIMEOUT_MS.unseenSites` is 65, not 66: the extra raw spawn site is in the deleted context-monitor-autopause suite |
+| `tests/spawn-timeout-below-backstop.test.cjs` | context-monitor | anchors-only | align-1.25.0: upstream #7148 lints the perf-317 suite as its motivating file; the fork deletes that suite |
 | `tests/windows-tier-admission.tsv` | identity | anchors-only | align-1.25.0: upstream #6958 replaced the size baselines with one admission line per tier file; the fork adds its nine fence-running files and drops the deleted perf-317 suite |
 | `tests/macos-tier-admission.tsv` | identity | anchors-only | align-1.25.0: as above, the fork's five macOS-tier files |
 | `docs/reference/capability-manifest.md` | strategy | anchors-only | align-1.25.0: upstream's contract checks the role counts against the registry; the fork has 29 feature capabilities |
