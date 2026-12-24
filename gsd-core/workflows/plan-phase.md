@@ -1397,7 +1397,7 @@ printf '%s' "$GR" | jq -e '(.passed // .data.passed) == true' >/dev/null || { pr
 
 The handler returns JSON `{ passed, skipped, total, covered, uncovered[{id,text,category}], message }`. On a caller error (non-file context, `could-not-parse`, a bad phase dir or one with no plans) `total` and `covered` are `null`, `uncovered` is omitted, `passed` stays `false`; a missing context argument answers `total: 0`.
 
-**Handling the result:** on `passed`/`skipped`, show `✓ Decision coverage: {M}/{N}` and proceed to 13b. On failure, display the handler's `message` (it names each uncovered `D-NN` and the fix) and offer re-plan / mark-informational / proceed-anyway (an override recorded in STATE.md; `TEXT_MODE` uses a numbered list). Full handling + rationale: `gsd-core/references/plan-phase-coverage-gate.md`.
+**Handling the result:** on `passed`/`skipped`, show `✓ Decision coverage: {M}/{N}` and proceed to 13b. On failure, display the handler's `message` (it names each uncovered `D-NN` and the fix) and offer re-plan / tag it `**D-NN [informational]:**` / proceed-anyway (an override recorded in STATE.md; `TEXT_MODE` uses a numbered list). Full handling + rationale: `gsd-core/references/plan-phase-coverage-gate.md`.
 
 ## 13b. Record Planning Completion in STATE.md
 

@@ -2277,6 +2277,14 @@
    "anchors": [
     "the fork does not ship this suite"
    ]
+  },
+  {
+   "path": "tests/roadmapper-numbering-mode-6709.test.cjs",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(strategy\\): the roadmapper spawn is owned by the roadmap workflow"
+   ]
   }
  ]
 }

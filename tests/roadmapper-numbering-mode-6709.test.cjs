@@ -64,9 +64,11 @@ describe('#6709 the roadmapper starting-number rule defers to the spawn prompt n
   });
 
   test('the new-milestone spawn prompt agrees: --reset-phase-numbers starts at Phase 1, default continues', () => {
-    const text = read(NEW_MILESTONE);
-    assert.match(text, /`--reset-phase-numbers` → start at Phase 1/);
-    assert.match(text, /default behavior → continue from the previous milestone's last phase number/);
+    // FORK (strategy): the roadmapper spawn is owned by the roadmap workflow; new-milestone forwards the flag to it.
+    assert.match(read(NEW_MILESTONE), /--reset-phase-numbers" when active/);
+    const text = read(path.join(path.dirname(NEW_MILESTONE), 'roadmap.md'));
+    assert.match(text, /RESET_PHASES=true → "restart phase numbering at 1 for this milestone/);
+    assert.match(text, /else → "continue from the previous milestone's last phase number/);
     for (const file of Object.values(VARIANTS)) {
       const r = startingNumberRule(read(file));
       assert.match(r, /--reset-phase-numbers[^.;]*then (?:start at )?Phase 1/i);

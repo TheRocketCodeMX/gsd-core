@@ -668,11 +668,13 @@ describe('fork #21 P1-3: fresh config-new-project output is warning-free', () =>
     }
 
     const { loadConfig } = require('../gsd-core/bin/lib/config-loader.cjs');
+    const { resolveProjectContext } = require('../gsd-core/bin/lib/project-context.cjs');
+    const ctx = resolveProjectContext(tmpDir, { explicit: tmpDir });
     let stderrCapture = '';
     const origStderrWrite = process.stderr.write;
     process.stderr.write = (chunk) => { stderrCapture += chunk; return true; };
     try {
-      loadConfig(tmpDir);
+      loadConfig(ctx);
     } finally {
       process.stderr.write = origStderrWrite;
     }
