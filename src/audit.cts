@@ -48,6 +48,7 @@ import { parseNamedArgsOrExit } from './command-arg-projection.cjs';
 import verificationMod = require('./verification.cjs');
 const { reportStatusOf, VERIFICATION_STATUS, VerificationStatusError } = verificationMod;
 import { realClock } from './clock.cjs';
+import { requireProjectContext, type ProjectContext } from './project-context.cjs';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -994,7 +995,8 @@ interface AuditPhaseTarget {
  * Same-named dirs in both roots (e.g. "01-alpha" active AND archived) are
  * DISTINCT targets — no dedupe.
  */
-function listAuditPhaseTargets(planDir: string, cwd: string): { targets: AuditPhaseTarget[]; activeUnreadable: boolean } {
+function listAuditPhaseTargets(planDir: string, ctx: ProjectContext): { targets: AuditPhaseTarget[]; activeUnreadable: boolean } {
+  requireProjectContext(ctx, 'listAuditPhaseTargets');
   const targets: AuditPhaseTarget[] = [];
   let activeUnreadable = false;
 
@@ -1019,7 +1021,7 @@ function listAuditPhaseTargets(planDir: string, cwd: string): { targets: AuditPh
   // getAllArchivedPhaseDirs helper (root + every workstream, distinct
   // '<ws>/<version>' labels) owns that walk.
   try {
-    for (const archived of getAllArchivedPhaseDirs(cwd)) {
+    for (const archived of getAllArchivedPhaseDirs(ctx)) {
       targets.push({ dir: archived.name, fullPath: archived.fullPath, milestone: archived.milestone });
     }
   } catch {
@@ -1036,10 +1038,10 @@ function listAuditPhaseTargets(planDir: string, cwd: string): { targets: AuditPh
  * Scan .planning/phases (active) and .planning/milestones/vX.Y-phases (archived)
  * for UAT gaps (UAT files with status != 'complete'/'resolved').
  */
-function scanUatGaps(planDir: string, cwd: string): ScanOutcome<UatGapItem> {
+function scanUatGaps(planDir: string, ctx: ProjectContext): ScanOutcome<UatGapItem> {
   const results: UatGapItem[] = [];
   let acknowledged = 0;
-  const { targets, activeUnreadable } = listAuditPhaseTargets(planDir, cwd);
+  const { targets, activeUnreadable } = listAuditPhaseTargets(planDir, ctx);
   if (activeUnreadable) {
     results.push({ scan_error: true, phase: '', file: '', status: '', open_scenario_count: 0 });
   }
@@ -1120,10 +1122,10 @@ function scanUatGaps(planDir: string, cwd: string): ScanOutcome<UatGapItem> {
  * Scan .planning/phases (active) and .planning/milestones/vX.Y-phases (archived)
  * for VERIFICATION gaps.
  */
-function scanVerificationGaps(planDir: string, cwd: string): ScanOutcome<VerificationGapItem> {
+function scanVerificationGaps(planDir: string, ctx: ProjectContext): ScanOutcome<VerificationGapItem> {
   const results: VerificationGapItem[] = [];
   let acknowledged = 0;
-  const { targets, activeUnreadable } = listAuditPhaseTargets(planDir, cwd);
+  const { targets, activeUnreadable } = listAuditPhaseTargets(planDir, ctx);
   if (activeUnreadable) {
     results.push({ scan_error: true, phase: '', file: '', status: '' });
   }
@@ -1196,10 +1198,10 @@ function scanVerificationGaps(planDir: string, cwd: string): ScanOutcome<Verific
  * Scan .planning/phases (active) and .planning/milestones/vX.Y-phases (archived)
  * for CONTEXT files with open_questions.
  */
-function scanContextQuestions(planDir: string, cwd: string): ScanOutcome<ContextQuestionItem> {
+function scanContextQuestions(planDir: string, ctx: ProjectContext): ScanOutcome<ContextQuestionItem> {
   const results: ContextQuestionItem[] = [];
   let acknowledged = 0;
-  const { targets, activeUnreadable } = listAuditPhaseTargets(planDir, cwd);
+  const { targets, activeUnreadable } = listAuditPhaseTargets(planDir, ctx);
   if (activeUnreadable) {
     results.push({ scan_error: true, phase: '', file: '', question_count: 0, questions: [] });
   }
@@ -1295,8 +1297,8 @@ function scanContextQuestions(planDir: string, cwd: string): ScanOutcome<Context
  * LAZY, inside the scan, to preserve `audit-command-router.cts`'s property
  * that a route never loads the module it does not need.
  */
-function scanDeferredItems(planDir: string, cwd: string): ScanOutcome<DeferredItem> {
-  const { targets, activeUnreadable } = listAuditPhaseTargets(planDir, cwd);
+function scanDeferredItems(planDir: string, ctx: ProjectContext): ScanOutcome<DeferredItem> {
+  const { targets, activeUnreadable } = listAuditPhaseTargets(planDir, ctx);
 
   // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-assignment
   const uat: UatDeferredModule = require('./uat.cjs');
@@ -1359,13 +1361,14 @@ function scanDeferredItems(planDir: string, cwd: string): ScanOutcome<DeferredIt
  * @param cwd - Project root directory
  * @returns Structured audit result
  */
-function auditOpenArtifacts(cwd: string): AuditResult {
-  const planDir = planningDir(cwd);
+function auditOpenArtifacts(ctx: ProjectContext): AuditResult {
+  requireProjectContext(ctx, 'auditOpenArtifacts');
+  const planDir = planningDir(ctx);
 
   const debugSessions = (() => {
     // #5042: debug sessions are shared project state; workflow writers use
     // the root .planning/debug directory even when a workstream is active.
-    try { return scanDebugSessions(debugDir(cwd)); } catch { return { items: [{ scan_error: true, slug: '', status: '', updated: '', hypothesis: '' }], acknowledged: 0 }; }
+    try { return scanDebugSessions(debugDir(ctx)); } catch { return { items: [{ scan_error: true, slug: '', status: '', updated: '', hypothesis: '' }], acknowledged: 0 }; }
   })();
 
   const quickTasks = (() => {
@@ -1382,7 +1385,7 @@ function auditOpenArtifacts(cwd: string): AuditResult {
     // scoped planDir every other scan below receives. Reading planDir here
     // made audit-open print "All artifact types clear. Safe to proceed."
     // with pending todos on disk under a workstream.
-    try { return scanTodos(todosDir(cwd)); } catch { return { items: [{ scan_error: true, filename: '', priority: '', severity: '', title: '', area: '', summary: '' }], acknowledged: 0 }; }
+    try { return scanTodos(todosDir(ctx)); } catch { return { items: [{ scan_error: true, filename: '', priority: '', severity: '', title: '', area: '', summary: '' }], acknowledged: 0 }; }
   })();
 
   const seeds = (() => {
@@ -1390,12 +1393,12 @@ function auditOpenArtifacts(cwd: string): AuditResult {
   })();
 
   const uatGaps = (() => {
-    try { return scanUatGaps(planDir, cwd); } catch { return { items: [{ scan_error: true, phase: '', file: '', status: '', open_scenario_count: 0 }], acknowledged: 0 }; }
+    try { return scanUatGaps(planDir, ctx); } catch { return { items: [{ scan_error: true, phase: '', file: '', status: '', open_scenario_count: 0 }], acknowledged: 0 }; }
   })();
 
   const verificationGaps = (() => {
     try {
-      return scanVerificationGaps(planDir, cwd);
+      return scanVerificationGaps(planDir, ctx);
     } catch (err) {
       // #5118: an out-of-set report status is the owner's hard error, not a
       // scan failure to fold into a sentinel — let it reach the CLI seam.
@@ -1405,11 +1408,11 @@ function auditOpenArtifacts(cwd: string): AuditResult {
   })();
 
   const contextQuestions = (() => {
-    try { return scanContextQuestions(planDir, cwd); } catch { return { items: [{ scan_error: true, phase: '', file: '', question_count: 0, questions: [] }], acknowledged: 0 }; }
+    try { return scanContextQuestions(planDir, ctx); } catch { return { items: [{ scan_error: true, phase: '', file: '', question_count: 0, questions: [] }], acknowledged: 0 }; }
   })();
 
   const deferredItems = (() => {
-    try { return scanDeferredItems(planDir, cwd); } catch { return { items: [{ scan_error: true, phase: '', file: '', text: '' }], acknowledged: 0 }; }
+    try { return scanDeferredItems(planDir, ctx); } catch { return { items: [{ scan_error: true, phase: '', file: '', text: '' }], acknowledged: 0 }; }
   })();
 
   // Count real items (not scan_error sentinels). #3817: a `_remainder_count`
@@ -1643,8 +1646,8 @@ function formatAuditReport(auditResult: AuditResult): string {
  * whose `milestone` equals it exactly — the same disambiguator the audit
  * output's `archived_milestone` field carries.
  */
-function resolvePhaseTargetDir(planDir: string, cwd: string, phase: string, archivedMilestone: string | null): string | null {
-  const { targets } = listAuditPhaseTargets(planDir, cwd);
+function resolvePhaseTargetDir(planDir: string, ctx: ProjectContext, phase: string, archivedMilestone: string | null): string | null {
+  const { targets } = listAuditPhaseTargets(planDir, ctx);
   const phaseTokenRe = new RegExp(`^(${PHASE_NUMBER_TOKEN_SOURCE})`, 'i');
   for (const target of targets) {
     const phaseMatch = target.dir.match(phaseTokenRe);
@@ -1704,7 +1707,8 @@ function spliceAcknowledgement(content: string, fm: Parameters<typeof spliceFron
   }
 }
 
-function cmdAuditAcknowledge(cwd: string, args: string[], raw: boolean): void {
+function cmdAuditAcknowledge(ctx: ProjectContext, args: string[], raw: boolean): void {
+  requireProjectContext(ctx, 'cmdAuditAcknowledge');
   // args already has the family + subcommand tokens stripped by the caller
   // (audit-command-router.cts:147 passes `hubArgs.slice(2)`), so validation
   // begins at index 0 — there is no positional this handler owns itself.
@@ -1730,7 +1734,7 @@ function cmdAuditAcknowledge(cwd: string, args: string[], raw: boolean): void {
   // through the clock seam, which honors the GSD_NOW_MS pin (#474).
   const at = (atFlag as string | null) || realClock.localToday();
 
-  const planDir = planningDir(cwd);
+  const planDir = planningDir(ctx);
   const markerBase = { milestone: milestone as string, at };
 
   // #3078-CR MEDIUM 2: every `fs.readFileSync` in this function (below, and
@@ -1753,7 +1757,7 @@ function cmdAuditAcknowledge(cwd: string, args: string[], raw: boolean): void {
   if (PHASE_SCOPED.has(category as string)) {
     if (!phase) ioError('--phase is required for this --category');
     if (!file) ioError('--file is required for this --category');
-    const targetDir = resolvePhaseTargetDir(planDir, cwd, phase as string, archivedMilestone as string | null);
+    const targetDir = resolvePhaseTargetDir(planDir, ctx, phase as string, archivedMilestone as string | null);
     if (!targetDir) {
       ioError(`no phase directory found for phase "${phase as string}"${archivedMilestone ? ` (archived-milestone "${archivedMilestone}")` : ''}`);
     }
@@ -1894,7 +1898,7 @@ function cmdAuditAcknowledge(cwd: string, args: string[], raw: boolean): void {
     // pass it as BOTH the path base and the requireSafePath boundary. The
     // old workstream-scoped planDir boundary would refuse a root todos file
     // outright, and even a path fix alone would have thrown here.
-    const rootTodos = todosDir(cwd);
+    const rootTodos = todosDir(ctx);
     safeFilePath = requireSafePath(path.join(rootTodos, 'pending', filename as string), rootTodos, 'audit acknowledge target', PathAcceptance.AbsoluteInsideRoot);
     if (!fs.existsSync(safeFilePath)) ioError(`file not found: todos/pending/${filename as string}`);
     currentValue = ''; // presence-only — see scanTodos

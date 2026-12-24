@@ -21,6 +21,7 @@ import type { GateResult } from './gate-verdict.cjs';
 import { readDirEvidence, readTextEvidence } from './gate-evidence.cjs';
 import { resolveContainedPath } from './gate-phase-context.cjs';
 import { readWorkflowConfigValue } from './gate-config.cjs';
+import { requireProjectContext, type ProjectContext } from './project-context.cjs';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import groundingLib = require('./grounding.cjs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -28,8 +29,8 @@ import planScanMod = require('./plan-scan.cjs');
 const { scanPhasePlans } = planScanMod;
 
 /** `workflow.grounding_gate`: boolean as written, `'true'`/`'false'` coerced, anything else = enabled. */
-function isGroundingGateEnabled(projectDir: string): boolean {
-  const resolved = readWorkflowConfigValue(projectDir, 'workflow.grounding_gate');
+function isGroundingGateEnabled(ctx: ProjectContext): boolean {
+  const resolved = readWorkflowConfigValue(ctx, 'workflow.grounding_gate');
   const value = resolved.found ? resolved.value : undefined;
   if (typeof value === 'boolean') return value;
   if (typeof value === 'string') {
@@ -66,18 +67,19 @@ function listPlanFiles(phaseDir: string): { planFiles: string[]; nearMisses: str
   };
 }
 
-export function evaluateGroundingPlan(input: { projectDir: string; args: readonly string[] }): GateResult {
-  const { projectDir, args } = input;
+export function evaluateGroundingPlan(input: { ctx: ProjectContext; args: readonly string[] }): GateResult {
+  requireProjectContext(input.ctx, 'evaluateGroundingPlan');
+  const { ctx, args } = input;
   let phaseDir = '';
   if (args[0]) {
-    const resolved = resolveContainedPath(args[0], projectDir);
+    const resolved = resolveContainedPath(args[0], ctx);
     if (isGateUsageFailure(resolved)) return resolved;
     phaseDir = resolved;
   }
-  if (!isGroundingGateEnabled(projectDir)) {
+  if (!isGroundingGateEnabled(ctx)) {
     return gateVerdict('skip', false, { passed: true, skipped: true, reason: 'workflow.grounding_gate is false', message: 'Grounding gate disabled by config.' });
   }
-  const required = groundingLib.resolveRequiredSources(projectDir).required;
+  const required = groundingLib.resolveRequiredSources(ctx).required;
   const { planFiles, nearMisses } = listPlanFiles(phaseDir);
   const plansScanned = planFiles.length;
   const warnings: string[] = [];
@@ -112,7 +114,7 @@ export function evaluateGroundingPlan(input: { projectDir: string; args: readonl
   }
   // Source-direct citations (SOURCE · fact → path:line) are verified against the real file.
   for (const c of sourceCites) {
-    const res = groundingLib.checkSourceCitation(projectDir, c.key, c.value);
+    const res = groundingLib.checkSourceCitation(ctx.projectRoot, c.key, c.value);
     if (!res.ok) problems.push(`SOURCE: ${res.reason}`);
   }
   const passed = problems.length === 0;

@@ -119,7 +119,7 @@ If a feature has none of these three constraints, it gets planned. Period.
 
 <philosophy>
 
-See @__GSD_PI_ENGINE_ROOT__/gsd-core/references/planner-guidance.md for planning philosophy (Solo Developer workflow, Plans Are Prompts, Quality Degradation Curve, Ship Fast); read its engineering standards first.
+Read @__GSD_PI_ENGINE_ROOT__/gsd-core/references/planner-guidance.md first: engineering standards, planning philosophy (Solo Developer, Plans Are Prompts, Quality Curve, Ship Fast).
 
 </philosophy>
 
@@ -186,7 +186,7 @@ Every task has four required fields:
 
 **Inherit the command that already worked (#2401):** reuse `prior_verify_commands` verbatim, prefer `npm --prefix <dir> run <script>`, ground every path you author. @__GSD_PI_ENGINE_ROOT__/gsd-core/references/planner-verify-command-grounding.md
 
-**Grep gate hygiene:** `grep -c` counts comments, so header prose can be self-invalidating. Use `grep -v '^#' | grep -c token`. Bare `== 0` gates on unfiltered files are forbidden. Run every count/match gate against the current tree and record its baseline as `[HEAD=<value> EXPECT<op><value>]` beside it (#4927, #4309), not as a free-form comment: a gate that already passes at HEAD, or whose literal differs in case from the deliverable, is wrong. @__GSD_PI_ENGINE_ROOT__/gsd-core/references/planner-verify-command-grounding.md
+**Grep gate hygiene:** `grep -c` counts comments, so header prose can be self-invalidating. Use `grep -v '^#' | grep -c token`. Bare `== 0` gates on unfiltered files are forbidden. Run every count/match gate against the current tree and record its baseline as `[HEAD=<value> EXPECT<op><value>]` beside it (#4927, #4309), not as a free-form comment: a gate that already passes at HEAD, or whose literal differs in case from the deliverable, is wrong. A gate piped into `tail`/`head`/`grep` reports that program's status (R4). @__GSD_PI_ENGINE_ROOT__/gsd-core/references/planner-verify-command-grounding.md
 
 <comment_text_discipline>
 **Comment-text discipline (HARD GATE, #429):** A literal an acceptance criterion negative-greps for must NOT appear verbatim in any `<action>` body. Rules + `<!-- planner-discipline-allow: LIT -->` allowlist + examples: @__GSD_PI_ENGINE_ROOT__/gsd-core/references/planner-antipatterns.md ("Comment-Text Discipline").

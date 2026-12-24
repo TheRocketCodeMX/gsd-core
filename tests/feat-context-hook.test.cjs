@@ -23,7 +23,6 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { cleanup } = require('./helpers.cjs');
-const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 
 const HOOK = path.join(__dirname, '..', 'hooks', 'gsd-context-monitor.js');
 const FORBIDDEN = ['CRITICAL', 'URGENT', 'immediately', 'STOP'];
@@ -75,7 +74,7 @@ function runHook({ sid, cwd, event, extra, env }) {
   if (event) payload.hook_event_name = event;
   const childEnv = { ...process.env };
   delete childEnv.GSD_PROJECT; delete childEnv.GSD_WORKSTREAM;
-  const r = runNode([HOOK], { input: JSON.stringify(payload), timeoutMs: PROBE_TIMEOUT_MS, env: { ...childEnv, ...(env || {}) } });
+  const r = runNode([HOOK], { input: JSON.stringify(payload), env: { ...childEnv, ...(env || {}) } });
   assertSeamExit(assert, r);
   return r.stdout;
 }
@@ -380,5 +379,22 @@ describe('feat: context-monitor calm knowledge-flush hook', () => {
     } finally {
       purge(sid, dir);
     }
+  });
+
+  // align-1.25.0: upstream #7029 rewrites ITS monitor's warnings while autopause is on. The fork's nudge asks for a
+  // knowledge flush, not a pause, so autopause changes nothing here; the Stop hook alone asks for the pause.
+  test('autopause on: the calm nudge is byte-identical to autopause off', () => {
+    const messages = [true, false].map((enabled) => {
+      const sid = uniqueSession();
+      const dir = makeProject({ config: { autopause: { enabled } } });
+      try {
+        writeMetrics(sid, 96);
+        return parse(runHook({ sid, cwd: dir })).additionalContext;
+      } finally {
+        purge(sid, dir);
+      }
+    });
+    assert.equal(messages[0], messages[1]);
+    assert.match(messages[0], /context flush/);
   });
 });

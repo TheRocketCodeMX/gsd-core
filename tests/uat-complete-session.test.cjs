@@ -926,7 +926,7 @@ describe('FORK: certifier states keep the session partial', () => {
     // align-1.21.0: through the process seam — upstream #6059-#6063 count raw child_process sites per timeout constant (tests/helpers/timeouts.cjs unseenSites).
     const { runGit } = require('./helpers/process-seam.cjs');
     for (const args of [['add', '-A'], ['commit', '-q', '-m', 'seed UAT']]) {
-      const g = runGit(args, { cwd: tmpDir, timeoutMs: GIT_TIMEOUT_MS });
+      const g = runGit(args, { cwd: tmpDir });
       assert.strictEqual(g.exitCode, 0, `git ${args[0]} failed: ${g.stderr}`);
     }
     const r = runGsdTools(['query', 'uat.complete-session', '.planning/phases/01-foo/01-UAT.md'], tmpDir);

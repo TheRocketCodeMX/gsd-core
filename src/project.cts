@@ -24,6 +24,7 @@ const { planningDir } = planningWorkspace;
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- onboard-projection.cjs is an export= CommonJS module
 import onboardProjection = require('./onboard-projection.cjs');
 const { listCodebaseMapFiles, REQUIRED_CODEBASE_MAP_FILES } = onboardProjection;
+import type { ProjectContext } from './project-context.cjs';
 import { platformWriteSync } from './shell-command-projection.cjs';
 import { splitLines } from './text-lines.cjs';
 
@@ -178,12 +179,12 @@ function parseSkipLedger(section: string): Map<string, SkipLedgerEntry> {
  * for `project_path` (`planningDir(cwd, null)` suppresses the workstream segment
  * and still honours GSD_PROJECT) — for readers and the strategy-done writer alike.
  */
-function projectMdPath(cwd: string): string {
-  return path.join(planningDir(cwd, null), 'PROJECT.md');
+function projectMdPath(ctx: ProjectContext): string {
+  return path.join(planningDir(ctx, null), 'PROJECT.md');
 }
 
-function readProjectContent(cwd: string): string | null {
-  const projectPath = projectMdPath(cwd);
+function readProjectContent(ctx: ProjectContext): string | null {
+  const projectPath = projectMdPath(ctx);
   if (!fs.existsSync(projectPath)) return null;
   try {
     return fs.readFileSync(projectPath, 'utf-8');
@@ -194,8 +195,8 @@ function readProjectContent(cwd: string): string | null {
 
 // ─── project.mode ───────────────────────────────────────────────────────────────
 
-function cmdProjectMode(cwd: string, raw: boolean): void {
-  const content = readProjectContent(cwd);
+function cmdProjectMode(ctx: ProjectContext, raw: boolean): void {
+  const content = readProjectContent(ctx);
   const empty: ModeResult = {
     found: false, origin: null, design_input: null, code_quality: null,
     combination: null, is_placeholder: false, has_provided_design: false,
@@ -238,9 +239,9 @@ function cmdProjectMode(cwd: string, raw: boolean): void {
  * step is satisfied by its artifact: a complete codebase map (the same seven documents
  * new-project's `has_codebase_map` counts) reads as `done`. Read-only: PROJECT.md is untouched.
  */
-function stepStatus(cwd: string, step: string, status: string): string {
+function stepStatus(ctx: ProjectContext, step: string, status: string): string {
   if (step !== 'map-codebase' || /^(done|skipped)$/i.test(status)) return status;
-  return listCodebaseMapFiles(cwd).length === REQUIRED_CODEBASE_MAP_FILES.length ? 'done' : status;
+  return listCodebaseMapFiles(ctx).length === REQUIRED_CODEBASE_MAP_FILES.length ? 'done' : status;
 }
 
 /**
@@ -263,8 +264,8 @@ function parseStrategyRows(section: string): Array<{ step: string; status: strin
   return rows;
 }
 
-function cmdProjectStrategyPlan(cwd: string, raw: boolean): void {
-  const content = readProjectContent(cwd);
+function cmdProjectStrategyPlan(ctx: ProjectContext, raw: boolean): void {
+  const content = readProjectContent(ctx);
   const empty: StrategyPlanResult = {
     found: false, archetype: null, recommended_path: null, steps: [], next_recommended: null,
   };
@@ -282,7 +283,7 @@ function cmdProjectStrategyPlan(cwd: string, raw: boolean): void {
   const steps: StrategyStep[] = [];
   for (const { step, status } of parseStrategyRows(section)) {
     const skipped = /^skipped$/i.test(status) || ledger.has(step.toLowerCase());
-    steps.push({ step, status: stepStatus(cwd, step, status), skipped, invalid: !isValidStrategyStep(step) });
+    steps.push({ step, status: stepStatus(ctx, step, status), skipped, invalid: !isValidStrategyStep(step) });
   }
 
   // #86: a ledgered skip is a decision — never the next target, even though its
@@ -305,14 +306,14 @@ function cmdProjectStrategyPlan(cwd: string, raw: boolean): void {
  * Strategy Plan row whose own Status is `skipped` (reason/date null) — the same
  * two signals `strategy-plan` reads, so the two verbs agree.
  */
-function cmdProjectStrategySkipped(cwd: string, skill: string | undefined, raw: boolean): void {
+function cmdProjectStrategySkipped(ctx: ProjectContext, skill: string | undefined, raw: boolean): void {
   const target = (skill || '').trim();
   const empty: StrategySkippedResult = {
     found: false, skill: target, skipped: false, reason: null, date: null,
   };
   if (!target) { error('project strategy-skipped requires a <skill> argument'); return; }
 
-  const content = readProjectContent(cwd);
+  const content = readProjectContent(ctx);
   if (content === null) { output(empty, raw, 'false'); return; }
 
   const section = extractSection(content, 'Strategy Plan');
@@ -347,11 +348,11 @@ function cmdProjectStrategySkipped(cwd: string, skill: string | undefined, raw: 
  *   - unknown step / placeholder-only table / missing PROJECT.md → hard error
  *     (a write verb must not no-op silently: the caller believes the flip happened)
  */
-function cmdProjectStrategyDone(cwd: string, step: string | undefined, raw: boolean): void {
+function cmdProjectStrategyDone(ctx: ProjectContext, step: string | undefined, raw: boolean): void {
   const target = (step || '').trim();
   if (!target) { error('project strategy-done requires a <step> argument'); return; }
 
-  const projectPath = projectMdPath(cwd);
+  const projectPath = projectMdPath(ctx);
   if (!fs.existsSync(projectPath)) {
     error('project strategy-done: .planning/PROJECT.md not found');
     return;

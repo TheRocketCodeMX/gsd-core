@@ -48,11 +48,10 @@
   {
    "path": "README.md",
    "feature": "identity",
-   "mode": "markers",
-   "markers": 2,
+   "mode": "whole-file",
    "anchors": [
-    "@therocketcode/gsd-core",
-    "What this fork adds"
+    "# GSD Core, enhanced by Rocket Code",
+    "not affiliated with the GSD Core team"
    ]
   },
   {
@@ -208,7 +207,7 @@
    "feature": "fidelity",
    "mode": "anchors-only",
    "anchors": [
-    "Ship Fast\\); read its engineering standards first\\."
+    "planner-guidance\\.md first: engineering standards, planning philosophy"
    ]
   },
   {
@@ -1498,14 +1497,6 @@
    ]
   },
   {
-   "path": "tests/hook-registration-table.test.cjs",
-   "feature": "grounding",
-   "mode": "anchors-only",
-   "anchors": [
-    "FileChanged carries TWO rows in the fork"
-   ]
-  },
-  {
    "path": "tests/install.test.cjs",
    "feature": "statusline-reemit",
    "mode": "anchors-only",
@@ -1624,7 +1615,9 @@
    "mode": "anchors-only",
    "anchors": [
     "raised 32000 → 34400 for the v1\\.9\\.0 realignment",
-    "XL cap raised 98304 → 100344 for the v1\\.13\\.0 realignment"
+    "XL cap raised 98304 → 100344 for the v1\\.13\\.0 realignment",
+    "FORK_LAUNCHER_BRAND_BYTES = 24",
+    "re-tiered LARGE → XL"
    ]
   },
   {
@@ -1675,15 +1668,6 @@
     "CERTIFICATION-RESULT\\.md",
     "This step never overwrites",
     "CERTIFICATION-BRIEF\\.md"
-   ]
-  },
-  {
-   "path": "gsd-core/workflows/execute-plan.md",
-   "feature": "strategy",
-   "mode": "anchors-only",
-   "anchors": [
-    "no `agentic_certification` \\(transcript\\)",
-    "\\*\\*Suite metrics \\(suite health\\)\\.\\*\\*"
    ]
   },
   {
@@ -1791,7 +1775,8 @@
    "anchors": [
     "command -v gsd_run >/dev/null 2>&1 \\|\\| \\{ echo \"✗ Post-merge test gate",
     "\\.gsd-post-merge-gate\\.json",
-    "\\.planning/\\.gitignore"
+    "\\.planning/\\.gitignore",
+    "the suite did not run, so leave no result"
    ]
   },
   {
@@ -2038,15 +2023,6 @@
    ]
   },
   {
-   "path": "tests/helpers/timeouts.cjs",
-   "feature": "context-monitor",
-   "mode": "anchors-only",
-   "anchors": [
-    "unseenSites: 3, unseenSitesTrackedBy: '#6063'",
-    "perf-317-context-monitor-fs\\.test\\.cjs, which this fork deletes"
-   ]
-  },
-  {
    "path": "tests/gsd-write-guard.test.cjs",
    "feature": "strategy",
    "mode": "anchors-only",
@@ -2177,16 +2153,6 @@
    ]
   },
   {
-   "path": "tests/platform-conformance-tier.test.cjs",
-   "feature": "identity",
-   "mode": "anchors-only",
-   "anchors": [
-    "FORK \\(align-1\\.24\\.0\\): upstream.s baselines are 361 \\(Windows\\) and 306 \\(macOS\\)",
-    "const WINDOWS_TIER_SIZE_BASELINE = 369;",
-    "const MACOS_TIER_SIZE_BASELINE = 310;"
-   ]
-  },
-  {
    "path": "docs/CLI-TOOLS.md",
    "feature": "strategy",
    "mode": "anchors-only",
@@ -2223,7 +2189,7 @@
    "mode": "markers",
    "markers": 1,
    "anchors": [
-    "Drop when upstream fixes #5182's fixture",
+    "the fork's CHANGELOG is its own",
     "The receipt is the complete return"
    ]
   },
@@ -2245,6 +2211,86 @@
    "anchors": [
     "`false` also silences this fork's calm monitor",
     "This fork's calm monitor does not read this key"
+   ]
+  },
+  {
+   "path": "tests/windows-tier-admission.tsv",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "tests/fork-scoped-fences\\.test\\.cjs\\t#6958"
+   ]
+  },
+  {
+   "path": "tests/macos-tier-admission.tsv",
+   "feature": "identity",
+   "mode": "anchors-only",
+   "anchors": [
+    "tests/feat-context-core\\.test\\.cjs\\t#6958"
+   ]
+  },
+  {
+   "path": "docs/reference/capability-manifest.md",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "`feature` 29, `runtime` 19, `reviewer` 4\\."
+   ]
+  },
+  {
+   "path": "docs/CONFIGURATION.md",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "This fork's context monitor does not change its text while autopause is on"
+   ]
+  },
+  {
+   "path": "docs/features/autopause.md",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "the Stop hook alone MUST ask for the pause"
+   ]
+  },
+  {
+   "path": "docs/features/hook-system.md",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "this fork's context monitor keeps its calm knowledge-flush nudge"
+   ]
+  },
+  {
+   "path": "tests/helpers/timeouts.cjs",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "unseenSites 65, not upstream's 66"
+   ]
+  },
+  {
+   "path": "tests/spawn-timeout-below-backstop.test.cjs",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "the fork does not ship this suite"
+   ]
+  },
+  {
+   "path": "tests/roadmapper-numbering-mode-6709.test.cjs",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(strategy\\): the roadmapper spawn is owned by the roadmap workflow"
+   ]
+  },
+  {
+   "path": "scripts/base64-scan.sh",
+   "feature": "scan-speed",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(scan-speed, #133\\)"
    ]
   }
  ]

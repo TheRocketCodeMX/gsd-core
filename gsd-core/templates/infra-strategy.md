@@ -27,14 +27,14 @@ Detail and pooling rules: see `gsd-core/references/data-environments.md`. **Pool
 |-----|----------|-------------|-------|
 | dev | [serverless PG / scale-to-zero] | [free tier] | [$0-idle where the cloud allows] |
 | preview | [branch / per-PR] | — | [only if platform makes it cheap] |
-| staging | [managed PG] | [one notch below prod] | prod-shaped |
+| staging *(delete unless a D5 trigger holds)* | [managed PG] | [one notch below prod] | [the migration to rehearse, or the requirement] |
 | prod | [Cloud SQL / RDS / PG Flexible] | [start one size smaller than instinct] | storage autoscaling on; multi-AZ [yes/no + why] |
 
 **Crossover-watch metric:** [the number that flips provisioned ↔ serverless PG — e.g. sustained connections / compute-hours/mo] — review at [60–90 days].
 
 ## Environments
 
-[dev → staging → prod] · dev is [scale-to-zero $0-idle | low-cost idle (AWS)] · previews: [per-PR revisions | none yet].
+[dev → prod] · staging: [none | the D5 trigger] · dev is [scale-to-zero $0-idle | low-cost idle (AWS)] · previews: [per-PR revisions | none yet].
 
 ## Secrets
 
@@ -46,9 +46,10 @@ Detail and pooling rules: see `gsd-core/references/data-environments.md`. **Pool
 - [ ] Error tracking: [Sentry free tier / GlitchTip]
 - [ ] External uptime check on [endpoint]
 - [ ] Golden-signals dashboard (rate, errors, p50/p95/p99, instances)
+- [ ] FE↔BE trace correlation (when there is a frontend)
 - [ ] Alerts (3–5 max): error-rate spike · p95 > [N ms] · uptime fail · **billing alert** · [queue depth]
 
-**Deferred until >3 services in a request path:** distributed tracing/OTel, SLO/error-budget machinery, self-hosted metrics stack, paid log aggregation.
+**Deferred until real intra-backend fan-out:** the heavy tracing backend, SLO/error-budget machinery, self-hosted metrics stack, paid log aggregation.
 
 ## IaC
 

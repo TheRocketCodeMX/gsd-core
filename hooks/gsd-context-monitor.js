@@ -58,7 +58,7 @@ const DEFAULTS = { enabled: true, warnPct: 90, urgePct: 95 };
 // .planning/workstreams/) never loads the library. An unbuilt library (raw
 // plugin or git checkout) is never compiled from here; any failure → the root.
 function resolveScope(cwd) {
-  const root = { dir: path.join(cwd, '.planning'), ws: null, pw: null };
+  const root = { dir: path.join(cwd, '.planning'), ws: null, pw: null, ctx: null };
   const project = (process.env.GSD_PROJECT || '').trim();
   const wsEnv = (process.env.GSD_WORKSTREAM || '').trim();
   if (!project && !wsEnv && !fs.existsSync(path.join(cwd, '.planning', 'workstreams'))) return root;
@@ -67,8 +67,11 @@ function resolveScope(cwd) {
     if (!seam.isBuilt(path.join(__dirname, '..', 'gsd-core', 'bin', 'lib'))) return root;
     seam.ensureRuntimeBuild();   // the build seam's fast path: the library is built (checked above)
     const pw = require('../gsd-core/bin/lib/planning-workspace.cjs');
-    const ws = wsEnv || pw.peekActiveWorkstream(cwd) || null;
-    return { dir: pw.planningDir(cwd, ws), ws, pw };
+    // Upstream #6879 (align-1.25.0): the workspace readers take the resolved ProjectContext, never a path string.
+    const { resolveProjectContext } = require('../gsd-core/bin/lib/project-context.cjs');
+    const ctx = resolveProjectContext(cwd, { explicit: cwd });
+    const ws = wsEnv || pw.peekActiveWorkstream(ctx) || null;
+    return { dir: pw.planningDir(ctx, ws), ws, pw, ctx };
   } catch {
     return root;
   }
@@ -105,7 +108,7 @@ function readConfig(cwd, scope) {
     let hooksWarnings;
     if (scope && scope.pw) {
       const read = (keyPath) => {
-        const r = scope.pw.readScopedConfigValue(cwd, keyPath, scope.ws);
+        const r = scope.pw.readScopedConfigValue(scope.ctx, keyPath, scope.ws);
         return r.present ? r.value : undefined;
       };
       get = (flatKey, nestedKey) => {

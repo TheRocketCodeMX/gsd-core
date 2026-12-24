@@ -299,6 +299,10 @@ extract_and_check_blobs() {
       continue
     fi
 
+    # FORK (scan-speed, #133): a line with no run of MIN_BLOB_LENGTH base64 characters can hold no blob, so skip it
+    # here instead of starting several processes to reach the same answer (35 min on a 900-file diff).
+    [[ "$line" =~ [A-Za-z0-9+/]{$MIN_BLOB_LENGTH} ]] || continue
+
     # Skip data URIs — legitimate base64 usage
     if is_data_uri "$line"; then
       continue

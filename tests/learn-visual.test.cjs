@@ -13,12 +13,11 @@ const VISUAL = path.resolve(__dirname, '..', 'gsd-core', 'visual');
 const SERVER = path.join(VISUAL, 'server.cjs');
 const FRAME = path.join(VISUAL, 'frame-template.html');
 const FILES = ['server.cjs', 'helper.js', 'frame-template.html', 'start-server.sh', 'stop-server.sh'];
-const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 
 describe('learn visual companion (vendored, zero-install)', () => {
   test('server.cjs and helper.js parse as valid JS', () => {
-    assertSeamExit(assert, runNode(['--check', SERVER], { timeoutMs: PROBE_TIMEOUT_MS }));
-    assertSeamExit(assert, runNode(['--check', path.join(VISUAL, 'helper.js')], { timeoutMs: PROBE_TIMEOUT_MS }));
+    assertSeamExit(assert, runNode(['--check', SERVER]));
+    assertSeamExit(assert, runNode(['--check', path.join(VISUAL, 'helper.js')]));
   });
 
   test('server.cjs requires ONLY Node built-ins (zero third-party dependencies)', () => {
@@ -69,7 +68,7 @@ describe('learn visual companion (vendored, zero-install)', () => {
       fs.mkdirSync(outside);
       fs.symlinkSync(outside, path.join(project, '.gsd'));
       const r = runHook(path.join(VISUAL, 'start-server.sh'), ['--project-dir', project], {
-        interpreter: 'bash', timeoutMs: PROBE_TIMEOUT_MS,
+        interpreter: 'bash',
       });
       assertSeamExit(assert, r, 1);
       assert.match(r.stdout, /"error": "Refusing to store session files under <project>\/\.gsd/);
@@ -110,7 +109,7 @@ describe('learn visual companion (vendored, zero-install)', () => {
       stub(path.join(project, 'gsd-core'), 'PROJECT-DECOY');
       // #4635: isolatedEnv strips GSD_TOOLS (every GSD_*) and blanks CLAUDE_CONFIG_DIR.
       const env = isolatedEnv({ home });
-      const run = (extra) => runHook('-c', [fence], { interpreter: 'bash', cwd: project, env: { ...env, ...extra }, timeoutMs: PROBE_TIMEOUT_MS });
+      const run = (extra) => runHook('-c', [fence], { interpreter: 'bash', cwd: project, env: { ...env, ...extra } });
       const fresh = run({});
       assertSeamExit(assert, fresh);
       assert.match(fresh.stdout, /^HOME-INSTALL --project-dir \S+ --open$/m, 'a fresh shell uses the install path');

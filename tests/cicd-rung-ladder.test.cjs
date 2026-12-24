@@ -417,3 +417,32 @@ describe('the skill and command do not drift', () => {
     }
   });
 });
+
+// #133: these texts contradicted each other once; each check reads both sides.
+describe('#133 the infrastructure strategy agrees with the CI/CD ladder and its own reference', () => {
+  const infra = read('gsd-core/workflows/infrastructure-strategy.md');
+  const infraTemplate = read('gsd-core/templates/infra-strategy.md');
+
+  test('staging is offered only for a D5 trigger', () => {
+    assert.doesNotMatch(infra + infraTemplate, /dev[^\n]{0,80}→ staging/);
+    assert.match(infra, /Staging only for a D5 trigger/);
+    assert.match(infraTemplate, /delete unless a D5 trigger holds/);
+  });
+
+  test('tracing is not deferred by a service count', () => {
+    assert.doesNotMatch(infra + infraTemplate, />3 services/);
+    assert.match(infra, /real intra-backend fan-out/);
+  });
+
+  test('the merge queue rung names its plan restriction and the alternative', () => {
+    assert.match(read(REFERENCE), /private repository needs Enterprise Cloud/);
+    assert.match(read(REFERENCE), /require branches to be up to date/);
+    assert.match(read(WORKFLOW), /Enterprise Cloud only/);
+  });
+
+  test('the strategy chain writes the roadmap after the strategies', () => {
+    const chain = read('gsd-core/references/strategy-chain.md');
+    assert.doesNotMatch(chain, /known issue/i);
+    assert.ok(chain.indexOf('→ cicd-strategy') < chain.indexOf('→ roadmap '), 'roadmap comes after the last strategy');
+  });
+});

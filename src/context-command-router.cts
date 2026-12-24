@@ -55,6 +55,9 @@ const { scopeToPhase } = phaseId;
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
+/** The resolved ProjectContext (ADR-4908), typed from the module that consumes it: lint forbids importing project-context in a router. */
+type ContextCtx = Parameters<typeof planningDir>[0];
+
 interface ContextModule {
   verifyContextFile(cwd: string, filePath: string, date: string): unknown;
   parseContextProvenance(text: string): unknown;
@@ -68,6 +71,7 @@ interface RouteContextCommandOptions {
   args: string[];
   cwd: string;
   raw: boolean;
+  ctx: ContextCtx;
   error: (message: string, reason?: string) => void;
   /** Test seam: inject a mock context module. Defaults to the real module. */
   _context?: ContextModule;
@@ -101,21 +105,21 @@ function capsulesIn(dir: string): string[] {
 // workstream->root-federated `phase_id_convention`, so a bracket-migrated phase
 // (`CA.01-01-foundation`) and a workstream phase (`workstreams/<ws>/phases/01-…`) resolve by
 // number exactly like a legacy one. An ambiguous or unknown phase resolves to nothing.
-function resolvePhaseCapsules(cwd: string, phase: string): string[] {
+function resolvePhaseCapsules(ctx: ContextCtx, phase: string): string[] {
   if (!phase) return [];
-  const found = findPhaseInternal(cwd, phase, resolvePhaseIdConvention(cwd));
+  const found = findPhaseInternal(ctx, phase, resolvePhaseIdConvention(ctx));
   if (!found || !found.found || !found.directory) return [];
-  return capsulesIn(path.resolve(cwd, found.directory));
+  return capsulesIn(path.resolve(ctx.projectRoot, found.directory));
 }
 
 // MASTER-CONTEXT.md (shared at the planning root, like PROJECT.md — `planningDir(cwd, null)`)
 // + every phase capsule under the ACTIVE planning root's phases dir (#93: workstream-aware via
 // planningPaths). The physical directory set comes from upstream's un-windowed phase-dir owner.
-function resolveMilestoneFiles(cwd: string): string[] {
+function resolveMilestoneFiles(ctx: ContextCtx): string[] {
   const out: string[] = [];
-  const master = path.join(planningDir(cwd, null), 'MASTER-CONTEXT.md');
+  const master = path.join(planningDir(ctx, null), 'MASTER-CONTEXT.md');
   if (fs.existsSync(master)) out.push(master);
-  const phasesDir = planningPaths(cwd).phases;
+  const phasesDir = planningPaths(ctx).phases;
   const { value: names } = listAllPhaseDirs(phasesDir, { includeSentinels: true });
   for (const name of names) out.push(...capsulesIn(path.join(phasesDir, name)));
   return out;
@@ -123,7 +127,7 @@ function resolveMilestoneFiles(cwd: string): string[] {
 
 // ─── Implementation ───────────────────────────────────────────────────────────
 
-function routeContextCommand({ args, cwd, raw, error, _context, _core }: RouteContextCommandOptions): void {
+function routeContextCommand({ args, cwd, raw, error, ctx, _context, _core }: RouteContextCommandOptions): void {
   // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-assignment
   const context: ContextModule = _context ?? require('./context.cjs');
   const c: CoreModule = _core ?? _defaultCore;
@@ -139,8 +143,8 @@ function routeContextCommand({ args, cwd, raw, error, _context, _core }: RouteCo
         const phaseFlag = args.indexOf('--phase');
         let files: string[] = [];
         if (fileFlag !== -1) files = [args[fileFlag + 1]];
-        else if (phaseFlag !== -1) files = resolvePhaseCapsules(cwd, args[phaseFlag + 1]);
-        else if (args.includes('--milestone')) files = resolveMilestoneFiles(cwd);
+        else if (phaseFlag !== -1) files = resolvePhaseCapsules(ctx, args[phaseFlag + 1]);
+        else if (args.includes('--milestone')) files = resolveMilestoneFiles(ctx);
         else return makeInvalidArgs('target', 'context verify requires --file, --phase or --milestone', ERROR_REASON.USAGE);
         if (files.length === 0) return makeInvalidArgs('target', 'no matching CONTEXT file found', ERROR_REASON.USAGE);
         const reports = files.map((f) => context.verifyContextFile(cwd, f, today));

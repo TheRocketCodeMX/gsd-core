@@ -7,12 +7,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { cleanup } = require('./helpers.cjs');
-const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 
 const TOOLS_PATH = path.resolve(__dirname, '..', 'gsd-core', 'bin', 'gsd-tools.cjs');
 
 function runLearn(args, env = {}) {
-  const r = runNode([TOOLS_PATH, 'learn', ...args], { env: { ...process.env, ...env }, timeoutMs: PROBE_TIMEOUT_MS });
+  const r = runNode([TOOLS_PATH, 'learn', ...args], { env: { ...process.env, ...env } });
   assertSeamExit(assert, r, 0, `learn ${args.join(' ')}`);
   return JSON.parse(r.stdout.trim());
 }
@@ -106,7 +105,7 @@ describe('learn capability dispatch (Rocket capability pack, issue #25)', () => 
   // equivalence with the old inline case arm.
 
   function runLearnErr(args, env = {}) {
-    const r = runNode([TOOLS_PATH, 'learn', ...args], { env: { ...process.env, ...env }, timeoutMs: PROBE_TIMEOUT_MS });
+    const r = runNode([TOOLS_PATH, 'learn', ...args], { env: { ...process.env, ...env } });
     assert.notEqual(r.exitCode, 0, `expected non-zero exit for: learn ${args.join(' ')}`);
     return { status: r.exitCode, stderr: r.stderr };
   }
