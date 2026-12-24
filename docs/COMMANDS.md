@@ -70,6 +70,7 @@ Guide an existing codebase through first-time GSD onboarding. The command checks
 | `--text` | Use numbered plain-text gates instead of TUI menus |
 
 **Prerequisites:** Existing repo or planning docs. For empty greenfield projects, use `/gsd-new-project`.
+**Strategies:** a full project is optional. It also suggests one or two strategies that can run on their own; see [Use a strategy on an existing project](how-to/use-a-strategy-on-an-existing-project.md).
 **Produces:** `.planning/codebase/` via map-codebase, `.planning/` via new-project or ingest-docs, and `.planning/onboarding/SUMMARY.md` after project setup.
 
 ```bash

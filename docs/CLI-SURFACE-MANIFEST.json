@@ -1401,7 +1401,9 @@
     "grounding",
     "learn",
     "project",
+    "project.exposure",
     "project.mode",
+    "project.strategies",
     "project.strategy-done",
     "project.strategy-plan",
     "project.strategy-skipped"

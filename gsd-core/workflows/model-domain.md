@@ -23,12 +23,7 @@ ls "${PROJECT_PATH}" >/dev/null 2>&1 && echo "PROJECT_FOUND" || echo "NO_PROJECT
 echo "PROJECT_DIR=${PROJECT_DIR}"   # every .planning/<artifact> this skill names for a project-level file (PROJECT.md, the strategy docs, adr/, the discussion log) is this directory: .planning, or .planning/<name> under GSD_PROJECT
 ```
 
-**If `NO_PROJECT`:** Stop and display:
-```
-No project found (.planning/PROJECT.md is missing).
-Run /gsd:new-project first, then /gsd:model-domain.
-```
-Exit.
+**If `NO_PROJECT`:** read `@~/.claude/gsd-core/references/strategy-standalone.md` and follow it.
 
 **If `RESPONSE_LANG` is non-empty:** all user-facing text MUST be in that language. Technical terms, code, file paths, and the `core/supporting/generic` labels stay in English.
 
@@ -92,7 +87,7 @@ Greenfield behavior (draft from docs/vision) remains the default when no code ex
 GSD_WS="${GSD_WS:-}"; PROJECT_PATH=$(gsd_run query init.resume ${GSD_WS:+--ws=${GSD_WS##* }} --pick project_path); : "${PROJECT_PATH:?}"; PROJECT_DIR="${PROJECT_PATH%/*}"
 ls "${PROJECT_DIR}/DOMAIN-MODEL.md" >/dev/null 2>&1 && echo "EXISTS" || echo "NEW"
 ```
-If `EXISTS` and not `--auto`: ask (AskUserQuestion, header "Domain") whether to **Update** (refresh), **View** (show then Update/Skip), or **Skip** (keep existing — exit with: "Existing DOMAIN-MODEL.md preserved. Next: /gsd:plan-phase"). If `--auto`: update in place.
+If `EXISTS` and not `--auto`: ask (AskUserQuestion, header "Domain") whether to **Update** (refresh), **View** (show then Update/Skip), or **Skip** (keep existing — exit with: "Existing DOMAIN-MODEL.md preserved. Next: /gsd:recommend-architecture"). If `--auto`: update in place.
 
 ## Step 3: Ubiquitous language
 
@@ -208,7 +203,7 @@ DOMAIN-MODEL.md written — strategic domain foundation set.
   Subdomains: [N]  ([core] core · [supporting] supporting · [generic] generic)
   Bounded contexts: [N]  (or "deferred")
 
-Next: /gsd:recommend-architecture   (uses the subdomain complexity) → security-strategy → frontend-architecture (if FE) → testing → infrastructure → cicd → plan-phase
+Next: /gsd:recommend-architecture   (uses the subdomain complexity) → security-strategy → frontend-architecture (if FE) → testing → infrastructure → cicd → /gsd:roadmap
 ```
 
 **Auto-advance (chain):** after this skill, follow `@~/.claude/gsd-core/workflows/strategy-chain/modes/advance.md` with `CURRENT=model-domain` — in `--auto` it dispatches the next `## Strategy Plan` step (honoring skips) onward to the build loop; interactive runs use the `Next:` pointer above.

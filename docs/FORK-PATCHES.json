@@ -2436,6 +2436,33 @@
    "anchors": [
     "claude: 'SessionStart', status: 'unsupported', reason: \"the reread"
    ]
+  },
+  {
+   "path": "gsd-core/workflows/quick.md",
+   "feature": "strategy",
+   "mode": "anchors-only",
+   "anchors": [
+    "gsd_run project strategies --brief"
+   ]
+  },
+  {
+   "path": "gsd-core/workflows/audit-milestone.md",
+   "feature": "strategy",
+   "mode": "markers",
+   "markers": 1,
+   "anchors": [
+    "steps/strategy-review\\.md"
+   ]
+  },
+  {
+   "path": "gsd-core/workflows/onboard.md",
+   "feature": "strategy",
+   "mode": "markers",
+   "markers": 1,
+   "anchors": [
+    "One strategy can run on its own",
+    "gsd:context setup"
+   ]
   }
  ]
 }

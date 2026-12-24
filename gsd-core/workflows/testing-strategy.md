@@ -26,7 +26,7 @@ ls "${PROJECT_DIR}/adr"/*.md >/dev/null 2>&1 && echo "HAS_ADR" || echo "NO_ADR"
 ls "${PROJECT_DIR}/TEST-STRATEGY.md" >/dev/null 2>&1 && echo "EXISTS" || echo "NEW"
 ```
 
-**If `NO_PROJECT`:** Stop — "No project found. Run /gsd:new-project first." Exit.
+**If `NO_PROJECT`:** read `@~/.claude/gsd-core/references/strategy-standalone.md` and follow it.
 
 **If `RESPONSE_LANG` non-empty:** all user-facing text in that language; keep technical terms, code, and level names (small/medium/large, unit/integration/e2e) in English.
 
@@ -234,7 +234,7 @@ TEST-STRATEGY.md written — test shape set to follow the architecture.
   Suite health baseline: [wall clock | unmeasured] — T1 checked now; T2–T4 compared by `transition` each phase (tune-up: /gsd:testing-strategy --tune-up)
   Coverage = floor; mutation on [critical modules]; TDD = behavior + small increments (test-first: ${TDD_MODE})
 
-Next: /gsd:infrastructure-strategy   (where the system runs) → /gsd:cicd-strategy → /gsd:plan-phase. Skip infra + cicd straight to /gsd:plan-phase only for a local-only / no-deploy project. (plans + /gsd:add-tests will follow this strategy)
+Next: /gsd:infrastructure-strategy   (where the system runs) → /gsd:cicd-strategy → /gsd:roadmap. Skip infra + cicd straight to /gsd:roadmap only for a local-only / no-deploy project. (plans + /gsd:add-tests will follow this strategy)
 ```
 
 **Auto-advance (chain):** after this skill, follow `@~/.claude/gsd-core/workflows/strategy-chain/modes/advance.md` with `CURRENT=testing-strategy` — in `--auto` it dispatches the next `## Strategy Plan` step (honoring skips) onward to the build loop; interactive runs use the `Next:` pointer above.
@@ -265,5 +265,5 @@ Next: /gsd:infrastructure-strategy   (where the system runs) → /gsd:cicd-strat
 - Suite-health baseline recorded (measured and dated, or explicitly `unmeasured`); T1 evaluated immediately, T2–T4 compared at milestone close
 - Coverage-as-floor + mutation targets + TDD stance recorded; TESTING-STANDARDS.md preserved
 - TEST-STRATEGY.md written and committed (when commit_docs is true)
-- User directed to /gsd:plan-phase
+- User directed to /gsd:roadmap
 </success_criteria>

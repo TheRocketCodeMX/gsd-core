@@ -20,7 +20,7 @@
  *
  * Arg indexing (preserved exactly from the original case):
  *   args[0] = 'project'     (family — matched by dispatchCapabilityCommand)
- *   args[1] = subcommand    (mode | strategy-plan | strategy-skipped | strategy-done)
+ *   args[1] = subcommand    (mode | strategy-plan | strategy-skipped | strategy-done | strategies | exposure)
  *   args[2] = skill (strategy-skipped) | step (strategy-done)
  *
  * Subcommand roster comes from PROJECT_SUBCOMMANDS (derived from
@@ -55,6 +55,8 @@ interface ProjectModule {
   cmdProjectStrategyPlan(ctx: ProjectCtx, raw: boolean): void;
   cmdProjectStrategySkipped(ctx: ProjectCtx, skill: string | undefined, raw: boolean): void;
   cmdProjectStrategyDone(ctx: ProjectCtx, step: string | undefined, raw: boolean): void;
+  cmdProjectStrategies(ctx: ProjectCtx, brief: boolean, raw: boolean): void;
+  cmdProjectExposure(ctx: ProjectCtx, raw: boolean): void;
 }
 
 interface RouteProjectCommandOptions {
@@ -83,6 +85,8 @@ function routeProjectCommand({ args, raw, error, ctx, _project }: RouteProjectCo
       'strategy-plan': () => project.cmdProjectStrategyPlan(ctx, raw),
       'strategy-skipped': () => project.cmdProjectStrategySkipped(ctx, args[2], raw),
       'strategy-done': () => project.cmdProjectStrategyDone(ctx, args[2], raw),
+      'strategies': () => project.cmdProjectStrategies(ctx, args.includes('--brief'), raw),
+      'exposure': () => project.cmdProjectExposure(ctx, raw),
     },
     error,
     cwd: ctx.projectRoot,

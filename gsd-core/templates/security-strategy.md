@@ -33,7 +33,7 @@
 ## Security DoD (blocking CI gates at this tier)
 
 - **Floor (all):** no-secrets-in-code, SCA/dependency scan, secret scan, lockfile + `ci`, SAST on changed code, read-only CI token, pinned-`sub` OIDC, branch ruleset.
-- **L2+ (if applicable):** SAST blocking on critical/high, DAST on staging, authz/crypto unit tests.
+- **L2+ (if applicable):** SAST blocking on critical/high, DAST against a running copy (throwaway environment), authz/crypto unit tests.
 - **L3 (if applicable):** mandatory per-change threat-model review, signed provenance.
 
 ## Rungs above the floor (each ↔ its trigger)

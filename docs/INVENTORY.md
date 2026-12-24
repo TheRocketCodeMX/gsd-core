@@ -529,6 +529,7 @@ Fork-owned references (`docs/FORK-DELTA.md` — `strategy`, `fidelity`, `groundi
 | `strategy-chain.md` | The strategy chain's canonical order and wiring manifest — every command's "Position in workflow" header and "Next:" pointer must agree with it. |
 | `code-review-contract-conformance.md` | `gsd-code-reviewer` dimension 5 (fork `fidelity`): the both-ways engineering-standards checklist — reward-hacking / under-engineering incl. the universal floor, over-engineering, Mode-scoped severity, provided-design fidelity-loss, FE tier + error-contract rules. |
 | `strategy-flow.md` | The selection policy over `strategy-chain.md` — archetype → recommended path, `## Strategy Plan` + skip-ledger semantics. |
+| `strategy-standalone.md` | Fork (`strategy` capability): how a strategy runs on its own in an existing repository without PROJECT.md, and how it respects the decisions already recorded there (#150). |
 | `product-discovery.md` | Reference for `/gsd-discover-product` — real demand vs interest, the narrowest wedge, outcome-framed success, the four product risks. |
 | `domain-modeling.md` | Reference for `/gsd-model-domain` — lightweight strategic DDD: shared language, subdomain distillation, optional bounded contexts. |
 | `architecture-decision.md` | Reference for `/gsd-recommend-architecture` — two-axis, complexity-matched architecture recommendation captured as an ADR. |
@@ -894,6 +895,7 @@ Full listing: `gsd-core/bin/lib/*.cjs`.
 | `learn-command-router.cjs` | Fork (`learn` capability, Rocket capability pack #25): thin CJS subcommand router for `gsd-tools learn`; compiled from `src/learn-command-router.cts`, gitignored |
 | `learn.cjs` | Fork (`learn` capability): `/gsd-learn` core — `learn-catalog.md` concept-graph parsing, prerequisite chains, per-project learning progress read/update, and the next-concept query (`parseCatalog`, `prereqChain`, `cmdCatalog`, `cmdNode`, `cmdProgressRead`, `cmdProgressUpdate`, `cmdNext`); compiled from `src/learn.cts`, gitignored |
 | `project-command-router.cjs` | Fork (`strategy` capability): manifest-backed `gsd-tools project.*` subcommand router — PROJECT.md `## Mode` and `## Strategy Plan` lifecycle queries; compiled from `src/project-command-router.cts`, gitignored |
+| `strategy-sources.cjs` | Fork (`strategy` capability): finds strategy files, existing decision logs, documents and rules files, with or without PROJECT.md; tells whether committing `.planning/` would publish it (#150) |
 | `project.cjs` | Fork (`strategy` capability): structured, placeholder-aware reads of PROJECT.md's `## Mode` (origin / design-input / code-quality, `has_provided_design`) and `## Strategy Plan` (recommended steps + skip-ledger) sections; compiled from `src/project.cts`, gitignored |
 
 [`docs/CLI-TOOLS.md`](CLI-TOOLS.md) may describe a subset of these modules; when it disagrees with the filesystem, this table and the directory listing are authoritative.

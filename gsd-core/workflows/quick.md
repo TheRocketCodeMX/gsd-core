@@ -323,6 +323,7 @@ Agent(
 <required_reading>
 - ${STATE_PATH} (Project State)
 - ./CLAUDE.md or ./.claude/CLAUDE.md (if exists — follow project-specific guidelines)
+{Strategy sources (fork, #150): run `gsd_run project strategies --brief 2>/dev/null` and insert its lines here, headed "Decisions that bind this task — open only those about what it touches, and follow them:". No output → insert nothing}
 ${DISCUSS_MODE ? '- ' + QUICK_DIR + '/' + quick_id + '-CONTEXT.md (User decisions — locked, do not revisit)' : ''}
 ${RESEARCH_MODE ? '- ' + QUICK_DIR + '/' + quick_id + '-RESEARCH.md (Research findings — use to inform implementation choices)' : ''}
 </required_reading>
