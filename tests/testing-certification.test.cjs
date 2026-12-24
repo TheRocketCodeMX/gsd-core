@@ -1360,11 +1360,10 @@ describe('greenfield unmeasured baseline seeds on the first real capture (round 
   });
 });
 
-describe('execute-plan writes wall_clock_ms in milliseconds (round 3 — e2e-9 F5)', () => {
-  test('the create_summary suite-metrics guidance is milliseconds, no seconds straggler', () => {
-    const text = read(EXECUTE_PLAN);
-    const para = text.slice(at(text, /\*\*Suite metrics \(suite health\)\.\*\*/));
-    const block = para.slice(0, para.indexOf('\n\n') === -1 ? para.length : para.indexOf('\n\n'));
+describe('the summary template writes wall_clock_ms in milliseconds (round 3 — e2e-9 F5)', () => {
+  test('the suite-metrics guidance is milliseconds, no seconds straggler', () => {
+    const text = read(SUMMARY_TEMPLATE);
+    const block = text.split('\n').find((l) => l.startsWith('| `wall_clock_ms` |')) || '';
     assert.match(block, /wall_clock_ms/, 'the executor writes wall_clock_ms, matching template/gate/compare');
     assert.doesNotMatch(block, /integer seconds/i, 'the pre-millisecond seconds straggler is gone');
     assert.match(block, /millisecond/i, 'the unit is stated as milliseconds');

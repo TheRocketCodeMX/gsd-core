@@ -57,8 +57,12 @@ process.stdin.on('end', () => {
     // Compute the current active source set (in-process; the resolver is a sibling lib).
     let summary;
     try {
-      const g = require(path.join(__dirname, '..', 'gsd-core', 'bin', 'lib', 'grounding.cjs'));
+      // An unbuilt library (raw plugin or git checkout) is never compiled from here: no-op, as before.
+      const seam = require('../gsd-core/bin/ensure-runtime-build.cjs');
+      if (!seam.isBuilt(path.join(__dirname, '..', 'gsd-core', 'bin', 'lib'))) { allow(undefined); return; }
+      seam.ensureRuntimeBuild();
       const { resolveProjectContext } = require('../gsd-core/bin/lib/project-context.cjs');
+      const g = require(path.join(__dirname, '..', 'gsd-core', 'bin', 'lib', 'grounding.cjs'));
       // The hook's cwd IS the root it filters on above, so it is passed as explicit (never walked up).
       const r = g.resolveRequiredSources(resolveProjectContext(cwd, { explicit: cwd }));
       const items = [

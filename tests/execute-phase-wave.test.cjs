@@ -1519,6 +1519,7 @@ describe('execute-phase: stall surveillance must not steer a working executor (#
 {
 const { spawnSync: spawnPostWave } = require('node:child_process');
 const { createTempGitProject: postWaveProject, cleanup: postWaveCleanup, TOOLS_PATH: POST_WAVE_TOOLS } = require('./helpers.cjs');
+const { HOOK_FANOUT_TIMEOUT_MS: POST_WAVE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 const { splitLines: postWaveSplitLines } = require('../gsd-core/bin/lib/text-lines.cjs');
 
 const FRAGMENT = path.join(__dirname, '..', 'gsd-core', 'workflows', 'execute-phase', 'steps', 'post-wave-requirements.md');
@@ -1666,6 +1667,7 @@ describe('#6102: the orchestrator marks shared requirements complete once the wa
 {
 const { spawnSync: spawnStall } = require('node:child_process');
 const { createTempGitProject: stallProject, cleanup: stallCleanup, TOOLS_PATH: STALL_TOOLS } = require('./helpers.cjs');
+const { HOOK_FANOUT_TIMEOUT_MS: STALL_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 const { splitLines: stallSplitLines } = require('../gsd-core/bin/lib/text-lines.cjs');
 
 const POLICY = path.join(__dirname, '..', 'gsd-core', 'workflows', 'execute-phase', 'steps', 'executor-progress-policy.md');

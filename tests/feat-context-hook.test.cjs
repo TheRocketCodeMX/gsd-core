@@ -380,4 +380,21 @@ describe('feat: context-monitor calm knowledge-flush hook', () => {
       purge(sid, dir);
     }
   });
+
+  // align-1.25.0: upstream #7029 rewrites ITS monitor's warnings while autopause is on. The fork's nudge asks for a
+  // knowledge flush, not a pause, so autopause changes nothing here; the Stop hook alone asks for the pause.
+  test('autopause on: the calm nudge is byte-identical to autopause off', () => {
+    const messages = [true, false].map((enabled) => {
+      const sid = uniqueSession();
+      const dir = makeProject({ config: { autopause: { enabled } } });
+      try {
+        writeMetrics(sid, 96);
+        return parse(runHook({ sid, cwd: dir })).additionalContext;
+      } finally {
+        purge(sid, dir);
+      }
+    });
+    assert.equal(messages[0], messages[1]);
+    assert.match(messages[0], /context flush/);
+  });
 });

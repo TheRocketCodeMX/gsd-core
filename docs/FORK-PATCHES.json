@@ -2237,6 +2237,30 @@
    "anchors": [
     "`feature` 29, `runtime` 19, `reviewer` 4\\."
    ]
+  },
+  {
+   "path": "docs/CONFIGURATION.md",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "This fork's context monitor does not change its text while autopause is on"
+   ]
+  },
+  {
+   "path": "docs/features/autopause.md",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "the Stop hook alone MUST ask for the pause"
+   ]
+  },
+  {
+   "path": "docs/features/hook-system.md",
+   "feature": "context-monitor",
+   "mode": "anchors-only",
+   "anchors": [
+    "this fork's context monitor keeps its calm knowledge-flush nudge"
+   ]
   }
  ]
 }

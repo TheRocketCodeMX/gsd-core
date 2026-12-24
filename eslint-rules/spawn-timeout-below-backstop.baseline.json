@@ -69,7 +69,6 @@
   "tests/config-schema.property.test.cjs": 2,
   "tests/configuration-migrate-config.test.cjs": 1,
   "tests/context-drift.test.cjs": 2,
-  "tests/context-monitor-autopause.test.cjs": 1,
   "tests/copilot-install.test.cjs": 2,
   "tests/criterion-replay.test.cjs": 1,
   "tests/cursor-hook-workspace-roots.test.cjs": 2,

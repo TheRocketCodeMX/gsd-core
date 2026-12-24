@@ -40,7 +40,6 @@ const { execFileSync } = require('node:child_process');
 
 const { cleanup, createTempDir, runNpm, isUsageOutput } = require('./helpers.cjs');
 const { HOOKS_TO_COPY } = require('../scripts/build-hooks.js');
-const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 const { runNode, runGit } = require('./helpers/process-seam.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -522,7 +521,7 @@ describe('realign 2.0.0 update matrix — fork v1.14.0 → this tree', () => {
     // Smoke verb against the seeded project: grounding resolution (fork pillar).
     const groundingRun = runNode(
       [tools, 'query', 'grounding', 'required', '--cwd', cellAProject],
-      { timeoutMs: PROBE_TIMEOUT_MS },
+      {},
     );
     assert.equal(groundingRun.exitCode, 0, `grounding required must exit 0: ${groundingRun.stderr}`);
     const parsed = JSON.parse(groundingRun.stdout);

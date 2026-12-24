@@ -1010,7 +1010,7 @@ it did before this feature existed.
 - REQ-AP-05: Neither hook MUST ever exit non-zero or block a session on an internal error (crash policy ALLOW).
 - REQ-AP-06: `autopause.*_command` keys MUST be honored only from `~/.gsd/defaults.json` and the environment, never from a project's `.planning/config.json`.
 - REQ-AP-07: `/gsd-pause-work --request-now` MUST arm a pause for the session's next stop (the Stop hook acts on it unless the context reading is missing or stale, a request was made within `request_interval_minutes`, or `guard_command` vetoes it) and write no handoff itself, and the Stop hook MUST retire that request once it acts on it, whether by asking for the pause or by writing the pending record and attempting to start `clear_command` (even if it cannot start); `--keep-session` MUST pause without the clear; with autopause off or not installed the workflow MUST print the activation hint (Claude Code) or nothing (other runtimes).
-- REQ-AP-08: While autopause is on, the context monitor MUST give one signal: WARNING says to wrap up because the pause runs at the threshold, CRITICAL says context is nearly exhausted and the pause is requested at the next stop at or past the autopause threshold.
+- REQ-AP-08: While autopause is on, the Stop hook alone MUST ask for the pause; this fork's context monitor MUST keep its calm knowledge-flush nudge, unchanged by autopause.
 
 **See also:** the design reasons are in [ADR-7025](adr/7025-autopause-host-hooks-and-clear-handoff.md), the file contract is in [autopause-contract](reference/autopause-contract.md), and the steps to turn it on are in [Pause and resume unattended](how-to/pause-and-resume-unattended.md).
 
@@ -1368,7 +1368,7 @@ fix(03-01): correct auth token expiry
 - REQ-HOOK-06: All hooks MUST fail silently on any error
 - REQ-HOOK-07: The context meter's 100% MUST be the token count at which Claude Code auto-compacts — the window from `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, else the `autoCompactWindow` setting `/autocompact` saves (per model under `modelSettings`, or top-level), else the model window, minus the 33k auto-compact buffer and lowered by `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` — and MUST be the model window when auto-compact is off (`autoCompactEnabled: false` in settings, or `DISABLE_AUTO_COMPACT` / `DISABLE_COMPACT`). The bridge's `remaining_percentage` MUST count down to the same point, so the context monitor warns before compaction
 - REQ-HOOK-08: Update banner MUST be opt-in and silent unless an update is available (PR #2795)
-- REQ-HOOK-09: The autopause hooks (`gsd-pause-hook.js` on `Stop`, `gsd-resume-hook.js` on `SessionStart(clear)`) are registered through `hooks/hooks.json` like every other managed hook, declare crash policy ALLOW, and MUST print nothing and write nothing unless `autopause.enabled` is true (ADR-7025). While it is on, the context monitor MUST give one signal instead of a prompt to tell the user (see [Autopause](autopause.md))
+- REQ-HOOK-09: The autopause hooks (`gsd-pause-hook.js` on `Stop`, `gsd-resume-hook.js` on `SessionStart(clear)`) are registered through `hooks/hooks.json` like every other managed hook, declare crash policy ALLOW, and MUST print nothing and write nothing unless `autopause.enabled` is true (ADR-7025). While it is on, this fork's context monitor keeps its calm knowledge-flush nudge.md))
 
 **Statusline Display:**
 ```text
