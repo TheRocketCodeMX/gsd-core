@@ -27,13 +27,14 @@ Own the knowledge lifecycle: seed quality-stamped context capsules into `<N>-CON
 - **scout** `[--phase <N>]` — 2–3 explorer subagents confirm-or-refute the capsule's Verified Facts against the live codebase; findings append as `## Scout corrections`.
 - **flush** — calm knowledge checkpoint: update MASTER-CONTEXT, enrich the active phase capsule, record session position. A checkpoint, not an emergency save.
 - **master** — curate MASTER-CONTEXT back to its ~150-line bound: supersede dead facts, push depth into deep docs, verify after.
+- **check** — read-only: a script finds broken, old or risky notes in the agent's memory; a review and a resume test are offered. Needs no `.planning/`.
 - **--text** — TEXT_MODE: replace AskUserQuestion with plain-text numbered lists.
 </flags>
 
 <process>
 Execute end-to-end.
 
-**MANDATORY:** Read `@__GSD_PI_ENGINE_ROOT__/gsd-core/workflows/context.md` BEFORE acting and follow it exactly. Parse the mode token (`seed` | `scout` | `flush` | `master`) from the arguments and execute that workflow mode end-to-end — guards first, TEXT_MODE honored at every interactive moment.
+**MANDATORY:** Read `@__GSD_PI_ENGINE_ROOT__/gsd-core/workflows/context.md` BEFORE acting and follow it exactly. Parse the mode token (`seed` | `scout` | `flush` | `master` | `check`) from the arguments and execute that workflow mode end-to-end — guards first, TEXT_MODE honored at every interactive moment.
 
 Arguments: see the `<arguments>` block above.
 </process>

@@ -86,6 +86,7 @@ describe('fork gsd-tools invocations survive strict argument parsing', () => {
     // capabilities/context + workflows/context.md, resume-project.md, execute-phase.md
     ['context', 'verify', '--phase', '1'],
     ['context', 'verify', '--milestone'],
+    ['context', 'health', '--json', '--memory-dir', '.planning'],
     ['context', 'verify', '--file', '.planning/phases/01-foundation/01-CONTEXT.md'],
     ['context', 'provenance', '--file', '.planning/phases/01-foundation/01-CONTEXT.md'],
     // capabilities/grounding + workflows/plan-phase.md

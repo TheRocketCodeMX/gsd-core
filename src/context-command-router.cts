@@ -45,6 +45,8 @@ import planningWorkspace = require('./planning-workspace.cjs');
 import phaseLocator = require('./phase-locator.cjs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import phaseId = require('./phase-id.cjs');
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- #142 CommonJS `export =` module
+import contextHealthModule = require('./context-health.cjs');
 
 const { ERROR_REASON } = io;
 const { makeInvalidArgs } = commandRoutingHub;
@@ -135,7 +137,7 @@ function routeContextCommand({ args, cwd, raw, error, ctx, _context, _core }: Ro
   routeHubCommandFamily({
     family: 'context',
     args,
-    subcommands: ['verify', 'provenance'],
+    subcommands: ['verify', 'provenance', 'health'],
     handlers: {
       verify: () => {
         const today = new Date().toISOString().slice(0, 10);
@@ -149,6 +151,14 @@ function routeContextCommand({ args, cwd, raw, error, ctx, _context, _core }: Ro
         if (files.length === 0) return makeInvalidArgs('target', 'no matching CONTEXT file found', ERROR_REASON.USAGE);
         const reports = files.map((f) => context.verifyContextFile(cwd, f, today));
         c.output(reports.length === 1 ? reports[0] : reports, raw);
+      },
+      // #142: read-only decay check of the agent's memory. `--json` for every finding, else a short readable report.
+      health: () => {
+        const at = args.indexOf('--memory-dir');
+        if (at !== -1 && (!args[at + 1] || args[at + 1].startsWith('--'))) return makeInvalidArgs('memory-dir', 'context health --memory-dir requires a folder', ERROR_REASON.USAGE);
+        const report = contextHealthModule.contextHealth(ctx, at === -1 ? {} : { memoryDir: args[at + 1] });
+        if (args.includes('--json')) c.output(report, false);
+        else process.stdout.write(`${contextHealthModule.renderHealth(report)}\n`);
       },
       provenance: () => {
         const fileFlag = args.indexOf('--file');

@@ -2464,6 +2464,10 @@ gsd-tools context verify --milestone
 
 # Parse a capsule's `context_provenance` frontmatter
 gsd-tools context provenance --file <path>
+
+# Read-only decay check of the agent's memory folder: structure, expiry, possible secrets (place only), backup.
+# At most ten findings; --json returns all. --memory-dir checks another folder.
+gsd-tools context health [--json] [--memory-dir <folder>]
 ```
 
 `verify` resolves `--phase` through the phase locator (any phase-ID convention, workstream-aware) and `--milestone` reads `MASTER-CONTEXT.md` beside `PROJECT.md` plus every capsule under the active planning root. A target that matches no file is a usage error.

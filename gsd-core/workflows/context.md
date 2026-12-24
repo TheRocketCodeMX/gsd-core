@@ -8,6 +8,7 @@ Modes:
 - **scout** (`--phase <N>`) — confirm-or-refute a capsule's Verified Facts against the live codebase.
 - **flush** — calm knowledge checkpoint under context pressure (the context-monitor hook's target; also manual).
 - **master** — curate `.planning/MASTER-CONTEXT.md` back to its ~150-line bound.
+- **check** — read-only: are the agent's notes still sound? A script, then a review and a resume test on request.
 </purpose>
 
 **TEXT_MODE fallback (issue #2012):** `AskUserQuestion` is Claude Code-only. Set `TEXT_MODE=true` if `--text` is present in `$ARGUMENTS` OR `text_mode` from config is true. When `TEXT_MODE` is active, replace every `AskUserQuestion` moment below (the scout offer, the master seed-first offer, any genuine choice in flush) with a plain-text numbered list and ask the user to type their choice number.
@@ -24,7 +25,7 @@ $ARGUMENTS
 GSD_ARGS_END
 GSD_ARGS=${GSD_ARGS%$'\n'}
 _GSD_SHIM_NAME="gsd-tools.cjs"; _GSD_RUNTIME_ROOT="${RUNTIME_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"; GSD_TOOLS="${_GSD_RUNTIME_ROOT}/gsd-core/bin/${_GSD_SHIM_NAME}"; _gsd_at() { for _p; do if [ -f "$_p" ]; then GSD_TOOLS="$_p"; return 0; fi; done; return 1; }; _gsd_main() { _G="$(git -C "$_GSD_RUNTIME_ROOT" worktree list --porcelain 2>/dev/null | LC_ALL=C sed -n '1s/^worktree //p')"; [ -n "$_G" ] || return 1; for _h in "" /.claude /.codex; do _gsd_at "$_G$_h/gsd-core/bin/$_GSD_SHIM_NAME" && return 0; done; return 1; }; _gsd_id_ok() { case "$("$1" runtime-identity --raw 2>/dev/null || true)" in '{"packageName":"@therocketcode/gsd-core"'*'}') return 0;; *) return 1;; esac; }; _gsd_homes() { set -- "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" "${ANTIGRAVITY_CONFIG_DIR:-$HOME/.gemini/antigravity}" "$HOME/.gemini/antigravity-ide" "$HOME/.gemini/antigravity-cli" "${AUGMENT_CONFIG_DIR:-$HOME/.augment}" "${CLINE_CONFIG_DIR:-$HOME/.cline}" "${CODEBUDDY_CONFIG_DIR:-$HOME/.codebuddy}" "${CODEX_HOME:-$HOME/.codex}" "${COPILOT_CONFIG_DIR:-${COPILOT_HOME:-$HOME/.copilot}}" "${CURSOR_CONFIG_DIR:-$HOME/.cursor}" "${HERMES_HOME:-$HOME/.hermes}" "${KILO_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/kilo}" "${KIMI_CONFIG_DIR:-$HOME/.config/agents}" "$HOME/.agents" "${KIMI_CODE_HOME:-$HOME/.kimi-code}" "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}" "${QWEN_CONFIG_DIR:-$HOME/.qwen}" "${TRAE_CONFIG_DIR:-$HOME/.trae}" "${WINDSURF_CONFIG_DIR:-$HOME/.codeium/windsurf}" "${ZCODE_CONFIG_DIR:-$HOME/.zcode}" "${GROK_AGENTS_HOME:-$HOME/.agents}"; for _h; do _gsd_at "$_h/gsd-core/bin/${_GSD_SHIM_NAME}" && return 0; done; return 1; }; if _gsd_at "${_GSD_RUNTIME_ROOT}/gsd-core/bin/${_GSD_SHIM_NAME}" "${_GSD_RUNTIME_ROOT}/.claude/gsd-core/bin/${_GSD_SHIM_NAME}" "${_GSD_RUNTIME_ROOT}/.codex/gsd-core/bin/${_GSD_SHIM_NAME}" || _gsd_main; then gsd_run() { node "$GSD_TOOLS" "$@"; }; elif _gsd_homes; then gsd_run() { node "$GSD_TOOLS" "$@"; }; elif unset -f gsd_run; _G="$(command -v gsd_run)"; [ -n "$_G" ] && _gsd_id_ok "$_G"; then GSD_TOOLS="$_G"; gsd_run() { "$GSD_TOOLS" "$@"; }; else echo "ERROR: gsd-tools.cjs not found at $GSD_TOOLS and no identity-proving gsd_run is on PATH. Run: npx -y @therocketcode/gsd-core@latest --claude --local" >&2; exit 1; fi; GSD_IDENTITY_STATUS=unverified; _gsd_id_ok gsd_run && GSD_IDENTITY_STATUS=ok; export GSD_IDENTITY_STATUS; [ "$GSD_IDENTITY_STATUS" = ok ] || echo "WARNING: \"$GSD_TOOLS\" did not prove it is @therocketcode/gsd-core - it is either a different package or an @therocketcode/gsd-core older than the runtime-identity verb. See docs/how-to/diagnose-a-foreign-gsd-tools.md" >&2; if [ -n "${CLAUDE_ENV_FILE:-}" ] && [ -n "${GSD_TOOLS:-}" ]; then printf "export PATH='%s':\"\$PATH\"\n" "${GSD_TOOLS%/*}" >> "$CLAUDE_ENV_FILE" 2>/dev/null || true; fi
-MODE=""; case " $GSD_ARGS " in *" seed "*) MODE=seed;; *" scout "*) MODE=scout;; *" flush "*) MODE=flush;; *" master "*) MODE=master;; esac
+MODE=""; case " $GSD_ARGS " in *" seed "*) MODE=seed;; *" scout "*) MODE=scout;; *" flush "*) MODE=flush;; *" master "*) MODE=master;; *" check "*) MODE=check;; esac
 PHASE=$(printf '%s\n' "$GSD_ARGS" | sed -n 's/.*--phase[= ]*\([^ ]*\).*/\1/p')
 MILESTONE_MODE=false; case " $GSD_ARGS " in *" --milestone "*) MILESTONE_MODE=true;; esac
 ENABLED=$(gsd_run query config-get context_lifecycle.enabled --raw 2>/dev/null || echo true)
@@ -41,8 +42,9 @@ echo "context_paths: ws=${GSD_WS##* } roadmap=$ROADMAP_PATH state=$STATE_PATH"
 
 **Guards:**
 - `ENABLED` is `false` → print `Context lifecycle is disabled (context_lifecycle.enabled: false).` and stop.
+- `MODE` is `check` → read `gsd-core/workflows/context/modes/check.md` now and follow it; the guards below do not apply (it needs no `.planning/`).
 - No `.planning/` directory → `No GSD project here — nothing to seed or flush.` Stop.
-- No `MODE` → print `Usage: /gsd:context <seed|scout|flush|master> [--milestone] [--phase <N>] [--ws <name>]` and stop.
+- No `MODE` → print `Usage: /gsd:context <seed|scout|flush|master|check> [--milestone] [--phase <N>] [--ws <name>]` and stop.
 - seed/scout with no ROADMAP.md at `ROADMAP_PATH` (workstream-scoped under `--ws` or an active workstream) → `No roadmap yet — run /gsd:roadmap first, then seed.` Stop.
 
 Then execute the matching mode below, end-to-end. `GSD_WS` (`--ws <name>` or empty) is threaded into every `gsd_run` call below that reads or writes workstream-scoped files.
@@ -184,5 +186,6 @@ Fix flagged anchors — or annotate them `[STALE — <date>]` — before committ
 - [ ] scout: 2–3 explorers confirm-or-refute; findings landed as `## Scout corrections` overriding earlier claims.
 - [ ] flush: MASTER + active capsule + `state.record-session` updated calmly; the user's work was never interrupted.
 - [ ] master: MASTER re-bounded to ~150 lines, depth pushed into deep docs, `context verify --milestone` run after.
+- [ ] check: nothing was changed without the user's decision; what was not checked was said.
 - [ ] Every `.planning/` write committed via `query commit`; every interactive moment has a TEXT_MODE fallback.
 </success_criteria>
