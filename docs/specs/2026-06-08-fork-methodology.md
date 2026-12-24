@@ -2,7 +2,7 @@
 
 - **Date:** 2026-06-08
 - **Status:** Draft for review
-- **Owner:** brice@pivoty.ai
+- **Owner:** Rocket Code maintainers
 - **Base:** `TheRocketCodeMX/gsd-core` @ `v1.4.0` (MIT)
 - **Scope:** Fork strategy + two methodology pillars (greenfield discovery, testing) + a six-skill build plan.
 
