@@ -20,7 +20,8 @@ interface Anchor { path: string; line: number | null; fact: string; bulletLine: 
 interface Result { anchor: Anchor; status: 'ok' | 'stale' | 'missing' | 'external'; reason: string }
 
 const ANCHOR_RE = /\[anchor:\s*([^\s"\]]+?)(?::(\d+))?\s+"([^"]+)"\]/g;
-const FACT_SECTIONS = ['## Verified Facts', '## Load-bearing verified facts'];
+// #47: facts also arrive in the layers appended later, and those are the newest ones. Decisions and ideas are not facts.
+const FACT_SECTION_RE = /^## (?:Verified Facts|Load-bearing verified facts|Scout corrections?|Seed refresh|Curat(?:ion|ed)|Flush)\b/i;
 
 function parseContextProvenance(text: string): Provenance | null {
   // One fence owner (align-1.16.0, lint-frontmatter-fence-drift): `frontmatterRegion` locates the
@@ -42,7 +43,7 @@ function sectionSlices(text: string): string[] {
   const out: Array<{ start: number; end: number }> = [];
   let start = -1;
   lines.forEach((l, i) => {
-    const isFact = FACT_SECTIONS.some((h) => l.startsWith(h));
+    const isFact = FACT_SECTION_RE.test(l);
     if (l.startsWith('## ')) { if (start >= 0) { out.push({ start, end: i }); start = -1; } if (isFact) start = i; }
   });
   if (start >= 0) out.push({ start, end: lines.length });

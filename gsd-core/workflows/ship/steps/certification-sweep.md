@@ -63,7 +63,7 @@ _GSD_SHIM_NAME="gsd-tools.cjs"; _GSD_RUNTIME_ROOT="${RUNTIME_DIR:-$(git rev-pars
    | certified | `certification: agentic (CERT-2 \| CERT-1 \| CERT-1 (limited)) — …` — the tier token is **exactly** one of those three, spelled with an ASCII hyphen | a driver proved the flows |
    | **pending** | `certification: pending (CERT-2 — brief handed over …)` | handed to an off-machine certifier, result not yet returned — **⚠ name it** ("awaiting the certifier's result — re-run `/gsd:verify-work {phase}` once `{phase_num}-CERTIFICATION-RESULT.md` lands"), distinct from not-run: something was decided, it just hasn't come back |
    | human | `certification: human (CERT-0)` | satisfied by the human UAT that ran — not a gap |
-   | recorded N/A | `certification: N/A — no user-facing change` | scoped out on purpose |
+   | recorded N/A | `certification: N/A — no user-facing change` or `N/A — no user-facing surface` (a library or internal module) | scoped out on purpose |
    | declined | `certification: skipped (declined` prefix — the line may carry ` — {reason})` | a decision, recorded |
    | off | `certification: off (posture)` | certification was configured off when this phase shipped — a decision, not a gap |
    | **malformed / needs-human** | a `:FIRST:` line is present but its tier/keyword matches **none** of the rows above — an out-of-grammar tier (`CERT-9`), a Unicode look-alike (`CERT‑2` written with a non-ASCII hyphen U+2011, byte-distinct from `CERT-2` though it reads the same), or **any** `:DUPLICATE:` line the sweep emitted for that phase | **⚠ flag it** — a record that is out of grammar or duplicated is **never** silently read as certified; a human reconciles it. This row closes the "it starts with `agentic (CERT-…)` so call it certified" trap |

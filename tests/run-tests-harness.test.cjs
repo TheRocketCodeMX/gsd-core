@@ -4394,3 +4394,19 @@ test('boom', () => { throw new Error('intentional'); });
     });
   });
 });
+
+describe('#20 a chunk that dies without a report', () => {
+  test('says how it ended and names the file', () => {
+    const tmpDir = createTempDir('gsd-silent-exit-');
+    try {
+      fs.writeFileSync(path.join(tmpDir, 'silent.test.cjs'), "require('node:test').test('x', () => { process.kill(process.ppid, 0); process.exit(1); });\n");
+      const r = runHarness(tmpDir);
+      assert.notStrictEqual(r.status, 0);
+      const text = `${r.stdout}${r.stderr}`;
+      assert.match(text, /chunk 1\/1 failed after \d+ms \(exit code \d+\)/);
+      assert.match(text, /silent\.test\.cjs/);
+    } finally {
+      cleanup(tmpDir);
+    }
+  });
+});

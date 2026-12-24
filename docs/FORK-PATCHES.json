@@ -2473,6 +2473,14 @@
     "Back-merge waits for a maintainer",
     "steps\\.openpr\\.outputs\\.pr != ''"
    ]
+  },
+  {
+   "path": "scripts/run-tests.cjs",
+   "feature": "chunk-diagnostics",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(chunk-diagnostics #20\\)"
+   ]
   }
  ]
 }

@@ -214,11 +214,12 @@ else
   # Ensure GSD's ephemeral scratch is git-ignored BEFORE the file is written, so a
   # crash between here and the consume-and-delete in execute-phase.md 5.7
   # cannot orphan an untracked `.planning/.gsd-*` file that trips ship's clean-tree
-  # preflight (greenfield F9). Idempotent; harmless when `.planning/` is itself
-  # gitignored (commit_docs=No). `.gsd-*` scopes it to GSD's own scratch, never a
-  # user artifact.
-  if [ -d .planning ] && ! grep -qxF '.gsd-*' .planning/.gitignore 2>/dev/null; then
-    printf '.gsd-*\n' >> .planning/.gitignore 2>/dev/null || true
+  # preflight (greenfield F9). The pattern goes to Git's own local exclude file (#70): a new
+  # `.planning/.gitignore` was itself untracked and tripped the same preflight. Idempotent, and
+  # `.gsd-*` scopes it to GSD's own scratch, never a user artifact.
+  _GSD_EXCLUDE=$(git rev-parse --git-path info/exclude 2>/dev/null || true)
+  if [ -n "$_GSD_EXCLUDE" ] && ! grep -qxF '.planning/**/.gsd-*' "$_GSD_EXCLUDE" 2>/dev/null; then
+    mkdir -p "${_GSD_EXCLUDE%/*}" 2>/dev/null && printf '.planning/**/.gsd-*\n' >> "$_GSD_EXCLUDE" 2>/dev/null || true
   fi
   printf '{"test_exit":%s,"suite_elapsed_ms":%s,"recorded_at":"%s"}\n' \
     "$TEST_EXIT" "$SUITE_ELAPSED_MS" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
