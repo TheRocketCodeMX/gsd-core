@@ -2284,6 +2284,14 @@
    "anchors": [
     "FORK \\(strategy\\): the roadmapper spawn is owned by the roadmap workflow"
    ]
+  },
+  {
+   "path": "scripts/base64-scan.sh",
+   "feature": "scan-speed",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(scan-speed, #133\\)"
+   ]
   }
  ]
 }
