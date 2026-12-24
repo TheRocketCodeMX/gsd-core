@@ -2364,6 +2364,14 @@
    "anchors": [
     "nonexistent-envB/bin/node"
    ]
+  },
+  {
+   "path": "tests/install-runtime-artifacts.test.cjs",
+   "feature": "win32-copy",
+   "mode": "anchors-only",
+   "anchors": [
+    "on Windows the installer copies file by file"
+   ]
   }
  ]
 }
