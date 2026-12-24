@@ -176,6 +176,13 @@ function rungSet(cell: string): Set<string> {
   return new Set(cell.split(/[+/]/).map(norm).filter((t) => ADR_RUNGS.includes(t)));
 }
 
+// #137: a hand-written table may have fewer columns than the template. Name the file and the column
+// instead of reading past the end of the row. `index` is the column's position in the template table.
+function missingColumn(artifact: string, row: string[], index: number, column: string): string | null {
+  if (row[index] !== undefined) return null;
+  return `${artifact}.md has no "${column}" column in the row for "${row[0]}" (the template table has it as column ${index + 1}; this row has ${row.length})`;
+}
+
 function crossCheck(artifact: string, key: string, value: string, sourceText: string): { ok: boolean; reason: string } {
   if (isPlaceholder(key) || isPlaceholder(value)) return { ok: false, reason: 'placeholder cell — source artifact not filled in' };
   if (artifact === 'ADR') {
@@ -192,12 +199,16 @@ function crossCheck(artifact: string, key: string, value: string, sourceText: st
     const rows = parseTable(sourceText, /\|\s*Subdomain\b[^|]*\|/i);  // allow-adhoc-markdown: header-locator regex for the fork grounding cross-check parseTable; predates TABLE_SCHEMAS
     const row = rows[norm(key)];
     if (!row) return { ok: false, reason: `subdomain "${key}" not in DOMAIN-MODEL${suggestKey(rows, key)}` };
+    const missing = missingColumn('DOMAIN-MODEL', row, 1, 'Type');
+    if (missing) return { ok: false, reason: missing };
     return norm(row[1]) === norm(value) ? { ok: true, reason: '' } : { ok: false, reason: `type mismatch: "${row[1]}" vs "${value}"` };
   }
   if (artifact === 'TEST-STRATEGY') {
     const rows = parseTable(sourceText, /\|\s*Subdomain\b[^|]*\|/i);  // allow-adhoc-markdown: header-locator regex for the fork grounding cross-check parseTable; predates TABLE_SCHEMAS
     const row = rows[norm(key)];
     if (!row) return { ok: false, reason: `subdomain "${key}" not in TEST-STRATEGY${suggestKey(rows, key)}` };
+    const missing = missingColumn('TEST-STRATEGY', row, 2, 'Primary level');
+    if (missing) return { ok: false, reason: missing };
     const lead = (norm(row[2]).match(/^(small|medium|large)/) || [])[1];
     return lead === norm(value) ? { ok: true, reason: '' } : { ok: false, reason: `level mismatch: "${row[2]}" vs "${value}"` };
   }
@@ -206,6 +217,8 @@ function crossCheck(artifact: string, key: string, value: string, sourceText: st
     const rows = parseTable(sourceText, /\|\s*Field\b[^|]*\|/i);  // allow-adhoc-markdown: header-locator regex for the fork grounding cross-check parseTable; predates TABLE_SCHEMAS
     const row = rows[norm(field)];
     if (!row) return { ok: false, reason: `field "${field}" not in DESIGN-INVENTORY${suggestKey(rows, field)}` };
+    const missing = missingColumn('DESIGN-INVENTORY', row, 2, 'Source');
+    if (missing) return { ok: false, reason: missing };
     const src = norm((value.split('/')[0] || '').trim());
     return ['design', 'requirement', 'internal'].includes(src) && norm(row[2]) === src
       ? { ok: true, reason: '' } : { ok: false, reason: `source mismatch for "${field}": inventory="${row[2]}" cited="${src}"` };

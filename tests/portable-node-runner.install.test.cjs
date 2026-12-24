@@ -268,7 +268,8 @@ describe('#3662 runtime-resolving managed hook runners', () => {
     test('update converges the mixed-state foreign runners from the issue', () => {
       const settings = settingsWith([
         `"${FOREIGN_NODE}" "/home/u/.claude/hooks/gsd-write-guard.js"`,
-        `"/usr/bin/node" "/home/u/.claude/hooks/gsd-read-guard.js"`,
+        // FORK (direct-node-runner #101): was /usr/bin/node, which a host may really have; a runner that exists is kept.
+        `"/nonexistent-envB/bin/node" "/home/u/.claude/hooks/gsd-read-guard.js"`,
       ]);
       const changed = hooksSurface.rewriteLegacyManagedNodeHookCommands(
         settings,

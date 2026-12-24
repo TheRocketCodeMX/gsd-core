@@ -998,6 +998,33 @@ interface RewriteOpts {
 const CHAIN_RUNNER_COMMAND = /^"\$\(for n in [\s\S]*?printf '%s' "\$n" && break; done\)"\s+\S/;
 const RESOLVER_RUNNER_COMMAND = /^(?:"[^"]*bash(\.exe)?"|bash)\s+"[^"]*gsd-node-runner\.sh"\s+"[^"]*"\s+\S/;
 
+// FORK:direct-node-runner BEGIN
+/**
+ * #101: true when a two-token `"<absolute node>" "<script>"` entry already works on this machine, so a reinstall
+ * leaves it as written. It does not when the node path is missing, not executable, or pinned to a version that
+ * normalizeNodePath replaces with a stable alias (#41): those entries are still re-projected (#3662).
+ *
+ * On a PowerShell hook host (#5850) the plain form only runs under Git Bash, so it is kept only when Git Bash is
+ * installed and the entry does not select PowerShell. The `& ` form is never kept: PowerShell would report a
+ * blocking guard's exit 2 as 1, which does not block.
+ */
+function isWorkingDirectNodeCommand(entry: HookEntry, platform: string, runtime: string): boolean {
+  if (typeof entry.command !== 'string' || (Array.isArray(entry.args) && entry.args.length > 0)) return false;
+  const m = entry.command.trim().match(/^(?:"([^"]+)"|'([^']+)'|(\S+))\s+(?:"[^"]+"|'[^']+'|\S+)$/);
+  const runner = m ? shellCmdProjection.posixNormalize(m[1] || m[2] || m[3] || '') : '';
+  if (!/^(?:\/|[A-Za-z]:\/).*\/node(?:\.exe)?$|^[A-Za-z]:\/node(?:\.exe)?$/i.test(runner)) return false;
+  if (usesPowerShellHookShell({ platform, runtime })
+    && (entry.shell === 'powershell' || resolveBashExecutable({ platform }) === null)) return false;
+  if (shellCmdProjection.posixNormalize(normalizeNodePath(runner)) !== runner) return false;
+  try {
+    fs.accessSync(runner, fs.constants.X_OK);
+    return fs.statSync(runner).isFile();
+  } catch {
+    return false;
+  }
+}
+// FORK:direct-node-runner END
+
 /**
  * Project one legacy managed `node <script>` command string onto the
  * runtime-resolving runner, or return null when the entry must be left alone
@@ -1043,6 +1070,7 @@ function projectLegacyManagedNodeCommand(
   }
 
   if (!isManagedHookBasename(scriptPath, { surface: 'settings-json' })) return null;
+  if (isWorkingDirectNodeCommand(entry, platform, runtime)) return null; // FORK (direct-node-runner #101)
 
   const projectedCommand = projectLegacySettingsHookCommand({
     runnerToken,
@@ -1160,6 +1188,7 @@ function rewriteLegacyManagedNodeHookCommands(settings: Settings, runnerToken: s
         }
 
         if (!isManagedHookBasename(scriptPath, { surface: 'settings-json' })) continue;
+        if (isWorkingDirectNodeCommand(h, platform, runtime)) continue; // FORK (direct-node-runner #101)
 
         if (usePowerShell) {
           assign(h, toPowerShell(h, scriptPath));
@@ -3086,6 +3115,8 @@ interface ApplySettingsJsonHooksOpts {
    * earlier install is stripped. Absent means supported.
    */
   contextWarnings?: boolean;
+  /** FORK (removed-opt-in-hooks #102): hook file names the previous install's manifest lists. Absent on a first install. */
+  previousHookFiles?: readonly string[];
 }
 
 // ---------------------------------------------------------------------------
@@ -3399,6 +3430,12 @@ function applySettingsJsonHookTables(settings: any, opts: ApplySettingsJsonHooks
 
   // hookEvents='gemini' → BeforeTool/AfterTool; all others → PreToolUse/PostToolUse.
   const preToolEvent = hookEvents === 'gemini' ? 'BeforeTool' : 'PreToolUse';
+  // FORK (removed-opt-in-hooks #102): read before the loop below adds any entry. No GSD hook at all means a new or
+  // reset settings file, where every hook is registered again.
+  const hasRegisteredHooks = Object.values(settings.hooks as Record<string, HookGroup[]>).some((groups) => (
+    Array.isArray(groups) && groups.some((group) => Array.isArray(group?.hooks)
+      && group.hooks.some((h) => isManagedHookCommand(h?.command, { surface: 'settings-json' })))));
+
   const eventKey = (event: SettingsJsonHookEvent): string =>
     event === 'SessionStart' ? 'SessionStart' : event === 'post' ? postToolEvent : preToolEvent;
 
@@ -3425,6 +3462,12 @@ function applySettingsJsonHookTables(settings: any, opts: ApplySettingsJsonHooks
     const existing = entries.find((entry) => groupReferencesHook(entry, stem));
     if (existing) {
       reconcilePresentHook(row, entries, existing);
+      continue;
+    }
+    // FORK (removed-opt-in-hooks #102): the `.sh` rows are the opt-in hooks. One that the previous install had, and
+    // that settings.json lost while keeping other GSD hooks, was removed by the user: do not add it back.
+    if ('build' in row.command && row.command.build === 'sh' && hasRegisteredHooks && opts.previousHookFiles?.includes(row.file)) {
+      console.log(`  ${yellow}i${reset} Left ${row.file} out — it was removed from the settings after an earlier install. Uninstall and install again to restore it.`);
       continue;
     }
     if (!fs.existsSync(path.join(targetDir, 'hooks', row.file))) {
@@ -4090,6 +4133,7 @@ export = {
   validateConfiguredEntrypoints,
   referencesHook,
   rewriteLegacyManagedNodeHookCommands,
+  isWorkingDirectNodeCommand,
   reconcileManagedShellHookCommands,
   normalizeNodePath,
   resolveNodeRunner,
