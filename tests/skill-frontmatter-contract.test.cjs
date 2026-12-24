@@ -453,6 +453,7 @@ const KNOWN_SKILLS = new Set([
   'audit-milestone.md',
   'audit-uat.md',
   'autonomous.md',
+  'autopause.md', // #7029: the operator entry for the opt-in autopause capability (status, request, keep, logs); the issue specifies this command
   'capture.md',
   'cleanup.md',
   'code-review.md',
@@ -954,12 +955,12 @@ const DEFAULT_BUDGET = 60;
 // Raised 846 → 847 for #6451: the --force-mvp-gate entry in the complete reference
 // is the docs-parity contract for a new user-facing flag (CONTRIBUTING.md "New
 // command or flag"), carried content, not content creep. actualMax 847, slack 0.
-// FORK: raised 844 → 880 for the v1.9.0 realignment, → 890 for v1.13.0. Upstream's
-// own full.md is 847 lines at v1.24.0 (its ceiling is 847 — zero headroom); the fork's help
+// FORK: raised 844 → 880 for the v1.9.0 realignment, → 890 for v1.13.0, → 898 for v1.25.0. Upstream's
+// own full.md is 855 lines at v1.25.0 (its ceiling is 855 — zero headroom); the fork's help
 // entries (learn + the 9-skill strategy chain + roadmap/context rows, see
-// docs/FORK-DELTA.md) add 41 lines that cannot fit under it. actual=888 (align-1.24.0); ratchet
+// docs/FORK-DELTA.md) add 41 lines that cannot fit under it. actual=896 (align-1.25.0); ratchet
 // back on upstream shrink.
-const FULL_BUDGET = 890;
+const FULL_BUDGET = 898;
 
 // Grace bands:
 //   SMALL_GRACE — for the tiny brief/default/dispatcher files (≤ ~70 lines):

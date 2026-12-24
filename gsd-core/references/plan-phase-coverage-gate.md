@@ -22,7 +22,7 @@ counterpart deliberately omits this exit-1 — that gate is non-blocking by desi
 
 **If `passed` is true (or `skipped` is true):** Display `✓ Decision coverage: {M}/{N} CONTEXT.md decisions covered by plans` (or `(skipped — gate disabled)` / `(skipped — no decisions)`) and proceed to step 13b.
 
-**If `passed` is false:** Display the handler's `message` block. It already names each uncovered decision (`D-NN | category | text`) and tells the user what to do — cite the id in a relevant plan's `must_haves` / `truths`, or move the decision under `### Claude's Discretion` / tag it `[informational]` if it should not be tracked. Then offer:
+**If `passed` is false:** Display the handler's `message` block. It already names each uncovered decision (`D-NN | category | text`) and tells the user what to do — cite the id in a relevant plan's `must_haves` / `truths`, or move it under `### Claude's Discretion` or tag it `**D-NN [informational]:**` (inside the bold; a tag after the bold id is ignored) if it should not be tracked. Then offer:
 
 ```text
 Options:

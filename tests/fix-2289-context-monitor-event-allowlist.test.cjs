@@ -19,7 +19,6 @@
  */
 
 const { test, describe } = require('node:test');
-const { STAGED_HOOK_SCRIPT_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -74,7 +73,7 @@ function runMonitor(opts) {
   else delete env.GEMINI_API_KEY;
 
   // align-1.21.0: through the process seam — upstream #6059-#6063 count raw child_process sites per timeout constant (tests/helpers/timeouts.cjs unseenSites).
-  const run = runHook(HOOK_PATH, [], { input: JSON.stringify(payload), env, timeoutMs: STAGED_HOOK_SCRIPT_TIMEOUT_MS });
+  const run = runHook(HOOK_PATH, [], { input: JSON.stringify(payload), env });
   const stdout = run.stdout || '';
 
   let warnData = null;

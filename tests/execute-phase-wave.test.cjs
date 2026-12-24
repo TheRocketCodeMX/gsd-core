@@ -9,7 +9,6 @@
  */
 
 const { test, describe } = require('node:test');
-const { GSD_TOOLS_CLI_MODERATE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
@@ -1131,7 +1130,7 @@ describe('execute-phase 5.7: post-merge gate result crosses the block boundary (
     const scriptPath = path.join(tmp, 'tracking.sh');
     fs.writeFileSync(scriptPath, script);
     // align-1.21.0: through the process seam — upstream #6059-#6063 count raw child_process sites per timeout constant (tests/helpers/timeouts.cjs unseenSites).
-    const r = runHook(scriptPath, [], { interpreter: 'bash', cwd: tmp, timeoutMs: GSD_TOOLS_CLI_MODERATE_TIMEOUT_MS });
+    const r = runHook(scriptPath, [], { interpreter: 'bash', cwd: tmp });
     assert.strictEqual(r.exitCode, 0, `tracking block exited ${r.exitCode}:\n${r.stdout}${r.stderr}`);
     return r.stdout + r.stderr;
   }

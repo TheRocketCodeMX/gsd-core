@@ -7,6 +7,7 @@ const path = require('node:path');
 const { cleanup } = require('./helpers.cjs');
 const ROOT = path.resolve(__dirname, '..');
 const grounding = require(path.join(ROOT, 'gsd-core', 'bin', 'lib', 'grounding.cjs'));
+const { resolveProjectContext } = require(path.join(ROOT, 'gsd-core', 'bin', 'lib', 'project-context.cjs'));
 
 function mkProject(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gsd-grounding-'));
@@ -27,7 +28,7 @@ describe('grounding resolver', () => {
       'adr/0001-architecture.md': '### Axis A\n| Subdomain | Type | Rung | Why |\n|---|---|---|---|\n| pricing | Core | Domain Model | rich |\n',
       'TEST-STRATEGY.md': '## Level emphasis per subdomain\n| Subdomain | Architecture rung | Primary level (small/medium/large) | Why |\n|---|---|---|---|\n| pricing | Domain Model | small | logic |\n',
     });
-    const r = grounding.resolveRequiredSources(dir);
+    const r = grounding.resolveRequiredSources(resolveProjectContext(dir, { explicit: dir }));
     const ids = r.required.map((x) => x.artifact).sort();
     assert.deepEqual(ids, ['ADR', 'DOMAIN-MODEL', 'TEST-STRATEGY']);
     assert.ok(r.skipped.includes('infrastructure-strategy'), 'skipped step excluded from required');
@@ -39,7 +40,7 @@ describe('grounding resolver', () => {
     const dir = mkProject({
       'PROJECT.md': '## Strategy Plan\n\n| Step | Status |\n|---|---|\n| infrastructure-strategy | recommended |\n| cicd-strategy | recommended |\n\n### Skip-ledger\n- infrastructure-strategy — skipped (local-only, 2026-06-26)\n',
     });
-    const r = grounding.resolveRequiredSources(dir);
+    const r = grounding.resolveRequiredSources(resolveProjectContext(dir, { explicit: dir }));
     assert.deepEqual(r.skipped, ['infrastructure-strategy']);
     assert.deepEqual(r.pending, ['cicd-strategy'], 'the skipped step must not be reported pending as well');
     cleanup(dir);
@@ -47,7 +48,7 @@ describe('grounding resolver', () => {
 
   test('never-run project (no Strategy Plan) → empty required set', () => {
     const dir = mkProject({ 'PROJECT.md': '# Project\n\nno strategy plan here\n' });
-    const r = grounding.resolveRequiredSources(dir);
+    const r = grounding.resolveRequiredSources(resolveProjectContext(dir, { explicit: dir }));
     assert.equal(r.required.length, 0, 'nothing required when nothing was run');
     cleanup(dir);
   });
@@ -62,7 +63,7 @@ describe('grounding resolver', () => {
       'PROJECT.md': '## Strategy Plan\n\n| Step | Status |\n|---|---|\n| model-domain | recommended |\n| testing-strategy | recommended |\n',
       'DOMAIN-MODEL.md': '## Subdomains\n| Subdomain | Type |\n|---|---|\n| pricing | Core |\n',
     });
-    const r = grounding.resolveRequiredSources(dir);
+    const r = grounding.resolveRequiredSources(resolveProjectContext(dir, { explicit: dir }));
     assert.equal(r.required.length, 1, 'recommended + artifact-on-disk is now required');
     assert.equal(r.required[0].artifact, 'DOMAIN-MODEL');
     assert.match(r.required[0].notes || '', /strategy-done/, 'required entry notes the strategy-done flip');
@@ -84,7 +85,7 @@ describe('grounding resolver', () => {
       'PROJECT.md': '## Strategy Plan\n\n| Step | Status |\n|---|---|\n| model-domain | done |\n| security-strategy | recommended |\n',
       'DOMAIN-MODEL.md': '## Subdomains\n| Subdomain | Type |\n|---|---|\n| pricing | Core |\n',
     });
-    const r = grounding.resolveRequiredSources(dir);
+    const r = grounding.resolveRequiredSources(resolveProjectContext(dir, { explicit: dir }));
     assert.deepEqual(r.warnings, [], 'consistent plan → no warnings');
     cleanup(dir);
   });

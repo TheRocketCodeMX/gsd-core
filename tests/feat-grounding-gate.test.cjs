@@ -3,6 +3,7 @@ const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const g = require(path.resolve(__dirname, '..', 'gsd-core', 'bin', 'lib', 'grounding.cjs'));
+const { resolveProjectContext } = require(path.resolve(__dirname, '..', 'gsd-core', 'bin', 'lib', 'project-context.cjs'));
 
 const ADR = '### Axis A\n| Subdomain | Type | Rung | Why |\n|---|---|---|---|\n| pricing | Core | Domain Model + Hexagonal | second adapter |\n';
 
@@ -55,10 +56,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { cleanup } = require('./helpers.cjs');
 const TOOLS = path.resolve(__dirname, '..', 'gsd-core', 'bin', 'gsd-tools.cjs');
-const { PROBE_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 
 function runGate(dir, phaseDir) {
-  const r = runNode([TOOLS, 'query', 'check.grounding-plan', phaseDir], { cwd: dir, timeoutMs: PROBE_TIMEOUT_MS });
+  const r = runNode([TOOLS, 'query', 'check.grounding-plan', phaseDir], { cwd: dir });
   return JSON.parse(r.stdout.trim() || '{}');
 }
 
@@ -165,7 +165,7 @@ describe('resolveRequiredSources: recommended-row grounding hole (Task 15, issue
     fs.writeFileSync(path.join(dir, '.planning', 'DOMAIN-MODEL.md'), '## Subdomains\n| Subdomain | Type |\n|---|---|\n| pricing | Core |\n');
     // testing-strategy stays recommended but TEST-STRATEGY.md is never written — missing artifact.
 
-    const result = g.resolveRequiredSources(dir);
+    const result = g.resolveRequiredSources(resolveProjectContext(dir, { explicit: dir }));
     const domainModel = result.required.find((r) => r.artifact === 'DOMAIN-MODEL');
     assert.ok(domainModel, 'existing-but-unflipped DOMAIN-MODEL must be required, not just a warning');
     assert.match(domainModel.notes || '', /strategy-done/, 'the required entry must note the strategy-done flip');
@@ -214,7 +214,7 @@ describe('grounding capability dispatch (Rocket capability pack, issue #25)', ()
     fs.mkdirSync(path.join(dir, '.planning'), { recursive: true });
     fs.writeFileSync(path.join(dir, '.planning', 'config.json'), '{}');
     const run = (args) => {
-      const r = runNode([TOOLS, ...args], { cwd: dir, timeoutMs: PROBE_TIMEOUT_MS });
+      const r = runNode([TOOLS, ...args], { cwd: dir });
       assertSeamExit(assert, r, 0, `gsd-tools ${args.join(' ')}`);
       return r.stdout;
     };
@@ -234,7 +234,6 @@ describe('grounding capability dispatch (Rocket capability pack, issue #25)', ()
   test('an unknown grounding verb exits 1 with the exact legacy message and sdk_unknown_command reason', () => {
     const r = runNode([TOOLS, 'grounding', 'bogus'], {
       env: { ...process.env, GSD_JSON_ERRORS: '1' },
-      timeoutMs: PROBE_TIMEOUT_MS,
     });
     assert.equal(r.exitCode, 1, formatSeamResult(r));
     const parsed = JSON.parse(r.stderr);

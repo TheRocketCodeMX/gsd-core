@@ -61,6 +61,7 @@ import path from 'node:path';
 import { locateFrontmatterFence } from './frontmatter-fence.cjs';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import workstreamInventory = require('./workstream-inventory.cjs');
+import { requireProjectContext, type ProjectContext } from './project-context.cjs';
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 
@@ -1225,7 +1226,8 @@ function diffTableRowIds(expectedTable: string, actualTable: string): string[] {
 
 // ─── I/O entry points ──────────────────────────────────────────────────────
 
-function ledgerPath(cwd: string): string {
+function ledgerPath(ctx: ProjectContext): string {
+  const cwd = ctx.projectRoot;
   return path.join(cwd, '.planning', LEDGER_FILE_NAME);
 }
 
@@ -1271,12 +1273,13 @@ function ledgerLock(): LockModule {
  */
 const LEDGER_LOCK_MAX_ATTEMPTS = 50;
 
-function ledgerLockPath(cwd: string): string {
+function ledgerLockPath(ctx: ProjectContext): string {
+  const cwd = ctx.projectRoot;
   return path.join(cwd, '.planning', '.WINDOWS.lock');
 }
 
-function acquireLedgerLock(cwd: string): LedgerLockHandle | null {
-  return ledgerLock().acquireLock(ledgerLockPath(cwd), {
+function acquireLedgerLock(ctx: ProjectContext): LedgerLockHandle | null {
+  return ledgerLock().acquireLock(ledgerLockPath(ctx), {
     maxAttempts: LEDGER_LOCK_MAX_ATTEMPTS,
     // A contended fresh/live holder is WAITED FOR (back off + retry), not
     // failed-fast — racing wave-level executors serialize (issue #3780).
@@ -1304,12 +1307,13 @@ function releaseLedgerLock(handle: LedgerLockHandle | null): void {
  * must hold this lock, or the lost-update race #3780 fixed survives on that
  * path.
  */
-export function withLedgerLock<T>(cwd: string, fn: () => T): T {
-  const handle = acquireLedgerLock(cwd);
+export function withLedgerLock<T>(ctx: ProjectContext, fn: () => T): T {
+  requireProjectContext(ctx, 'withLedgerLock');
+  const handle = acquireLedgerLock(ctx);
   if (!handle) {
     throw new WindowsError(
       REASON.WINDOWS_LEDGER_LOCK,
-      `Another writer holds the ledger lock at ${ledgerLockPath(cwd)}; WINDOWS.md ` +
+      `Another writer holds the ledger lock at ${ledgerLockPath(ctx)}; WINDOWS.md ` +
         'mutations are serialized per project. Re-run the command once the other ' +
         'writer finishes — the lock is reclaimed automatically if its holder died.',
     );
@@ -1321,8 +1325,8 @@ export function withLedgerLock<T>(cwd: string, fn: () => T): T {
   }
 }
 
-function readLedgerOrNull(cwd: string): Ledger | null {
-  const p = ledgerPath(cwd);
+function readLedgerOrNull(ctx: ProjectContext): Ledger | null {
+  const p = ledgerPath(ctx);
   let raw: string;
   try {
     raw = fs.readFileSync(p, 'utf8');
@@ -1346,7 +1350,8 @@ function readLedgerOrNull(cwd: string): Ledger | null {
   return parseLedger(raw);
 }
 
-function ensurePlanningDir(cwd: string): void {
+function ensurePlanningDir(ctx: ProjectContext): void {
+  const cwd = ctx.projectRoot;
   const dir = path.join(cwd, '.planning');
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -1397,9 +1402,9 @@ function renameWithRetry(tmp: string, target: string): void {
  * every OTHER verb from silently overwriting a hand-edited table; for reconcile a
  * missing or drifted table region is the input, not a refusal.
  */
-function writeLedgerAtomic(cwd: string, ledger: Ledger, opts: { regenerateTable?: boolean } = {}): void {
-  ensurePlanningDir(cwd);
-  const p = ledgerPath(cwd);
+function writeLedgerAtomic(ctx: ProjectContext, ledger: Ledger, opts: { regenerateTable?: boolean } = {}): void {
+  ensurePlanningDir(ctx);
+  const p = ledgerPath(ctx);
   const tmp = `${p}.${process.pid}.tmp`;
 
   // #2893: preserve any prose below the JSON ledger block. renderLedger
@@ -1554,10 +1559,11 @@ function emit(obj: unknown): void {
 }
 
 /** `gsd-tools windows status [--raw]`. */
-export function cmdWindowsStatus(cwd: string, opts: { raw?: boolean } = {}): void {
+export function cmdWindowsStatus(ctx: ProjectContext, opts: { raw?: boolean } = {}): void {
+  requireProjectContext(ctx, 'cmdWindowsStatus');
   let ledger: Ledger;
   try {
-    ledger = readLedgerOrNull(cwd) ?? emptyLedger(nowIso());
+    ledger = readLedgerOrNull(ctx) ?? emptyLedger(nowIso());
   } catch (e) {
     if (e instanceof WindowsError) throw e;
     throw new WindowsError(
@@ -1571,10 +1577,12 @@ export function cmdWindowsStatus(cwd: string, opts: { raw?: boolean } = {}): voi
 
 /** `gsd-tools windows append --kind K --phase N [--file F] [--line L] --description D`. */
 export function cmdWindowsAppend(
-  cwd: string,
+  ctx: ProjectContext,
   args: string[],
   opts: { raw?: boolean } = {},
 ): void {
+  requireProjectContext(ctx, 'cmdWindowsAppend');
+  const cwd = ctx.projectRoot;
   void opts;
   const parsed = parseArgs(args, {
     flags: ['--kind', '--phase', '--file', '--line', '--description'],
@@ -1585,10 +1593,10 @@ export function cmdWindowsAppend(
   // id allocation, atomic rename — holds the ledger lock, so two parallel
   // invocations can no longer compute the same nextId from the same snapshot
   // and silently lose the first append to the second rename.
-  withLedgerLock(cwd, () => {
+  withLedgerLock(ctx, () => {
     let ledger: Ledger;
     try {
-      ledger = readLedgerOrNull(cwd) ?? emptyLedger(nowIso());
+      ledger = readLedgerOrNull(ctx) ?? emptyLedger(nowIso());
     } catch (e) {
       if (e instanceof WindowsError) throw e;
       throw new WindowsError(REASON.WINDOWS_LEDGER_MALFORMED, (e as Error).message);
@@ -1615,17 +1623,18 @@ export function cmdWindowsAppend(
       },
       { now: nowIso() },
     );
-    writeLedgerAtomic(cwd, result.ledger);
+    writeLedgerAtomic(ctx, result.ledger);
     emit({ ok: true, ledger: result.ledger, entry: result.entry });
   });
 }
 
 /** `gsd-tools windows waive <id> "<reason>"`. */
 export function cmdWindowsWaive(
-  cwd: string,
+  ctx: ProjectContext,
   args: string[],
   opts: { raw?: boolean } = {},
 ): void {
+  requireProjectContext(ctx, 'cmdWindowsWaive');
   void opts;
   const { positionals } = parseArgs(args, {
     flags: [],
@@ -1640,27 +1649,28 @@ export function cmdWindowsWaive(
 
   // #3780: same serialization as append — a concurrent append holding a stale
   // snapshot would otherwise overwrite the waive and resurrect the entry.
-  withLedgerLock(cwd, () => {
+  withLedgerLock(ctx, () => {
     let ledger: Ledger;
     try {
-      ledger = readLedgerOrNull(cwd) ?? emptyLedger(nowIso());
+      ledger = readLedgerOrNull(ctx) ?? emptyLedger(nowIso());
     } catch (e) {
       if (e instanceof WindowsError) throw e;
       throw new WindowsError(REASON.WINDOWS_LEDGER_MALFORMED, (e as Error).message);
     }
 
     const updated = markWaived(ledger, id, reason ?? '', { now: nowIso() });
-    writeLedgerAtomic(cwd, updated);
+    writeLedgerAtomic(ctx, updated);
     emit({ ok: true, ledger: updated });
   });
 }
 
 /** `gsd-tools windows fixed <id> ["<reason>"]` — the reason is optional. */
 export function cmdWindowsMarkFixed(
-  cwd: string,
+  ctx: ProjectContext,
   args: string[],
   opts: { raw?: boolean } = {},
 ): void {
+  requireProjectContext(ctx, 'cmdWindowsMarkFixed');
   void opts;
   // One REQUIRED positional (the id); a second, when present, is the reason.
   // A third is refused, not joined — see parseArgs's surplus-positional guard.
@@ -1675,27 +1685,28 @@ export function cmdWindowsMarkFixed(
 
   // #3780: same serialization as append — a concurrent writer holding a
   // stale snapshot would otherwise overwrite the resolved status.
-  withLedgerLock(cwd, () => {
+  withLedgerLock(ctx, () => {
     let ledger: Ledger;
     try {
-      ledger = readLedgerOrNull(cwd) ?? emptyLedger(nowIso());
+      ledger = readLedgerOrNull(ctx) ?? emptyLedger(nowIso());
     } catch (e) {
       if (e instanceof WindowsError) throw e;
       throw new WindowsError(REASON.WINDOWS_LEDGER_MALFORMED, (e as Error).message);
     }
 
     const updated = markFixed(ledger, id, reason ?? '', { now: nowIso() });
-    writeLedgerAtomic(cwd, updated);
+    writeLedgerAtomic(ctx, updated);
     emit({ ok: true, ledger: updated });
   });
 }
 
 /** `gsd-tools windows amend <id> [--description D] [--reason R] [--file F] [--line L]`. */
 export function cmdWindowsAmend(
-  cwd: string,
+  ctx: ProjectContext,
   args: string[],
   opts: { raw?: boolean } = {},
 ): void {
+  requireProjectContext(ctx, 'cmdWindowsAmend');
   void opts;
   const parsed = parseArgs(args, {
     flags: ['--description', '--reason', '--file', '--line'],
@@ -1711,17 +1722,17 @@ export function cmdWindowsAmend(
   if (parsed.values['--line'] !== undefined) fields.line = parsed.values['--line'];
 
   // #3780: amend mutates the ledger — serialize on the same lock.
-  withLedgerLock(cwd, () => {
+  withLedgerLock(ctx, () => {
     let ledger: Ledger;
     try {
-      ledger = readLedgerOrNull(cwd) ?? emptyLedger(nowIso());
+      ledger = readLedgerOrNull(ctx) ?? emptyLedger(nowIso());
     } catch (e) {
       if (e instanceof WindowsError) throw e;
       throw new WindowsError(REASON.WINDOWS_LEDGER_MALFORMED, (e as Error).message);
     }
 
     const updated = amendWindow(ledger, id, fields, { now: nowIso() });
-    writeLedgerAtomic(cwd, updated);
+    writeLedgerAtomic(ctx, updated);
     emit({ ok: true, ledger: updated });
   });
 }
@@ -1733,16 +1744,17 @@ export function cmdWindowsAmend(
  * re-derives the counts, and rewrites only when something actually changed.
  */
 export function cmdWindowsReconcile(
-  cwd: string,
+  ctx: ProjectContext,
   args: string[],
   opts: { raw?: boolean } = {},
 ): void {
+  requireProjectContext(ctx, 'cmdWindowsReconcile');
   void opts;
   parseArgs(args, { flags: [], required: [], positionals: 0 });
 
-  const p = ledgerPath(cwd);
+  const p = ledgerPath(ctx);
   // #3780: reconcile rewrites the ledger — serialize on the same lock.
-  withLedgerLock(cwd, () => {
+  withLedgerLock(ctx, () => {
     let raw: string;
     try {
       raw = fs.readFileSync(p, 'utf8');
@@ -1764,7 +1776,7 @@ export function cmdWindowsReconcile(
 
     const result = reconcileLedger(raw, { now: nowIso() });
     if (result.repaired || result.normalized) {
-      writeLedgerAtomic(cwd, result.ledger, { regenerateTable: true });
+      writeLedgerAtomic(ctx, result.ledger, { regenerateTable: true });
     }
     emit({
       ok: true,
