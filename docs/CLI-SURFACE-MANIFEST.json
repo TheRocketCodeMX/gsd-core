@@ -1402,6 +1402,7 @@
     "learn",
     "project",
     "project.exposure",
+    "project.guards",
     "project.mode",
     "project.strategies",
     "project.strategy-done",

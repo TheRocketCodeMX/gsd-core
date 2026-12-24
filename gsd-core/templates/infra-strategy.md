@@ -30,6 +30,10 @@ Detail and pooling rules: see `gsd-core/references/data-environments.md`. **Pool
 | staging *(delete unless a D5 trigger holds)* | [managed PG] | [one notch below prod] | [the migration to rehearse, or the requirement] |
 | prod | [Cloud SQL / RDS / PG Flexible] | [start one size smaller than instinct] | storage autoscaling on; multi-AZ [yes/no + why] |
 
+**Backups:** may lose at most [N min/h] of data · may be down at most [N h] · automatic + point-in-time [on, N days] · deletion protection [on] · copy the app cannot delete [where] · **last restore test: [date, minutes it took | not done yet — before launch]**
+
+**Database users:** one per application: [api → user, jobs → user]; migrator separate.
+
 **Crossover-watch metric:** [the number that flips provisioned ↔ serverless PG — e.g. sustained connections / compute-hours/mo] — review at [60–90 days].
 
 ## Environments
@@ -45,6 +49,7 @@ Detail and pooling rules: see `gsd-core/references/data-environments.md`. **Pool
 - [ ] Structured JSON logs to stdout → platform log service
 - [ ] Error tracking: [Sentry free tier / GlitchTip]
 - [ ] External uptime check on [endpoint]
+- [ ] Log retention: access and audit [12 months] · the rest [30 days] · database logins recorded [yes/no]
 - [ ] Golden-signals dashboard (rate, errors, p50/p95/p99, instances)
 - [ ] FE↔BE trace correlation (when there is a frontend)
 - [ ] Alerts (3–5 max): error-rate spike · p95 > [N ms] · uptime fail · **billing alert** · [queue depth]
@@ -72,7 +77,7 @@ Detail and pooling rules: see `gsd-core/references/data-environments.md`. **Pool
 ## Handoff notes
 
 - **For `/gsd:cicd-strategy`:** deploy targets = [services above]; environments = [map above]; registry = [Artifact Registry / ECR / ACR]; IaC entry point = [path]; secrets source = [manager above].
-- **For `plan-phase`:** infra setup tasks = [IaC floor, billing alert, uptime check, Sentry wiring]; anything in NOT-decided needs no work until its trigger fires.
+- **For `plan-phase`:** infra setup tasks = [IaC floor, backups + first restore test, log retention, billing alert, uptime check, Sentry wiring]; anything in NOT-decided needs no work until its trigger fires.
 
 ---
 *Infrastructure strategy. Consumed by `/gsd:cicd-strategy` and `/gsd:plan-phase`.*

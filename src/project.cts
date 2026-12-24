@@ -29,6 +29,8 @@ import { platformWriteSync } from './shell-command-projection.cjs';
 import { splitLines } from './text-lines.cjs';
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- #150 CommonJS `export =` module
 import strategySources = require('./strategy-sources.cjs');
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- #154 CommonJS `export =` module
+import accessGuards = require('./access-guards.cjs');
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -419,7 +421,14 @@ function cmdProjectExposure(ctx: ProjectContext, raw: boolean): void {
   output(result, raw, String(result.warn));
 }
 
+/** Access checks that were commented out or postponed (#154). Named files, or every tracked source file. */
+function cmdProjectGuards(ctx: ProjectContext, files: string[], raw: boolean): void {
+  const report = accessGuards.findDisabledGuards(ctx, files.length > 0 ? files : undefined);
+  output(report, raw, String(report.findings.length));
+}
+
 export = {
+  cmdProjectGuards,
   cmdProjectStrategies,
   cmdProjectExposure,
   cmdProjectMode,
