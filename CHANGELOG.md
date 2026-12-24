@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-24
+
+### Added
+
+- **Knowledge is saved before a compaction and reread after it (#138).** The calm reminder now also covers the agent's own memory notes and the handoff, and stays silent once they were saved. On Claude Code, the summary is told what to keep, and the agent is asked to reread its state right after a compaction. With autopause on, the reminder comes before the pause. If you back up your memory, set `context_lifecycle.backup_status_file` and a failed or overdue backup is reported when a session starts. (#144)
+- **`/gsd-context check` tells you whether an agent's notes are still sound (#142).** A quick read-only script (`gsd-tools context health`) finds notes missing from the index, broken links, old or undated state, paths that no longer exist, possible secrets (place only, never the value) and a failed backup. It then offers a review for facts that are no longer true and notes that contradict each other, and a resume test: a fresh session says, from the notes alone, what is next and what it may do. It works without `.planning/` and changes nothing until you decide. (#148)
+- **`/gsd-context setup` decides where a project's knowledge lives, what may leave the machine, and how it is backed up (#143).** For new and existing projects, with or without `.planning/`. It looks for a system that already works before proposing one, copies existing notes untouched before changing them, and names the sensitive notes before asking about a backup. `gsd-tools context backup` copies notes to a private repository and refuses when a file may hold a secret, when something cannot be scanned, when there are no notes, or when GitHub does not confirm that the remote is private. A restore is compared file by file. The knowledge reminders now also work in projects without `.planning/`. (#149)
+
 ## [2.15.1] - 2026-12-24
 
 ### Fixed
