@@ -71,7 +71,8 @@ describe('release backmerge guards (#5894) — the embedded shell, run in bash',
   });
 });
 
-describe('#169: opening the back-merge PR — the step, run in bash with a fake gh and git', { skip: process.platform === 'win32' }, () => {
+// Linux only, like the job itself (ubuntu-latest): the Bash 3.2 of macOS cannot parse this step's here-document.
+describe('#169: opening the back-merge PR — the step, run in bash with a fake gh and git', { skip: process.platform !== 'linux' }, () => {
   function openPr(ghCreate) {
     const dir = createTempDir('gsd-169-openpr-');
     try {
