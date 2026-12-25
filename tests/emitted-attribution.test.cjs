@@ -46,6 +46,7 @@ const {
   resolveChangedPaths,
   resolveBase,
   isReleaseMergePr,
+  withoutInheritedStaleAcks,
   RELEASE_MERGE_NEXT_CANDIDATES,
   readAckTrailers,
   resolveAttributionBase,
@@ -68,6 +69,7 @@ const {
   EMITTED_RUNTIME_BUILD_TIMEOUT_MS,
   CHUNK_TIMEOUT_CEILING_MS,
 } = require('./helpers/emitted-runtime.cjs');
+const { isBackmergeRun } = require('../scripts/release-pipeline-pr.cjs');
 const { runNode, runGit, assertSeamExit, OUTCOME } = require('./helpers/process-seam.cjs');
 
 const { EXPECTED_MANIFEST_COUNT, loadManifests } = require('./helpers/emitted-provenance.cjs');
@@ -2958,7 +2960,7 @@ test('differential attribution over the real tree', { timeout: HEAVY_REAL_TREE_T
   // per-value parse problem — bad delimiter, empty reason, an ambiguous double
   // declaration) folds into `diffEmitted`'s own errors below exactly like any other ack
   // schema problem, never silently resolved.
-  const { hash: ackHash, growth: ackGrowth, errors: trailerErrors } = ack;
+  const { errors: trailerErrors } = ack;
   const current = currentManifests();
 
   // There is no base-side read here at all (contrast the pre-#3942 `readAckSourcesAtRef`
@@ -2988,16 +2990,22 @@ test('differential attribution over the real tree', { timeout: HEAVY_REAL_TREE_T
       .join('\n  '),
   );
 
-  const result = diffEmitted({
+  const sizeCurrent = currentSizes();
+  const verdict = (acks) => diffEmitted({
     baseline,
     current,
     changedPaths,
-    ackHash,
-    ackGrowth,
+    ackHash: acks.hash,
+    ackGrowth: acks.growth,
     sizeBaseline: resolvedBaseline.sizeBaseline,
-    sizeCurrent: currentSizes(),
+    sizeCurrent,
     mergeAckErrors: trailerErrors,
   });
+  let result = verdict(ack);
+  // FORK (backmerge-checks): see withoutInheritedStaleAcks.
+  if (result.staleAcks.length > 0 && isBackmergeRun()) {
+    result = verdict(withoutInheritedStaleAcks(ack, result.staleAcks, { baseRef: baseSha }));
+  }
 
   assert.ok(
     result.ok,
@@ -3415,6 +3423,41 @@ function makeReleaseMergeRepo() {
   assert.notEqual(mainSha, forkSha);
   return { root, mainSha, forkSha };
 }
+
+// ── #169: the back-merge of a patch release inherits an acknowledgment that `next` does not need ──
+test('#169: a back-merge drops only the stale acknowledgments written on main', () => {
+  const root = createTempDir('gsd-169-backmerge-');
+  try {
+    const commit = (msg) => gitFixture(root, ['commit', '-q', '--allow-empty', '-m', msg]);
+    gitFixture(root, ['init', '-q', '-b', 'main']);
+    commit('start');
+    gitFixture(root, ['checkout', '-q', '-b', 'next']);
+    commit('next only');
+    gitFixture(root, ['checkout', '-q', 'main']);
+    commit('fix: patch\n\nEmitted-Drift-Ack-Growth: old.md — needed by the patch\nEmitted-Drift-Ack-Growth: used.md — still needed');
+    gitFixture(root, ['checkout', '-q', '-b', 'chore/backmerge-main-to-next-abc1234', 'next']);
+    gitFixture(root, ['merge', '-q', '--no-ff', '-m', 'back-merge', 'main']);
+    commit('chore: own\n\nEmitted-Drift-Ack-Growth: mine.md — written on this branch');
+    const ack = readAckTrailers({ baseRef: 'next', cwd: root });
+    assert.deepEqual([...ack.growth.keys()].sort(), ['mine.md', 'old.md', 'used.md']);
+    const stale = [{ key: 'old.md', space: 'growth' }, { key: 'mine.md', space: 'growth' }];
+    const kept = withoutInheritedStaleAcks(ack, stale, { baseRef: 'next', cwd: root, mainRef: 'main' });
+    assert.deepEqual([...kept.growth.keys()].sort(), ['mine.md', 'used.md']);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('#169: only the back-merge of this repository counts as one', () => {
+  const env = (head, base) => ({ GITHUB_HEAD_REF: head, GITHUB_BASE_REF: base, GITHUB_REPOSITORY: 'o/r', GITHUB_EVENT_PATH: '/e' });
+  const from = (name) => ({ readFile: () => JSON.stringify({ pull_request: { head: { repo: { full_name: name } } } }) });
+  const branch = 'chore/backmerge-main-to-next-abc1234';
+  assert.equal(isBackmergeRun(env(branch, 'next'), from('o/r')), true);
+  assert.equal(isBackmergeRun(env(branch, 'next'), from('stranger/r')), false);
+  assert.equal(isBackmergeRun(env(branch, 'main'), from('o/r')), false);
+  assert.equal(isBackmergeRun(env('fix/1-x', 'next'), from('o/r')), false);
+  assert.equal(isBackmergeRun({}), false);
+});
 
 const SAME_REPO = 'TheRocketCodeMX/gsd-core';
 function prEnv(headRef, baseRef, extra = {}) {

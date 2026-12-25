@@ -13,6 +13,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const yaml = require('js-yaml');
 const { QUICK_SPAWN_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
+const { createTempDir, cleanup } = require('./helpers.cjs');
 
 const REPO_ROOT = path.join(__dirname, '..');
 const WORKFLOWS_DIR = path.join(REPO_ROOT, '.github', 'workflows');
@@ -65,5 +66,41 @@ describe('release backmerge guards (#5894) — the embedded shell, run in bash',
     const withToken = runGuard(guard, 'true', {});
     assert.equal(withToken.status, 0);
     assert.ok(!withToken.stdout.includes('GSD_BOT_PR_TOKEN is not set'));
+  });
+});
+
+describe('#169: opening the back-merge PR — the step, run in bash with a fake gh and git', { skip: process.platform === 'win32' }, () => {
+  function openPr(ghCreate) {
+    const dir = createTempDir('gsd-169-openpr-');
+    try {
+      const bin = (name, body) => fs.writeFileSync(path.join(dir, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+      bin('git', 'echo abc1234');
+      bin('gh', `if [ "$2" = create ]; then ${ghCreate}; fi`);
+      const step = findStep(loadWorkflow('auto-backmerge.yml').jobs.backmerge.steps, 'Open or update PR');
+      const files = { GITHUB_STEP_SUMMARY: path.join(dir, 'summary'), GITHUB_OUTPUT: path.join(dir, 'output') };
+      for (const f of Object.values(files)) fs.writeFileSync(f, '');
+      const r = spawnSync('bash', ['-c', step.run], {
+        env: { ...process.env, ...files, PATH: `${dir}${path.delimiter}${process.env.PATH}`, BR: 'chore/backmerge-main-to-next-abc1234' },
+        encoding: 'utf8', timeout: QUICK_SPAWN_TIMEOUT_MS,
+      });
+      return { ...r, summary: fs.readFileSync(files.GITHUB_STEP_SUMMARY, 'utf8'), output: fs.readFileSync(files.GITHUB_OUTPUT, 'utf8') };
+    } finally {
+      cleanup(dir);
+    }
+  }
+
+  test('a refused creation ends well, with the commands for a maintainer', () => {
+    const r = openPr('echo refused >&2; exit 1');
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(r.summary.includes('gh pr create --base next --head chore/backmerge-main-to-next-abc1234'));
+    assert.ok(r.stdout.includes('::warning'));
+    assert.equal(r.output, '');
+  });
+
+  test('a created PR is handed to the merge step', () => {
+    const r = openPr('echo https://github.com/o/r/pull/77');
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.output.trim(), 'pr=77');
+    assert.equal(r.summary, '');
   });
 });

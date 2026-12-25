@@ -1274,7 +1274,7 @@ const ACK_TRAILER_VALUE_SEP = '\x1d'; // between multiple values of the SAME tra
  * @param {{baseRef: string, headRef?: string, cwd?: string, timeoutMs?: number}} opts
  * @returns {{hash: Map<string, {reason: string}>, growth: Map<string, {reason: string}>, errors: string[]}}
  */
-function readAckTrailers({ baseRef, headRef = 'HEAD', cwd = REPO_ROOT, timeoutMs = EMITTED_RUNTIME_GIT_TIMEOUT_MS } = {}) {
+function readAckTrailers({ baseRef, headRef = 'HEAD', cwd = REPO_ROOT, timeoutMs = EMITTED_RUNTIME_GIT_TIMEOUT_MS, exclude = [] } = {}) {
   let mergeBaseOut;
   try {
     mergeBaseOut = ackTrailerGit(['merge-base', baseRef, headRef], { cwd, timeoutMs });
@@ -1313,7 +1313,7 @@ function readAckTrailers({ baseRef, headRef = 'HEAD', cwd = REPO_ROOT, timeoutMs
   // merge's upstream parent (`^<M>^2`). The realignment's own growth is acked by the
   // fork-side commits, exactly as before. Ordinary ranges contain no such merge, so
   // this is a no-op outside a realignment.
-  const upstreamExclusions = [];
+  const upstreamExclusions = exclude.map((ref) => `^${ref}`);
   try {
     const merges = ackTrailerGit(['log', '--merges', `--format=%H%x09%s`, `${mergeBase}..${headRef}`], { cwd, timeoutMs });
     for (const line of merges.replace(/\r/g, '').split('\n')) {
@@ -1383,6 +1383,21 @@ function readAckTrailers({ baseRef, headRef = 'HEAD', cwd = REPO_ROOT, timeoutMs
   return parseAckTrailers({ hash: hashValues, growth: growthValues });
 }
 
+// FORK (backmerge-checks) BEGIN
+/**
+ * Leave out the acknowledgments that a back-merge inherits from `main` and does not need (#169). A patch release must
+ * acknowledge its growth to be published; `next` already has that text, so the same note is stale there and nobody can
+ * remove it from published history. Only notes reported stale AND written on `main` go: a needed note still counts, and
+ * a stale one written on the branch itself still fails.
+ */
+function withoutInheritedStaleAcks(ack, staleAcks, { baseRef, cwd = REPO_ROOT, mainRef = 'origin/main' } = {}) {
+  const own = readAckTrailers({ baseRef, cwd, exclude: [mainRef] });
+  const kept = { ...ack, hash: new Map(ack.hash), growth: new Map(ack.growth) };
+  for (const { key, space } of staleAcks) if (!own[space].has(key)) kept[space].delete(key);
+  return kept;
+}
+// FORK (backmerge-checks) END
+
 /**
  * Pin ALL THREE "before" inputs of the differential gate to the ONE merge-base sha
  * `resolveAttributionBase` returned (#5008): the baseline, the changed-path range
@@ -1447,6 +1462,7 @@ module.exports = {
   baseRefCandidates,
   resolveBase,
   isReleaseMergePr,
+  withoutInheritedStaleAcks,
   RELEASE_MERGE_NEXT_CANDIDATES,
   resolveAttributionBase,
   resolveAttributionInputs,
