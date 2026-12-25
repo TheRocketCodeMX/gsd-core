@@ -42,6 +42,7 @@
 
 const { execSync } = require('child_process');
 const { ExitError, runMain } = require('./lib/cli-exit.cjs');
+const { isBackmergeRun } = require('./release-pipeline-pr.cjs');
 
 const FIX_OR_FEAT_RE = /^(?:fix|feat)\(#(\d+)\)/;
 
@@ -58,8 +59,11 @@ function isRealTestFile(filePath) {
 }
 
 function getFixCommits(baseRef) {
+  // FORK (backmerge-checks): a patch release copies fixes whose tests are already on `next`. Its back-merge carries the
+  // copies without a test in the diff. Commits on `main` passed this gate on their way there; the branch's own still count.
+  const checked = isBackmergeRun() ? ' ^origin/main' : '';
   const log = execSync(
-    `git log ${baseRef}..HEAD --format='%H%x09%s' --no-merges`,
+    `git log ${baseRef}..HEAD${checked} --format='%H%x09%s' --no-merges`,
     { encoding: 'utf8', timeout: 10000 },
   );
   return log

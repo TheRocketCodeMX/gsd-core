@@ -2481,6 +2481,38 @@
    "anchors": [
     "FORK \\(chunk-diagnostics #20\\)"
    ]
+  },
+  {
+   "path": "scripts/release-pipeline-pr.cjs",
+   "feature": "backmerge-checks",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(backmerge-checks\\)"
+   ]
+  },
+  {
+   "path": "scripts/lint-fix-has-regression-tests.cjs",
+   "feature": "backmerge-checks",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(backmerge-checks\\)"
+   ]
+  },
+  {
+   "path": "tests/helpers/emitted-runtime.cjs",
+   "feature": "backmerge-checks",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(backmerge-checks\\)"
+   ]
+  },
+  {
+   "path": "tests/emitted-attribution.test.cjs",
+   "feature": "backmerge-checks",
+   "mode": "anchors-only",
+   "anchors": [
+    "FORK \\(backmerge-checks\\)"
+   ]
   }
  ]
 }

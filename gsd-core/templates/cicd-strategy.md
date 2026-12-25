@@ -70,6 +70,16 @@
 - **Flag retirement mechanism (if flags are on):** [expiry dates / test time-bombs — flags are inventory with a carrying cost]
 - **Invariants at every rung:** build once, promote the same digest-pinned artifact; one-command rollback; config attaches at release.
 
+## Installations and proof of release
+
+| Installation (customer / environment) | Branch it runs | What ran before | Where it says its version |
+|---|---|---|---|
+| [production] | [main] | [required checks] | [/health → commit] |
+
+<!-- One row per copy that a fix must reach. A fix is done when every row answers with the new version. -->
+
+- **Emergency release:** [who, with which command, what proof stays] · **Days from "fix ready" to "live everywhere":** [N]
+
 ## Supply-chain checklist (the free six + two free floor items)
 
 - [ ] SHA-pin all actions + Dependabot updating pins

@@ -60,7 +60,7 @@ Use a **classifier job** that decides which projects changed, and conditions on 
 
 - **A budget per repository**, so that one project cannot stop the others ([docs](https://docs.github.com/en/billing/concepts/budgets-and-alerts): the scope is the organization or one repository; alerts at 75, 90 and 100 %).
 - **Alerts to several people.** By default only owners and billing managers get them. One recipient plus a limit that stops everything is a single point of failure.
-- **Decide now what happens at the limit:** how an urgent fix is deployed without the pipeline, and who may raise the limit.
+- **Decide now what happens at the limit:** how an urgent fix is deployed without the pipeline (*After the merge*, 5), and who may raise the limit.
 - **Caches:** 10 GB per repository by default, unused ones deleted after 7 days, and **a cache made on one change cannot be read by another** ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)). So a job on the main branch must save the shared cache, or every new change starts cold. For container images, use a registry cache that keeps the intermediate stages, and check in the log that the dependency step says it was cached.
 - **Secret scan:** the commits of the change on each change (seconds); the whole history on a schedule.
 
@@ -183,6 +183,19 @@ The rung follows **production-user exposure + blast radius**, never team size al
 **Cost of the progressive rungs:** AWS puts canary and blue/green at roughly **4× the deploy time** of an in-place deploy, in exchange for "Minimal" failure impact and zero downtime, with blue/green keeping the old environment "idle in case a rollback is needed" — *cited with AWS's own caveat that the page is marked "historical reference only… some content might be outdated."*
 
 **Feature flags are inventory, not a free lunch (D2 honesty note):** Fowler — "toggles introduce complexity"; teams should "view Feature Toggles in their codebase as inventory which comes with a carrying cost and seek to keep that inventory as low as possible", mitigated with expiration dates and "time bombs" that fail tests when a toggle outlives its life. Recommend flags **with** their retirement mechanism, or they become the next over-engineering surface.
+
+## After the merge — a change is finished when it runs everywhere
+
+Merged is not live, and live in one place is not live in all of them.
+
+1. **How many copies are there?** Ask: *"if you fix one line today, in how many places must it be repeated, and who tells you which one is missing?"* One copy per customer means that a security fix waits for the slowest. Write the list of installations: customer or environment · branch it runs · how it is updated. One service: one row, and move on.
+2. **Done = each installation answers with the new version.** The health address says which commit is running, and the release reads it after deploying. A green deployment can mean "nothing changed": find out what your platform does when the new version does not start, and whether the earlier one simply stays.
+3. **Judge the branch that publishes, not the repository.** "It has CI" can be true for the development branch and false for the one a customer receives. For each branch that publishes: what ran before? Read the rules of that branch, not the word "protected".
+4. **A green mark has an origin.** Which job made it, for which environment? One that was skipped, inherited from another environment, or that jumped over its only useful step, is not a pass.
+5. **The emergency path.** When the pipeline cannot run: who may release, with which command, and what proof stays? If cloud permissions allow skipping the pipeline on any day, that is the real path; close it or record it.
+6. **Rules for the people you really have.** With one reviewer, mandatory approval by somebody else blocks work or is skipped every time, and a rule that is always skipped is not a rule. Required checks and a confirmed release work with one person.
+7. **A security fix that waits is still a hole.** Record the days from "ready" to "live everywhere", and who can shorten them.
+8. **A replacement is on its way?** Protect the old system, do not rebuild it. One date per customer: "later" leaves some of them behind.
 
 ## Publishing packages — the deploy ladder for shipped software
 
