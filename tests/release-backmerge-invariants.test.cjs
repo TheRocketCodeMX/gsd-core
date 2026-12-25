@@ -14,6 +14,8 @@ const { spawnSync } = require('node:child_process');
 const yaml = require('js-yaml');
 const { QUICK_SPAWN_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
 const { createTempDir, cleanup } = require('./helpers.cjs');
+const { runHook } = require('./helpers/process-seam.cjs');
+const { toLegacyResult } = require('./helpers/git-fixture.cjs');
 
 const REPO_ROOT = path.join(__dirname, '..');
 const WORKFLOWS_DIR = path.join(REPO_ROOT, '.github', 'workflows');
@@ -79,10 +81,10 @@ describe('#169: opening the back-merge PR — the step, run in bash with a fake 
       const step = findStep(loadWorkflow('auto-backmerge.yml').jobs.backmerge.steps, 'Open or update PR');
       const files = { GITHUB_STEP_SUMMARY: path.join(dir, 'summary'), GITHUB_OUTPUT: path.join(dir, 'output') };
       for (const f of Object.values(files)) fs.writeFileSync(f, '');
-      const r = spawnSync('bash', ['-c', step.run], {
+      const r = toLegacyResult(runHook('-c', [step.run], {
+        interpreter: 'bash',
         env: { ...process.env, ...files, PATH: `${dir}${path.delimiter}${process.env.PATH}`, BR: 'chore/backmerge-main-to-next-abc1234' },
-        encoding: 'utf8', timeout: QUICK_SPAWN_TIMEOUT_MS,
-      });
+      }));
       return { ...r, summary: fs.readFileSync(files.GITHUB_STEP_SUMMARY, 'utf8'), output: fs.readFileSync(files.GITHUB_OUTPUT, 'utf8') };
     } finally {
       cleanup(dir);

@@ -297,6 +297,10 @@ Marker/anchor details live in [`FORK-PATCHES.json`](FORK-PATCHES.json) (one entr
 | `tests/roadmapper-numbering-mode-6709.test.cjs` | strategy | anchors-only | align-1.25.0: upstream reads the numbering mode in the new-milestone spawn prompt; the fork's spawn lives in the roadmap workflow |
 | `scripts/base64-scan.sh` | scan-speed | anchors-only | #133, owner-approved: skips lines with no base64 run before starting any process; same findings, 35 min → under 2 on a 900-file diff. Drop when upstream ships an equivalent |
 | `scripts/run-tests.cjs` | chunk-diagnostics | anchors-only | #20: a failed chunk says its exit code or signal, and names the files it left unfinished |
+| `scripts/release-pipeline-pr.cjs` | backmerge-checks | anchors-only | #169: recognises the running back-merge of `main` into `next` |
+| `scripts/lint-fix-has-regression-tests.cjs` | backmerge-checks | anchors-only | #169: on a back-merge, commits already on `main` are not asked again for a test |
+| `tests/helpers/emitted-runtime.cjs` | backmerge-checks | anchors-only | #169: on a back-merge, a stale note inherited from `main` is left out |
+| `tests/emitted-attribution.test.cjs` | backmerge-checks | anchors-only | #169: uses the rule above, and tests it |
 | `.github/workflows/auto-backmerge.yml` | backmerge-by-hand | anchors-only | GitHub Actions may not open pull requests here (owner decision, public repository): the job ends with a warning and the two commands a maintainer runs, instead of failing on every release |
 | `gsd-core/workflows/quick.md` | strategy | anchors-only | #150: the planner receives the strategy files and decision logs that apply |
 | `gsd-core/workflows/audit-milestone.md` | strategy | markers | #150: advisory step 5.7, do the strategy decisions still hold |

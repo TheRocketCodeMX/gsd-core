@@ -4,9 +4,9 @@ const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync, spawnSync } = require('node:child_process');
 const { createTempDir, cleanup } = require('./helpers.cjs');
-const { QUICK_SPAWN_TIMEOUT_MS } = require('./helpers/timeouts.cjs');
+const { runNode } = require('./helpers/process-seam.cjs');
+const { gitOrThrow, toLegacyResult } = require('./helpers/git-fixture.cjs');
 
 const SCRIPT = path.join(__dirname, '..', 'scripts', 'lint-fix-has-regression-tests.cjs');
 const BACKMERGE = 'chore/backmerge-main-to-next-abc1234';
@@ -15,7 +15,7 @@ const BACKMERGE = 'chore/backmerge-main-to-next-abc1234';
 function runGate(headRef, ownFix) {
   const root = createTempDir('gsd-169-fix-gate-');
   try {
-    const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'pipe', timeout: QUICK_SPAWN_TIMEOUT_MS });
+    const git = (...args) => gitOrThrow(args, { cwd: root });
     const commit = (msg) => git('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '--allow-empty', '-m', msg);
     git('init', '-q', '-b', 'work');
     commit('start');
@@ -28,7 +28,7 @@ function runGate(headRef, ownFix) {
     const env = { ...process.env, GITHUB_HEAD_REF: headRef, GITHUB_BASE_REF: 'next', GITHUB_REPOSITORY: 'o/r', GITHUB_EVENT_PATH: event };
     delete env.GSD_SKIP_REGRESSION_TEST_GATE;
     delete env.GSD_REGRESSION_GATE_BASE;
-    return spawnSync(process.execPath, [SCRIPT], { cwd: root, env, encoding: 'utf8', timeout: QUICK_SPAWN_TIMEOUT_MS });
+    return toLegacyResult(runNode([SCRIPT], { cwd: root, env }));
   } finally {
     cleanup(root);
   }

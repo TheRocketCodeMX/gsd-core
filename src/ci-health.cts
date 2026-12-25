@@ -20,6 +20,7 @@ interface Collected { repository: string; pulls: PullRequest[]; runs: Run[]; job
 
 interface CiHealth {
   repository: string;
+  window: { from: string | null; to: string | null; days: number | null };
   gate: { merged: number; green: number; still_running: number; red: number; no_checks: number; median_life_minutes: number | null; unfinished_or_red: Array<{ check: string; times: number }> };
   main: { runs: number; red: number; longest_red_streak: number; workflow: string | null };
   repeats: { runs: number; repeated: number; percent: number | null };
@@ -74,7 +75,13 @@ function analyse(data: Collected): CiHealth {
   const total = [...perStep.values()].reduce((a, b) => a + b, 0);
   const steps = [...perStep].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, sec]) => ({ name, minutes: round1(sec / 60), percent: pct(sec, total) ?? 0 }));
 
+  const mergedAt = data.pulls.map((p) => Date.parse(p.mergedAt)).sort((a, b) => a - b);
+  const day = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+  const window = mergedAt.length === 0 ? { from: null, to: null, days: null }
+    : { from: day(mergedAt[0]), to: day(mergedAt[mergedAt.length - 1]), days: round1((mergedAt[mergedAt.length - 1] - mergedAt[0]) / 86_400_000) };
+
   const reading: string[] = [];
+  if (window.days !== null && window.days < 7 && data.pulls.length >= 20) reading.push(`These ${data.pulls.length} changes cover only ${window.days} days (${window.from} to ${window.to}): an emergency week gives another picture. Compare with a normal one before deciding.`);
   const open = gate.still_running + gate.red;
   if ((pct(open, gate.merged) ?? 0) >= 10) reading.push(`No gate: ${open} of ${gate.merged} changes were merged while checks were running or red. Most often: ${gate.unfinished_or_red.slice(0, 2).map((c) => `"${c.check}" (${c.times})`).join(', ')}. If one of those matters, make it required: more tests will not help before that.`);
   if (gate.no_checks > 0) reading.push(`${gate.no_checks} of ${gate.merged} changes were merged without any check.`);
@@ -84,7 +91,7 @@ function analyse(data: Collected): CiHealth {
   if (billed > 0 && (pct(billed - ran, billed) ?? 0) >= 25) reading.push(`${pct(billed - ran, billed)}% of the billed minutes are rounding: many short jobs. Join them.`);
   if (gate.median_life_minutes !== null && gate.median_life_minutes < 15) reading.push(`Half of the changes live less than ${Math.max(1, gate.median_life_minutes)} minutes: a review that waits for a quiet moment arrives after the merge.`);
   return {
-    repository: data.repository, gate, main,
+    repository: data.repository, window, gate, main,
     repeats: { runs: data.runs.length, repeated, percent: pct(repeated, data.runs.length) },
     minutes: { sampled_changes: data.sampledChanges, jobs: data.jobs.length, billed, ran: round1(ran), lost_to_rounding: round1(Math.max(0, billed - ran)), per_change: data.sampledChanges > 0 ? round1(billed / data.sampledChanges) : null, steps },
     reading,
