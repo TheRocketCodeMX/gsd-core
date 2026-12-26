@@ -14,6 +14,11 @@ Read by `security-strategy` (to decide), `gsd-planner` through SECURITY-STRATEGY
 8. **Files are the exception that stays open.** An image tag or a new tab does not send the token. Either fetch the file with the session and show it locally with a fixed type, or use a signed link that lasts minutes and names one file. Never serve an uploaded HTML or SVG as a page. A long random id is not protection.
 9. **What exists only for a demonstration does not exist in production.** Demo pages, sample users and simulators hang from one environment switch that is off unless set, with a test that production answers 404. Never let a demo ask for real card data or passwords, whatever it keeps.
 
+## When you add a protection
+
+- **List its twins:** another route, another language, another environment, the "replace" next to the "upload". Protect them all, or write down which are missing.
+- **Test it together with the others, with the real parts running.** Two good fixes can cancel each other: one that reads every body as JSON breaks the signature check of the other.
+
 ## Existing systems: list first, then judge
 
 Before proposing anything, list what can be reached: routes, file links, dashboards, storage buckets, databases and admin tools, in **every** environment. For each finding state:

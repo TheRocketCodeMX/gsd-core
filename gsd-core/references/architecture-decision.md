@@ -70,6 +70,7 @@ The same tools run in reverse for a brownfield monolith you're decomposing — s
 | Expected lifespan | short → keep simple (sacrificial) | long → Domain Model + fitness functions (Hexagonal only with a real second-adapter/delivery signal) |
 | Team count / ops maturity | 1 team / low → monolith | many independent teams / high → microservices viable |
 | Tenancy isolation (multi-tenant) | shared schema + tenant-scoped RLS (the default) | contractual/regulatory isolation mandate → schema-per-tenant → DB-per-tenant |
+| Copies of the product (one per customer) | one installation, configuration per customer (the default) | separate installations only for a mandate: every fix is then repeated in each (`cicd-strategy.md`, *After the merge*) |
 | High-volume ingestion / pipeline | normal tables | decide the pipeline shape (buffer/queue, backpressure, retention) — the rung covers logic only |
 | Async work inside the monolith | direct in-process calls | in-process events / job queue (+ outbox once events must cross a process boundary) — pick the rung with `async-and-realtime.md` |
 

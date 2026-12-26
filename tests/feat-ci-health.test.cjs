@@ -16,6 +16,14 @@ const pr = (merged, ...checks) => ({ number: 1, createdAt: at(0), mergedAt: at(m
 const base = (over) => ({ repository: 'o/r', pulls: [], runs: [], jobs: [], sampledChanges: 0, mainRuns: [], ...over });
 const says = (over) => analyse(base(over)).reading.join('\n');
 
+describe('#169 a change is finished when it runs everywhere', () => {
+  test('the CI/CD strategy records every installation, and the reference it follows says when a fix is done', () => {
+    assert.match(read('templates', 'cicd-strategy.md'), /## Installations and proof of release[\s\S]*Where it says its version/);
+    assert.match(read('references', 'cicd-strategy.md'), /## After the merge[\s\S]*Done = each installation answers with the new version/);
+    assert.match(read('workflows', 'recommend-architecture.md'), /in how many places must it be repeated/);
+  });
+});
+
 describe('#155 ci-health', () => {
   test('the gate is judged at the moment of the merge, not afterwards', () => {
     assert.equal(gateState(pr(10, check('t', 1, 5, 'SUCCESS'))).state, 'green');
@@ -57,6 +65,17 @@ describe('#155 ci-health', () => {
     assert.match(says({ sampledChanges: 1, jobs: Array(10).fill(job(10, 'x')) }), /billed minutes are rounding/);
   });
 
+  test('#169: the dates covered are shown, and a few days are not taken for a normal period', () => {
+    const merged = (hoursApart) => Array.from({ length: 20 }, (_, i) => {
+      const at = new Date(Date.UTC(2026, 0, 1) + i * hoursApart * 3_600_000).toISOString();
+      return { number: i + 1, createdAt: at, mergedAt: at, checks: [] };
+    });
+    const busy = analyse(base({ pulls: merged(2) }));
+    assert.deepEqual(busy.window, { from: '2026-01-01', to: '2026-01-02', days: 1.6 });
+    assert.match(busy.reading.join('\n'), /cover only 1\.6 days/);
+    assert.doesNotMatch(says({ pulls: merged(24) }), /cover only/);
+    assert.deepEqual(analyse(base({})).window, { from: null, to: null, days: null });
+  });
   test('an empty history gives no reading and no invented number; what is not measured is said', () => {
     const r = analyse(base({}));
     assert.deepEqual(r.reading, []);

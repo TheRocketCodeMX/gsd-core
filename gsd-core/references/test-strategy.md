@@ -45,6 +45,15 @@ Every step of a project can add tests: TDD, gap filling, escaped bugs, character
 6. **Count the preparation.** A 10-second test that needs three minutes of build and containers costs three minutes. Move it down a level, or let more tests share what it starts.
 7. **Having tests is not having a gate.** Ask: *what happens when this suite is red?* If the answer is "we merge anyway" or "nobody looks", more tests add cost and no safety. Fix the gate first (`cicd-strategy.md`).
 
+### A check says what it really did
+
+A green mark only helps if it cannot appear by accident. One that failed, did not run or read nothing is "not reviewed", never "passed". Beyond that, for each rule that the product exists for:
+
+1. **Who decides, and who sees it?** The server decides, the result is saved, and it reaches **the person who approves**, not only the one who uploaded the file.
+2. **One test through the real door:** it enters as the user does and looks at what was saved. It is the only one that notices a rule that nobody calls any more; types, table and unit tests stay green for months. Ask of each group of tests which decision it protects.
+3. **Count how often the fallback is used.** One that always steps in hides a broken main path. An alert that always fires is the same fault: follow one case to its end, then fix it or remove it.
+4. **One number, one source.** Two screens that calculate it separately will disagree. An amount and its currency travel together.
+
 ### Work in the background
 
 Test it as what it is: something delivered twice, late and out of order. The four cases are in `async-and-realtime.md`, *Tests*.

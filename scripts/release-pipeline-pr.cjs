@@ -84,7 +84,25 @@ function isReleasePipelinePr(pr) {
   return releasePipelinePrKind(pr) !== null;
 }
 
+// FORK (backmerge-checks) BEGIN
+/**
+ * True iff the running Actions job is the back-merge of `main` into `next` (#169). A missing or malformed event payload
+ * is `false`: nothing is exempted on guesswork.
+ */
+function isBackmergeRun(env = process.env, { readFile = (p) => require('node:fs').readFileSync(p, 'utf8') } = {}) {
+  try {
+    const repo = JSON.parse(readFile(env.GITHUB_EVENT_PATH)).pull_request.head.repo.full_name;
+    return releasePipelinePrKind({
+      headRef: env.GITHUB_HEAD_REF,
+      baseRef: env.GITHUB_BASE_REF,
+      sameRepo: repo.toLowerCase() === env.GITHUB_REPOSITORY.toLowerCase(),
+    }) === RELEASE_PIPELINE_PR_KIND.MAIN_TO_NEXT_BACKMERGE;
+  } catch { return false; }
+}
+// FORK (backmerge-checks) END
+
 module.exports = {
+  isBackmergeRun,
   RELEASE_PIPELINE_PR_KIND,
   BACKMERGE_BRANCH_PREFIX,
   releasePipelinePrKind,

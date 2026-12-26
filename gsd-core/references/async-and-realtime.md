@@ -7,7 +7,7 @@ One place for work that does not finish inside the request, and for screens that
 1. **Who knows first that something changed?** If the other side can tell you (a webhook, an event), do not ask it again and again.
 2. **How old may the answer be?** "Real time" is rarely the need. Get a number: 1 second, 1 minute, tomorrow morning.
 3. **How much, and how long?** Items per minute at the peak, and the duration of one.
-4. **What happens if it is lost, or done twice?** An email twice is annoying, a charge twice is an incident.
+4. **What happens if it is lost, or done twice?** An email twice is annoying, a charge twice is an incident. Ask it like this: *"if the process stops right now, what is lost, and who picks it up?"* Answering fast is not the same as being safe. The order: **save, register the job, answer, process.**
 
 ## The ladder for work — start at the top, move down only with a reason
 
@@ -58,6 +58,8 @@ Correct when the provider cannot notify, or as a **safety net** under a webhook 
 
 Compare for the real volume: a function per event, a worker that sleeps, or a small server always on, which sometimes wins. Add what is easy to forget: idle minimum instances so that a worker can listen, and a queue that polls the database all night. Platforms that give CPU only during a request stop work left behind after the response.
 
+**Limits belong to the platform where they were chosen.** After a move, look for every number that was born there: the time to shut down after the stop signal (10 s on Cloud Run services, 30 s by default on ECS with Fargate, up to 120), the request limit, memory, and the tests that repeat them.
+
 ## Tests
 
 - Deliver the same message **twice**: one effect. Deliver two **out of order**: the final state is right.
@@ -69,4 +71,4 @@ Compare for the real volume: a function per event, a worker that sleeps, or a sm
 
 In the ADR, one line per flow: `[flow] · [rung] · because [volume, delay, reason] · key [what makes it safe twice] · failed jobs seen by [owner]`.
 
-*Sources, checked 2026-12-24: [PostgreSQL `SKIP LOCKED`](https://www.postgresql.org/docs/current/sql-select.html) ("to avoid lock contention with multiple consumers accessing a queue-like table"); [MDN server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events) (six connections per browser and domain without HTTP/2); [Cloud Run CPU](https://docs.cloud.google.com/run/docs/configuring/cpu-allocation) ("only allocated during request processing" by default) and [WebSockets](https://docs.cloud.google.com/run/docs/triggering/websockets) (subject to the request timeout, 60 minutes at most); duplicates in [Cloud Tasks](https://docs.cloud.google.com/tasks/docs/common-pitfalls), [Cloud Scheduler](https://docs.cloud.google.com/scheduler/docs/overview) and [SQS standard queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html); [Stripe webhooks](https://docs.stripe.com/webhooks) (repeated, out of order, answer 2xx first); [transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) (the relay may publish more than once). The 1–2 s and the rungs' thresholds are GSD's own heuristics.*
+*Sources, checked 2026-12-24: [PostgreSQL `SKIP LOCKED`](https://www.postgresql.org/docs/current/sql-select.html) ("to avoid lock contention with multiple consumers accessing a queue-like table"); [MDN server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events) (six connections per browser and domain without HTTP/2); [Cloud Run CPU](https://docs.cloud.google.com/run/docs/configuring/cpu-allocation) ("only allocated during request processing" by default) and [WebSockets](https://docs.cloud.google.com/run/docs/triggering/websockets) (subject to the request timeout, 60 minutes at most); duplicates in [Cloud Tasks](https://docs.cloud.google.com/tasks/docs/common-pitfalls), [Cloud Scheduler](https://docs.cloud.google.com/scheduler/docs/overview) and [SQS standard queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html); [Cloud Run container contract](https://docs.cloud.google.com/run/docs/container-contract) and [ECS `stopTimeout`](https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_ContainerDefinition.html) (time to shut down, checked 2026-12-25); [Stripe webhooks](https://docs.stripe.com/webhooks) (repeated, out of order, answer 2xx first); [transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) (the relay may publish more than once). The 1–2 s and the rungs' thresholds are GSD's own heuristics.*

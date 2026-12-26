@@ -203,8 +203,6 @@ jobs:
           BR: ${{ steps.branch.outputs.branch }}
           NEEDS_REVIEW: ${{ steps.branch.outputs.needs_review }}
           DROPPED_ONELINE: ${{ steps.branch.outputs.dropped_oneline }}
-          # FORK (backmerge-by-hand): GitHub Actions may not open pull requests in this repository, on purpose.
-          HAS_ADMIN_TOKEN: ${{ secrets.GSD_BOT_PR_TOKEN != '' }}
         run: |
           set -euo pipefail
           SHORT_SHA=$(git rev-parse --short origin/main)
@@ -229,9 +227,18 @@ jobs:
           EOF
           )
           PR=$(gh pr list --base next --head "$BR" --state open --json number --jq '.[0].number // empty' 2>/dev/null || echo "")
-          # FORK (backmerge-by-hand): without the bot's token the branch is ready and a maintainer opens the PR. That is the
-          # expected end here, so it is said clearly instead of failing on every release until nobody reads it.
-          if [ -z "$PR" ] && [ "$HAS_ADMIN_TOKEN" != "true" ]; then
+          if [ -z "$PR" ]; then
+            PR_URL=$(gh pr create \
+              --base next \
+              --head "$BR" \
+              --title "chore: back-merge main → next (${SHORT_SHA})" \
+              --body "$BODY") || PR_URL=""
+            PR="${PR_URL##*/}"
+          fi
+          # FORK (backmerge-by-hand): when the PR cannot be opened, the branch is ready and a maintainer opens it. That is the
+          # expected end here, so it is said clearly instead of failing on every release until nobody reads it. The test is
+          # the attempt itself: a token that exists may still lack the right.
+          if [ -z "$PR" ]; then
             {
               echo "## One step left for a maintainer"
               echo ""
@@ -245,18 +252,6 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             echo "::warning title=Back-merge waits for a maintainer::Branch $BR is ready. Open its pull request and merge it with scripts/merge-commit-pr.cjs; the commands are in this run's summary."
             exit 0
-          fi
-          if [ -z "$PR" ]; then
-            PR_URL=$(gh pr create \
-              --base next \
-              --head "$BR" \
-              --title "chore: back-merge main → next (${SHORT_SHA})" \
-              --body "$BODY")
-            PR="${PR_URL##*/}"
-          fi
-          if [ -z "$PR" ]; then
-            echo "::error::back-merge PR was not created"
-            exit 1
           fi
           gh pr edit "$PR" --add-label automation --add-label backmerge || true
           if [ "${NEEDS_REVIEW:-false}" = "true" ]; then
